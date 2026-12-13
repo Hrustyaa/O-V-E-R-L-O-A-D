@@ -10,7 +10,7 @@
 | Машины, детали, крепления, окружение, материалы | Оригинальные процедурные модели и текстуры в [src/render](src/render). Металл, маркировка и пол создаются кодом. Отражения используют RoomEnvironment из Three.js |
 | Превью компонентов и арен | Рендеры собственных 3D-сцен. Атлас [modules.webp](src/workshop/modules.webp), вспомогательная [страница запекания](src/workshop/bake.html) и пять изображений arena1–arena5 в public/art |
 | Эмблемы участников | Оригинальные SVG-фигуры компонента Emblem в [Common.tsx](src/ui/Common.tsx) |
-| Звук и музыка | Локальные записи и оригинальный офлайн-синтез. См. раздел «Аудио» ниже |
+| Звук и музыка | Записи механики под CC0 и музыка Scott Buckley под CC BY 4.0. См. раздел «Аудио» ниже |
 | [Кадры](docs/shots) и [видео](docs/OVERLOAD.webm) | Захват игры из браузера. WebM не содержит звуковой дорожки |
 
 Для материалов, созданных в проекте, отдельная публичная лицензия владельцем не выбрана. Происхождение изображений от генеративного инструмента указано отдельно. Заимствованных моделей, логотипов или звуков игр, перечисленных в качестве ориентиров, нет.
@@ -36,21 +36,37 @@
 
 ## Аудио
 
-Файлы [public/audio](public/audio) поставляются локально на условиях [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Дата получения и сверки перечисленных исходных файлов — 13 декабря 2026 года. [Манифест, входящий в веб-сборку](public/audio-manifest.json) связывает каждую запись с автором, страницей лицензии, URL файла, SHA-256 и именами игровых сэмплов. Ссылки нужны только для проверки происхождения и повторного сведения.
+В сборке 28 локальных файлов. В [манифесте](public/audio-manifest.json) для каждого исходника указаны автор, страница, прямая ссылка, лицензия, дата получения, SHA-256 и имена всех игровых файлов, где он использован. Для записей из архивов отдельно указаны хеши архива и извлечённого файла. Сетевые запросы к источникам во время игры не требуются.
 
-| Назначение и файл игры | Источник и автор | Обработка | Лицензия |
-|---|---|---|---|
-| Лёгкие касания `light1.wav`, `light2.wav`, `light3.wav` | [Metal Impact Sounds][metal], Brian MacIntosh (BMacZero), clink1_0.wav, clink2.wav, clink3.wav | Укорочены хвосты, снижена высота, срез выше 2350 Гц | CC0 |
-| Средние удары `medium1.wav`, `medium2.wav`, `medium3.wav` | [Mechanical Sounds][mechanical] lightclunk1.wav, [Metal Impact Sounds][metal] thud2.wav и thud3.wav, Brian MacIntosh. Низкий слой [Impact Sounds][kenney], Kenney, impactMetal_heavy_001.ogg | Три скорости, срез верхов, подмешан низ исходного удара | CC0 |
-| Тяжёлые удары `heavy1.wav`, `heavy2.wav`, `heavy3.wav` | [Impact Sounds][kenney], Kenney, impactMetal_heavy_001.ogg. [Metal Impact Sounds][metal], Brian MacIntosh, thud2.wav, bong1.wav, thud3.wav | Замедление, удаление инфранизких частот, короткий корпусный резонанс из bong1.wav | CC0 |
-| Обрыв крепления `debris.wav`, падение `landing.wav`, кнопка `click.wav` | [Mechanical Sounds][mechanical], Brian MacIntosh. Соответственно mechanical1.wav, clank1.wav с rattle1.wav, lightclunk1.wav | Выбор фрагментов, снижение высоты, эквализация, затухание. Падение воспроизводится только при событии landing | CC0 |
-| Привод `motorLow.wav`, `motorHigh.wav`, вращение `rotorLow.wav`, `rotorHigh.wav` | [(defect) motor loop](https://opengameart.org/content/defect-motor-loop), qubodup, fan_interval.wav. Для привода добавлен [Generator (loop)](https://opengameart.org/content/generator-loop), YCbCr, loop_generator_1.mp3 | Перезапись на четырёх скоростях, обработка полосы частот, перекрёстное затухание 230 мс | CC0 |
-| Трение `scrape.wav` и сброс давления `steam.wav` | [Scrapes](https://opengameart.org/content/scrapes), AntumDeluge, scrapes.zip, scrape-1.wav с scrape-4.wav и отдельно scrape-6.wav | Шум трения по бетонному блоку, изменены скорость и частотная полоса. Для пара взят высокочастотный фрагмент. Петли с перекрытием 100 и 120 мс | CC0 |
-| Предупреждение `alarm.wav`, отсчёт `count.wav`, старт `start.wav`, гараж `open.wav`, `reward.wav`, `buy.wav`, итоги `win.wav`, `loss.wav` | OVERLOAD, [офлайн-синтез](scripts/foley.mjs) | Изменены атаки и гармоники, краткие импульсы предупреждений | CC0 |
-| Меню `ambient.mp3` и бой `combat.mp3` | OVERLOAD, [оригинальные композиции](scripts/score.mjs) | Меню сохранено. В бою смягчены перкуссия и верхние частоты, добавлен запас по уровню | CC0 |
+### Музыка
+
+- `ambient.mp3` — [Machina](https://www.scottbuckley.com.au/library/machina/) by Scott Buckley — released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [www.scottbuckley.com.au](https://www.scottbuckley.com.au/). Меню и гараж используют монтаж с 52 с, длина петли 124 с, перекрытие 6 с.
+- `combat.mp3` — [Resonance](https://www.scottbuckley.com.au/library/resonance/) (Alt Mix – No End Melody) by Scott Buckley — released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [www.scottbuckley.com.au](https://www.scottbuckley.com.au/). Бой и повтор используют монтаж с 163,6 с, длина петли 76,8 с, перекрытие 1 с.
+
+Изменения OVERLOAD включают выбор фрагментов, перекрёстное затухание, эквализацию, регулировку уровня и повторное кодирование MP3. У каждой петли по 0,5 с запаса с двух сторон. При декодировании сглаживаются 30 мс стыка. Атрибуция указана в справочнике игры, метаданных MP3 и [уведомлениях](public/THIRD_PARTY_NOTICES.txt). [Текст для itch.io](docs/release/ITCH_AUDIO_CREDITS.md) следует разместить в описании игры. Для роликов на YouTube автор [просит указать авторство в описании видео](https://www.scottbuckley.com.au/library/using-this-music/).
+
+### Звуковые эффекты
+
+Все перечисленные исходники эффектов получены на условиях [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Файлы извлечены, нарезаны, отфильтрованы и сведены в моно WAV 24 кГц. Изменены скорость воспроизведения и огибающие. Непрерывные записи сведены с перекрытием.
+
+| Файлы в игре | Источники |
+|---|---|
+| Касания `light1.wav`, `light2.wav`, `light3.wav` | [Metal Impact Sounds][metal], [Mechanical Sounds][mechanical], [68 Workshop Sounds][workshop] |
+| Средние удары `medium1.wav`, `medium2.wav`, `medium3.wav` | [Mechanical Sounds][mechanical], [Metal Impact Sounds][metal], [Impact Sounds][kenney] |
+| Сильные удары `heavy1.wav`, `heavy2.wav`, `heavy3.wav` | [Impact Sounds][kenney], [Metal Impact Sounds][metal], [68 Workshop Sounds][workshop] |
+| Отрыв `debris.wav`, приземление `landing.wav`, кнопка `click.wav` | [Mechanical Sounds][mechanical] |
+| Привод `motorLow.wav`, `motorHigh.wav` | [(defect) motor loop](https://opengameart.org/content/defect-motor-loop), qubodup. [Generator (loop)](https://opengameart.org/content/generator-loop), YCbCr. На высоких оборотах добавлена запись machine из [68 Workshop Sounds][workshop] |
+| Вращение `rotorLow.wav`, `rotorHigh.wav` | [68 Workshop Sounds][workshop], на низких оборотах также fan_interval.wav от qubodup |
+| Трение `scrape.wav`, перегрев `alarm.wav`, сброс давления `steam.wav` | [68 Workshop Sounds][workshop] и [Steam release sounds](https://opengameart.org/node/5243), bart |
+| Отсчёт `count.wav`, старт `start.wav`, покупка и открытие `open.wav`, `buy.wav`, `reward.wav`, итоги `win.wav`, `loss.wav` | [68 Workshop Sounds][workshop], [Mechanical Sounds][mechanical], [Metal Impact Sounds][metal], [Impact Sounds][kenney] |
 
 [metal]: https://opengameart.org/content/metal-impact-sounds
 [mechanical]: https://opengameart.org/content/mechanical-sounds
 [kenney]: https://kenney.nl/assets/impact-sounds
+[workshop]: https://opengameart.org/content/68-workshop-sounds
 
-Для повторного сведения нужны Node.js и FFmpeg с libmp3lame. Соберите 16 указанных в манифесте исходников в одном каталоге, извлеките WAV из scrapes.zip. Для Kenney сохранена исходная [копия](https://github.com/euuuuuuan/moonshard-warden-public/blob/main/src/assets/kenney-impact/impactMetal_heavy_001.ogg) с SHA-256 `83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae`. Выполните `node scripts/foley.mjs <каталог>` для проверки контрольных сумм и рендера WAV 24 кГц моно. Команда `node scripts/score.mjs` рендерит MP3 32 кГц стерео. Игра не требует FFmpeg или внешней сети. В предыдущей версии 78d16ea использовался также bing1.wav из [Metal Impact Sounds][metal], Brian MacIntosh, CC0.
+Metal Impact Sounds и Mechanical Sounds записал Brian MacIntosh (BMacZero). Автор Impact Sounds — Kenney, 68 Workshop Sounds и Steam release sounds — bart. Для impactMetal_heavy_001.ogg в манифесте указан адрес полученной копии и страница автора. В архивных сравнительных материалах прежних версий встречаются также записи [Scrapes](https://opengameart.org/content/scrapes) от AntumDeluge и bing1.wav из Metal Impact Sounds под CC0, а также собственные синтетические фрагменты прежней версии.
+
+### Воспроизведение монтажа
+
+Для пересведения нужны Node.js и FFmpeg с libmp3lame. Сложите исходники из манифеста в один каталог. Распакуйте workshop.7z с сохранением подкаталога workshop и steam_hisses.zip с сохранением имён. Выполните `node scripts/foley.mjs <каталог>` и `node scripts/score.mjs <каталог>`. Каждый сценарий сверяет SHA-256 используемых оригиналов. Команда `node scripts/licenses.mjs` обновляет уведомления. Для сборки из Git достаточно готовых файлов в public.

@@ -206,7 +206,8 @@ export function Guide({ back }: { back: () => void }) {
           )}
         </p>
         <small>
-          OVERLOAD · {t('Оригинальная геометрия и звук проекта', 'Original project geometry and sound')} ·
+          OVERLOAD · {t('Музыка', 'Music')} — Machina, Resonance (Alt Mix) · Scott Buckley · CC BY 4.0 ·
+          www.scottbuckley.com.au · {t('Монтаж и сведение', 'Editing and mix')} — OVERLOAD ·
           OpenAI ImageGen · Three.js · Rapier · React · Lucide · Oswald · Roboto Condensed · IBM Plex Mono
         </small>
       </div>

@@ -1,11 +1,11 @@
-// Offline CC0 recordings and original OVERLOAD cues. See ASSET_LICENSES.md for sources.
+// Offline edits of CC0 field recordings. See ASSET_LICENSES.md for sources.
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 const folder = process.argv[2]
 if (!folder) throw Error('Pass the source directory described in ASSET_LICENSES.md')
 const { sources } = JSON.parse(readFileSync('public/audio-manifest.json'))
-for (const { file, sha256 } of sources) {
+for (const { file, sha256 } of sources.filter((s) => s.license === 'CC0-1.0')) {
   if (
     createHash('sha256')
       .update(readFileSync(folder + '/' + file))
@@ -13,8 +13,7 @@ for (const { file, sha256 } of sources) {
   )
     throw Error('Check source file: ' + file)
 }
-const rate = 24000,
-  sin = (x) => Math.sin(2 * Math.PI * x)
+const rate = 24000
 function render(name, seconds, fn, loop = false, peakLimit = 0.82) {
   const pcm = new Float32Array(rate * seconds)
   let peak = 0.01
@@ -55,19 +54,23 @@ function render(name, seconds, fn, loop = false, peakLimit = 0.82) {
 
 // FFmpeg first normalizes the source rate. Cut room tone only on one-shots.
 function recording(file, speed = 1, eq = 'highpass=f=40,lowpass=f=3600', trim = true) {
-  const raw = execFileSync('ffmpeg', [
-    '-loglevel',
-    'error',
-    '-i',
-    folder + '/' + file,
-    '-af',
-    'aresample=48000,asetrate=' + Math.round(48000 * speed) + ',aresample=' + rate + ',' + eq,
-    '-ac',
-    '1',
-    '-f',
-    'f32le',
-    '-',
-  ])
+  const raw = execFileSync(
+    'ffmpeg',
+    [
+      '-loglevel',
+      'error',
+      '-i',
+      folder + '/' + file,
+      '-af',
+      'aresample=48000,asetrate=' + Math.round(48000 * speed) + ',aresample=' + rate + ',' + eq,
+      '-ac',
+      '1',
+      '-f',
+      'f32le',
+      '-',
+    ],
+    { maxBuffer: 8000000 },
+  )
   const data = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4)
   const peak = data.reduce((max, x) => Math.max(max, Math.abs(x)), 0.001)
   const start = trim ? Math.max(0, data.findIndex((x) => Math.abs(x) > 0.09 * peak) - 48) : 0
@@ -81,73 +84,130 @@ function wrap(sample, start, seconds, fade) {
     return sample(start + t) * Math.sin(f) + sample(start + t + seconds) * Math.cos(f)
   }
 }
-const fan = 'fan_interval.wav',
-  generator = 'loop_generator_1.mp3'
+// Isolate a recorded attack, allowing the hardware to ring out naturally.
+function take(file, speed, offset, duration, eq = 'highpass=f=65,lowpass=f=2350') {
+  const raw = recording(file, speed, eq, false)
+  const at = offset / speed
+  let peak = 0.001
+  for (let i = 0; i < duration * rate; i++) peak = Math.max(peak, Math.abs(raw(at + i / rate)))
+  return (t) =>
+    t < 0 || t >= duration ? 0 : (raw(at + t) / peak) * Math.min(1, t * 200, (duration - t) * 14)
+}
+const workshop = (name) => 'workshop/workshop - ' + name + '.wav'
+const fan = 'fan_interval.wav'
+const drill = workshop('drill long')
+const chain = workshop('machine')
 for (const [name, pitch, hum, seconds] of [
   ['motorLow', 0.66, 0.48, 3.6],
-  ['motorHigh', 0.99, 0.24, 2.6],
-  ['rotorLow', 0.8, 0, 3.1],
-  ['rotorHigh', 1.25, 0, 2],
+  ['motorHigh', 0.88, 0.32, 2.6],
 ]) {
   const bearing = wrap(recording(fan, pitch, 'highpass=f=55,lowpass=f=2100', false), 0.08, seconds, 0.23)
   const coil = wrap(
-    recording(generator, pitch * 1.4, 'highpass=f=33,lowpass=f=750', false),
+    recording('loop_generator_1.mp3', pitch * 1.4, 'highpass=f=33,lowpass=f=750', false),
     0.09,
     seconds,
     0.23,
   )
-  render(name, seconds, (t) => bearing(t) + hum * coil(t), true)
+  const gears =
+    name === 'motorHigh'
+      ? wrap(recording(chain, 0.42, 'highpass=f=90,lowpass=f=1150', false), 1.25, seconds, 0.23)
+      : null
+  render(name, seconds, (t) => bearing(t) + hum * coil(t) + (gears ? 0.17 * gears(t) : 0), true)
 }
-const rub = wrap(recording('scrape-1.wav', 0.68, 'highpass=f=145,lowpass=f=2400', false), 0.27, 0.92, 0.1)
-const grit = wrap(recording('scrape-4.wav', 0.94, 'highpass=f=300,lowpass=f=1900', false), 0.12, 0.92, 0.1)
-render('scrape', 0.92, (t) => rub(t) + 0.4 * grit(t), true)
-const valve = wrap(recording('scrape-6.wav', 0.75, 'highpass=f=580,lowpass=f=2350', false), 0.1, 1.06, 0.12)
-render('steam', 1.06, valve, true)
+for (const [name, speed, duration] of [
+  ['rotorLow', 0.215, 3.1],
+  ['rotorHigh', 0.31, 2.7],
+]) {
+  const spin = wrap(
+    recording(drill, speed, 'highpass=f=52,lowpass=f=1450,equalizer=f=325:t=q:w=1.8:g=-5', false),
+    3.1,
+    duration,
+    0.31,
+  )
+  const bearing =
+    name === 'rotorLow'
+      ? wrap(recording(fan, 0.71, 'highpass=f=45,lowpass=f=1050', false), 0.12, duration, 0.31)
+      : wrap(recording(chain, 0.28, 'highpass=f=56,lowpass=f=1050', false), 2.5, duration, 0.31)
+  render(name, duration, (t) => spin(t) * 0.62 + bearing(t) * 0.75, true, 0.72)
+}
+const rub = wrap(
+  recording(workshop('dragging metal'), 0.85, 'highpass=f=95,lowpass=f=2100', false),
+  1.71,
+  1.58,
+  0.26,
+)
+const grit = wrap(
+  recording(workshop('quiet scrape'), 0.7, 'highpass=f=180,lowpass=f=1850', false),
+  0.28,
+  1.58,
+  0.26,
+)
+render('scrape', 1.58, (t) => rub(t) * 0.82 + grit(t) * 0.72, true, 0.75)
+const valve = recording(
+  'steam hisses - Marker #2.wav',
+  0.56,
+  'highpass=f=280,lowpass=f=1750,lowpass=f=2550',
+  false,
+)
+render('steam', 1.24, (t) => valve(t) * Math.min(1, t * 42, (1.24 - t) * 12), true, 0.62)
 const clunk = recording('lightclunk1.wav', 0.93)
 render('click', 0.115, clunk)
-const pulse = (u, hz) => Math.min(1, u * 76) * Math.exp(-15 * u) * (sin(hz * u) + 0.25 * sin((hz / 2) * u))
-render('alarm', 1.8, (t) => pulse(t % 0.9, t < 0.9 ? 490 : 367), true, 0.61)
-render('count', 0.28, (t) => pulse(t, 366), false, 0.69)
+
+// Switch, wrench, latch and falling metal replace tonal UI and warning beeps.
+const knock = take(workshop('dull hammering'), 0.87, 0.22, 0.36)
+const second = take(workshop('dull hammering'), 0.93, 0.636, 0.35)
+const thud = take(workshop('thuds'), 0.81, 0.58, 0.35)
+const latch = take('mechanical1.wav', 0.72, 0.32, 0.37)
+const ratchet = take(workshop('ratchet2'), 0.32, 0.1, 0.52, 'highpass=f=480,lowpass=f=2450,lowpass=f=1950')
+const plate = take(workshop('metal clatter'), 0.69, 0.412, 1.25, 'highpass=f=92,lowpass=f=2050')
+const lock = recording('clank1.wav', 0.5, 'highpass=f=80,lowpass=f=1650')
+const chainFall = recording('rattle1.wav', 0.55, 'highpass=f=120,lowpass=f=1750')
+const strike = recording('thud2.wav', 0.61, 'highpass=f=65,lowpass=f=1800')
+const low = recording('impactMetal_heavy_001.ogg', 0.62, 'highpass=f=39,lowpass=f=1300')
+render('alarm', 1.95, (t) => knock(t) + 0.8 * second(t - 0.23), true, 0.72)
+render('count', 0.29, (t) => knock(t) + 0.49 * clunk(t), false, 0.64)
+render('start', 0.74, (t) => second(t) + 0.83 * strike(t) + 1.15 * low(t))
+render('buy', 0.44, (t) => thud(t) + 0.67 * clunk(t) + 0.31 * ratchet(t - 0.009) + 0.6 * latch(t - 0.092))
+render('open', 0.98, (t) => 0.52 * ratchet(t) + latch(t - 0.12) + 0.6 * plate(t - 0.34))
 render(
-  'start',
-  0.55,
-  (t) =>
-    pulse(t, 550) * 0.52 + sin(65 * t - 0.55 * Math.exp(-28 * t)) * Math.min(1, t * 110) * Math.exp(-8 * t),
+  'reward',
+  0.96,
+  (t) => latch(t) + 0.33 * ratchet(t - 0.03) + 0.55 * plate(t - 0.21) + 0.4 * chainFall(t - 0.32),
 )
+render(
+  'win',
+  1.29,
+  (t) =>
+    knock(t) + second(t - 0.14) + 0.53 * chainFall(t - 0.32) + 0.82 * plate(t - 0.28) + 1.25 * low(t - 0.28),
+)
+render('loss', 1.15, (t) => knock(t) + lock(t) + 1.05 * low(t) + 0.43 * plate(t - 0.34))
 
-for (const [name, notes] of Object.entries({
-  win: [220, 330, 440, 554.37, 660, 880],
-  loss: [220, 207.65, 164.81, 110],
-  buy: [440, 660],
-  open: [165, 220, 330],
-  reward: [330, 440, 660, 990],
-})) {
-  render(name, notes.length * 0.118 + 0.77, (t) =>
-    notes.reduce((sum, hz, i) => {
-      const u = t - i * 0.118
-      if (u < 0) return sum
-      const p = hz * u
-      return (
-        sum +
-        Math.min(1, u * 128) *
-          Math.exp(-5 * u) *
-          (sin(p + 0.075 * sin(p * 2)) + 0.28 * sin(p * 1.501) + 0.34 * sin(p * 0.5))
-      )
-    }, 0),
-  )
-}
-
-// A single rendered hit per impulse. No resonant oscillators or scripted rebounds.
-for (const [index, file] of ['clink1_0.wav', 'clink2.wav', 'clink3.wav'].entries()) {
-  const light = recording(file, [0.82, 0.69, 0.72][index], 'highpass=f=80,lowpass=f=2350')
-  render('light' + (index + 1), 0.24, (t) => light(t) * Math.exp(-5 * t))
+// Keep the initial touch but suppress long metallic partials, especially the old 1.83 kHz hit.
+for (const [index, file] of ['clink1_0.wav', 'clank1.wav', 'clink3.wav'].entries()) {
+  const light = recording(file, [0.69, 0.5, 0.61][index], 'highpass=f=80,lowpass=f=1650,lowpass=f=2500')
+  render('light' + (index + 1), 0.24, (t) => (light(t) + 0.86 * thud(t)) * Math.exp(-8 * t), false, 0.74)
 }
 const body = recording('impactMetal_heavy_001.ogg', 0.86, 'highpass=f=35,lowpass=f=1500')
 for (const [index, file] of ['lightclunk1.wav', 'thud2.wav', 'thud3.wav'].entries()) {
   const mid = recording(file, [0.62, 0.83, 0.75][index])
   render('medium' + (index + 1), 0.48, (t) => mid(t) + 0.54 * body(t))
 }
+// Three different points of impact in the same real cascade of metal.
 for (const [index, file] of ['thud2.wav', 'bong1.wav', 'thud3.wav'].entries()) {
+  const crash = take(
+    workshop('loud clatter'),
+    [0.54, 0.46, 0.61][index],
+    [0.26, 0.173, 0.338][index],
+    0.68,
+    'highpass=f=75,lowpass=f=2550',
+  )
+  const weight = take(
+    workshop('lower hammering'),
+    [1.17, 1.05, 1.28][index],
+    [0.125, 0.54, 0.935][index],
+    0.3,
+    'highpass=f=33,lowpass=f=480',
+  )
   const crunch = recording(file, [0.56, 0.55, 0.49][index], 'highpass=f=40,lowpass=f=3000')
   const bass = recording(
     'impactMetal_heavy_001.ogg',
@@ -158,11 +218,16 @@ for (const [index, file] of ['thud2.wav', 'bong1.wav', 'thud3.wav'].entries()) {
   render(
     'heavy' + (index + 1),
     0.95,
-    (t) => bass(t) + Math.exp(-5 * t) * (0.57 * crunch(t) + 0.36 * shell(t)),
+    (t) =>
+      bass(t) +
+      Math.exp(-5 * t) * (0.45 * crunch(t) + 0.24 * shell(t)) +
+      0.56 * weight(t) +
+      0.41 * crash(t - 0.005) * Math.exp(-2.8 * t) +
+      [0.14, 0.23, 0.19][index] * plate((t - 0.027) * [1.2, 0.91, 1.06][index]) * Math.exp(-2.1 * t),
   )
 }
 const shear = recording('mechanical1.wav', 0.77, 'highpass=f=50,lowpass=f=2150,lowpass=f=3400', false)
 render('debris', 0.34, (t) => shear(t + 0.419))
-const clank = recording('clank1.wav', 0.7)
-const rattle = recording('rattle1.wav', 0.77)
+const clank = recording('clank1.wav', 0.64, 'highpass=f=74,lowpass=f=2200')
+const rattle = recording('rattle1.wav', 0.66, 'highpass=f=88,lowpass=f=1900')
 render('landing', 0.61, (t) => clank(t + 0.075) + 0.48 * rattle(t))

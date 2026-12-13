@@ -83,7 +83,7 @@ function rig() {
   const frame = (tick: number, events: ImpactEvent[] = [], done = false) =>
     ({ tick, events, done, robots: [bot], hazards: [] }) as unknown as ReplayFrame
   const loops = (mix as unknown as { loops: Map<string, unknown> }).loops
-  return { mix, bot, frame, play, loops, setValueAtTime }
+  return { ctx, mix, bot, frame, play, loops, setValueAtTime, ramp: param.linearRampToValueAtTime }
 }
 const hit = (kind: string, id: string, tick = 2): ImpactEvent => ({
   kind,
@@ -139,12 +139,52 @@ describe('release audio', () => {
     mix.update(frame(6))
     expect(play.mock.calls.filter((c) => c[0] === 'motorLow')).toHaveLength(3)
   })
+  it('keeps rotor phase through short stalls and releases silent voices after a sustained stop', async () => {
+    const { ctx, mix, bot, frame, play, loops } = rig()
+    await Promise.all((mix as unknown as { pending: Map<string, Promise<void>> }).pending.values())
+    for (let tick = 1; tick <= 10; tick++) {
+      ctx.currentTime += 0.04
+      bot.parts[1].rpm = tick % 2 ? 95 : 0
+      mix.update(frame(tick))
+    }
+    expect(play.mock.calls.filter(([name]) => name.startsWith('rotor'))).toHaveLength(2)
+    ctx.currentTime += 0.2
+    mix.update(frame(22))
+    expect(loops.has('rotorLow')).toBe(false)
+    expect(loops.has('rotorHigh')).toBe(false)
+  })
+  it('leaves music level unchanged for silent hits and limits concurrent copies of one recording', async () => {
+    const { mix, frame, play, ramp } = rig()
+    await Promise.all((mix as unknown as { pending: Map<string, Promise<void>> }).pending.values())
+    mix.update(frame(1))
+    ramp.mockClear()
+    mix.options.effects = 0
+    mix.update(frame(2, [hit('impact', 'silent')]))
+    expect(ramp).not.toHaveBeenCalled()
+    mix.options.effects = 0.75
+    mix.update(frame(12, [hit('impact', 'near', 12)]))
+    expect(ramp).toHaveBeenCalledTimes(1)
+    expect(ramp.mock.calls[0][0]).toBeLessThan(1)
+    expect(ramp.mock.calls[0][0]).toBeGreaterThan(0.7)
+    for (const tick of [18, 24, 30]) mix.update(frame(tick, [hit('landing', 'touch' + tick, tick)]))
+    const landings = play.mock.results.filter((r, i) => play.mock.calls[i][0] === 'landing' && r.value)
+    expect(landings).toHaveLength(2)
+  })
   it('keeps the local manifest complete and sample boundaries continuous', () => {
     const manifest = JSON.parse(readFileSync('public/audio-manifest.json', 'utf8'))
-    const uses = new Set([
-      ...manifest.originals.split(', '),
-      ...manifest.sources.flatMap((s: { uses: string[] }) => s.uses),
-    ])
+    const uses = new Set([...manifest.sources.flatMap((s: { uses: string[] }) => s.uses)])
+    const notices = readFileSync('public/THIRD_PARTY_NOTICES.txt', 'utf8')
+    for (const source of manifest.sources) {
+      expect(source.sha256).toMatch(/^[0-9a-f]{64}$/)
+      expect(notices).toContain(source.url)
+      expect(notices).toContain(source.author)
+      expect(notices).toContain(source.licenseURL)
+      if (source.uses.some((name: string) => ['ambient', 'combat'].includes(name))) {
+        expect(source.license).toBe('CC-BY-4.0')
+        expect(notices).toContain(source.credit)
+        expect(notices).toContain(source.changes)
+      } else expect(source.license).toBe('CC0-1.0')
+    }
     const files = readdirSync('public/audio').filter((f) => !f.startsWith('.'))
     expect([...uses].sort()).toEqual(files.map((f) => f.split('.')[0]).sort())
     for (const file of files.filter((f) => /^(motor|rotor|scrape|steam|alarm)/.test(f))) {

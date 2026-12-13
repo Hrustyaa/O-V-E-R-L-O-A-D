@@ -1,9 +1,38 @@
 {
-  "license": "CC0-1.0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "retrieved": "2026-12-13",
   "mix": "OVERLOAD / scripts/foley.mjs, scripts/score.mjs",
   "sources": [
+    {
+      "work": "Machina",
+      "author": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/machina/",
+      "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/12/sb_machina.mp3",
+      "file": "sb_machina.mp3",
+      "sha256": "72f479c583fd1cb894584c51d4fb9b33200b098bd1b13195bd41d29586d9d344",
+      "uses": [
+        "ambient"
+      ],
+      "license": "CC-BY-4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved": "2026-12-14",
+      "credit": "'Machina' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "changes": "OVERLOAD loop edit from 52 s with 6 s crossfade, EQ, gain, MP3 re-encode."
+    },
+    {
+      "work": "Resonance (Alt Mix - No End Melody)",
+      "author": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/resonance/",
+      "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/04/sb_resonance_altmix.mp3",
+      "file": "sb_resonance_altmix.mp3",
+      "sha256": "a09c0ea14aa6942ed4023dcc95a754108fdba9bca7087853d36ffe0a264c16cb",
+      "uses": [
+        "combat"
+      ],
+      "license": "CC-BY-4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved": "2026-12-14",
+      "credit": "'Resonance' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "changes": "OVERLOAD loop edit from 163.6 s with 1 s crossfade, EQ, gain, MP3 re-encode."
+    },
     {
       "work": "Metal Impact Sounds",
       "author": "Brian MacIntosh (BMacZero)",
@@ -13,18 +42,10 @@
       "sha256": "0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd",
       "uses": [
         "light1"
-      ]
-    },
-    {
-      "work": "Metal Impact Sounds",
-      "author": "Brian MacIntosh (BMacZero)",
-      "url": "https://opengameart.org/content/metal-impact-sounds",
-      "source": "https://opengameart.org/sites/default/files/clink2.wav",
-      "file": "clink2.wav",
-      "sha256": "ecbf5a221f2aff32376b8584eea875d0b7d9963d22f6c16e237f5e7b63f51dc2",
-      "uses": [
-        "light2"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Metal Impact Sounds",
@@ -35,7 +56,10 @@
       "sha256": "dd07516e51e9092efc36d13668de7d29d096955a437894cedeb5064933e2650f",
       "uses": [
         "light3"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Metal Impact Sounds",
@@ -46,8 +70,12 @@
       "sha256": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af",
       "uses": [
         "medium2",
-        "heavy1"
-      ]
+        "heavy1",
+        "start"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Metal Impact Sounds",
@@ -59,7 +87,10 @@
       "uses": [
         "medium3",
         "heavy3"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Metal Impact Sounds",
@@ -72,7 +103,10 @@
         "heavy1",
         "heavy2",
         "heavy3"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Mechanical Sounds",
@@ -83,8 +117,13 @@
       "sha256": "d5a2aa8764c02924f6ed6fbaad0c650ab2d57ec57a626cee9e6645f941dbc8fa",
       "uses": [
         "click",
-        "medium1"
-      ]
+        "medium1",
+        "count",
+        "buy"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Mechanical Sounds",
@@ -94,8 +133,14 @@
       "file": "mechanical1.wav",
       "sha256": "de520ad93fa9f4df357b31a8fdef7778d8df994574c861f9337d5241fee5db33",
       "uses": [
-        "debris"
-      ]
+        "debris",
+        "open",
+        "buy",
+        "reward"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Mechanical Sounds",
@@ -105,8 +150,13 @@
       "file": "clank1.wav",
       "sha256": "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f",
       "uses": [
-        "landing"
-      ]
+        "landing",
+        "light2",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Mechanical Sounds",
@@ -116,8 +166,13 @@
       "file": "rattle1.wav",
       "sha256": "65ae71cd800986e4e4c0c1a180221c0f240f6ffd9e306f8634c0335a5e3f039a",
       "uses": [
-        "landing"
-      ]
+        "landing",
+        "reward",
+        "win"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Impact Sounds",
@@ -132,8 +187,14 @@
         "medium3",
         "heavy1",
         "heavy2",
-        "heavy3"
-      ]
+        "heavy3",
+        "start",
+        "win",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "(defect) motor loop",
@@ -145,9 +206,11 @@
       "uses": [
         "motorLow",
         "motorHigh",
-        "rotorLow",
-        "rotorHigh"
-      ]
+        "rotorLow"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
       "work": "Generator (loop)",
@@ -159,41 +222,196 @@
       "uses": [
         "motorLow",
         "motorHigh"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
     },
     {
-      "work": "Scrapes",
-      "author": "AntumDeluge",
-      "url": "https://opengameart.org/content/scrapes",
-      "source": "https://opengameart.org/sites/default/files/scrapes.zip",
-      "file": "scrape-1.wav",
-      "sha256": "21075c276b96d0c602ac19e4d2235e3197bc9c35d27ed10eda4308e874125978",
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - loud clatter.wav",
+      "sha256": "2fba1a464e1a70e789d66c847d0f6c111c55d4b481206d447d47565908562727",
+      "uses": [
+        "heavy1",
+        "heavy2",
+        "heavy3"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - lower hammering.wav",
+      "sha256": "c6f723ac94110f1e13a7b6388c8e93590e5150a6503f30f6b36dc6b05dd47fb4",
+      "uses": [
+        "heavy1",
+        "heavy2",
+        "heavy3"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - dull hammering.wav",
+      "sha256": "07129074e9c9379abd4180c9828ecdbdd2a836b87b526e8656a0d3cbc71a7537",
+      "uses": [
+        "alarm",
+        "count",
+        "start",
+        "win",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - metal clatter.wav",
+      "sha256": "f865e07fa7df79b1b1599a8d3de4122e035e7f1ca4bdb5b93815c42b656c523a",
+      "uses": [
+        "win",
+        "loss",
+        "open",
+        "reward",
+        "heavy1",
+        "heavy2",
+        "heavy3"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - thuds.wav",
+      "sha256": "c1974e127edae7f234693161c0c952e0cc4be4f67ddc8e49113c8db7553bd1d3",
+      "uses": [
+        "light1",
+        "light2",
+        "light3",
+        "buy"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - ratchet2.wav",
+      "sha256": "cebcdc610927bb14ab82fb3a5ac2eb5843071ae48fd67b291dc940f400f4f77b",
+      "uses": [
+        "open",
+        "buy",
+        "reward"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - drill long.wav",
+      "sha256": "47fb1c103f25d5e110aa1d73a02b83e2006ec9d5313e198952dc8b23025e0117",
+      "uses": [
+        "rotorLow",
+        "rotorHigh"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - machine.wav",
+      "sha256": "0c9bcb4ea4146c820eb7207707733d0a8b6c90231140169bafe38f6952c2da5d",
+      "uses": [
+        "rotorHigh",
+        "motorHigh"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - dragging metal.wav",
+      "sha256": "e29e47f649d959075653ec1f451174365b0ba0a88c4b7b58d08a480cf6b0feee",
       "uses": [
         "scrape"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
     },
     {
-      "work": "Scrapes",
-      "author": "AntumDeluge",
-      "url": "https://opengameart.org/content/scrapes",
-      "source": "https://opengameart.org/sites/default/files/scrapes.zip",
-      "file": "scrape-4.wav",
-      "sha256": "70f45f23b790881887bb45cc8f041b92140d27c0e7bf4e99dc679decfaa97dd1",
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - quiet scrape.wav",
+      "sha256": "cd833575cb9b2ef371d672b46e26871e7e7999f00d0bd7cc8968a39cd18d8a54",
       "uses": [
         "scrape"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
     },
     {
-      "work": "Scrapes",
-      "author": "AntumDeluge",
-      "url": "https://opengameart.org/content/scrapes",
-      "source": "https://opengameart.org/sites/default/files/scrapes.zip",
-      "file": "scrape-6.wav",
-      "sha256": "ad5bce34605580b73297defff52f7c18035509b3a87ac6d4bdd72ee1c6358ad0",
+      "work": "Steam release sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/node/5243",
+      "source": "https://opengameart.org/sites/default/files/steam_hisses.zip",
+      "archiveSHA256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f",
+      "file": "steam hisses - Marker #2.wav",
+      "sha256": "e0f94117729588440da6f56fec934fc637b299266556fd6a27df68a03277ef6a",
       "uses": [
         "steam"
-      ]
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
     }
-  ],
-  "originals": "count, start, alarm, open, buy, reward, win, loss, ambient, combat"
+  ]
 }

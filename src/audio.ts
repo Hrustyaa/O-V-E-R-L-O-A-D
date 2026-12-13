@@ -3,9 +3,10 @@ import type { ImpactEvent, MatchConfig, ReplayFrame, RobotRuntime, V } from './s
 import { classifyImpact, presentationEvents, impactThresholds, type ImpactBand } from './impactPresentation'
 import { motors, wheels } from './sim/shapes'
 import { parts } from './content'
+import musicLoops from './audio-loops.json'
 
 // Bands come from A's shared adapter (A1/A3). The mixer owns only levels per band, not thresholds.
-const level: Record<ImpactBand, number> = { light: 0.21, medium: 0.55, heavy: 0.91 }
+const level: Record<ImpactBand, number> = { light: 0.16, medium: 0.47, heavy: 0.88 }
 function velocity(bot: RobotRuntime | undefined, p: V): V {
   if (!bot) return [0, 0, 0]
   const [a, b, c] = bot.w
@@ -49,7 +50,22 @@ type Voice = {
   bus: Channel
   ending: boolean
 }
-type Loop = Voice & { volume?: number; rate?: number; position?: number }
+type Loop = Voice & { volume?: number; rate?: number; position?: number; quietAt?: number }
+// MP3 frames on opposite sides of a cut can decode slightly differently.
+// Crossfade 30 ms of the duplicate handle into the head, once per decode.
+function joinMusic(buffer: AudioBuffer, duration: number) {
+  const start = Math.round(musicLoops.padding * buffer.sampleRate)
+  const end = start + Math.round(duration * buffer.sampleRate)
+  const length = Math.min(Math.round(0.03 * buffer.sampleRate), buffer.length - end)
+  if (length < 2) return
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const pcm = buffer.getChannelData(ch)
+    for (let i = 0; i < length; i++) {
+      const t = i / (length - 1)
+      pcm[start + i] = (1 - t) * pcm[end + i] + t * pcm[start + i]
+    }
+  }
+}
 const limit = 22
 // cancelAndHoldAtTime is optional in some engines. Preserve the current value before fading.
 function hold(param: AudioParam, at: number) {
@@ -150,7 +166,12 @@ export class Soundtrack {
     master.release.value = 0.16
     // Bound even simultaneous transients during the compressor attack.
     const ceiling = c.createWaveShaper()
-    ceiling.curve = Float32Array.from({ length: 2049 }, (_, i) => 0.94 * Math.tanh(((i - 1024) / 1024) * 1.35))
+    // Unity gain through normal playback. Only round off exceptional transients.
+    ceiling.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+      const x = (i - 1024) / 1024
+      const over = Math.abs(x) - 0.54
+      return over <= 0 ? x : Math.sign(x) * (0.54 + 0.32 * Math.tanh(over / 0.32))
+    })
     master.connect(ceiling).connect(c.destination)
     this.buses = { ui: c.createGain(), effects: c.createGain(), music: c.createGain() }
     this.duck = c.createGain()
@@ -168,6 +189,7 @@ export class Soundtrack {
         })
         .then((data) => c.decodeAudioData(data))
         .then((buffer) => {
+          if (name === 'ambient' || name === 'combat') joinMusic(buffer, musicLoops[name])
           this.buffers.set(name, buffer)
         })
         .catch((err) => console.warn('Audio unavailable', name, err))
@@ -208,12 +230,24 @@ export class Soundtrack {
     const buffer = this.buffers.get(name),
       c = this.ctx
     if (!c || !buffer || this.voices.size >= limit) return
+    if (!loop) {
+      // A burst of contacts can span several render frames. Bound overlapping
+      // tails even when each event has a distinct simulation ID.
+      let copies = 0
+      for (const v of this.voices) {
+        if (v.source.buffer === buffer && !v.ending && ++copies >= 2) return
+      }
+    }
     const source = c.createBufferSource()
     source.buffer = buffer
     source.loop = loop
     source.playbackRate.value = rate
     const voice = this.connect(source, bus, volume, pan)
-    source.start(c.currentTime + delay)
+    if (name === 'ambient' || name === 'combat') {
+      source.loopStart = musicLoops.padding
+      source.loopEnd = musicLoops.padding + musicLoops[name]
+      source.start(c.currentTime + delay, source.loopStart)
+    } else source.start(c.currentTime + delay)
     return voice
   }
   cue = (kind: string) => {
@@ -222,11 +256,22 @@ export class Soundtrack {
       queued = context.currentTime
     void this.pending.get(kind)?.then(() => {
       if (!this.muted && context.currentTime - queued < 0.5)
-        this.play(kind, kind === 'click' ? 0.28 : 0.42, 'ui')
+        this.play(kind, kind === 'click' ? 0.24 : 0.38, 'ui')
     })
   }
-  private loop(name: string, volume: number, rate = 1, pan?: number) {
+  private loop(name: string, volume: number, rate = 1, pan?: number, coast = false) {
     let v = this.loops.get(name)
+    const t = this.ctx!.currentTime
+    // A jammed rotor can cross the audible RPM threshold on successive ticks.
+    // Fade to silence but keep phase through brief stalls. A lost part stops immediately.
+    if (v && volume <= 0 && coast) {
+      v.quietAt ??= t
+      if (t - v.quietAt < 0.16) {
+        if (v.volume !== 0) v.gain.gain.setTargetAtTime(0, t, 0.022)
+        v.volume = 0
+        return
+      }
+    }
     if (volume <= 0) {
       if (v) this.stop(v, 0.065)
       this.loops.delete(name)
@@ -237,8 +282,8 @@ export class Soundtrack {
       if (!v) return
       this.loops.set(name, v)
     }
-    const t = this.ctx!.currentTime
-    if (v.volume === undefined || Math.abs(v.volume - volume) > 0.002) {
+    v.quietAt = undefined
+    if (!v.volume || Math.abs(v.volume - volume) > 0.002) {
       v.gain.gain.setTargetAtTime(volume, t, 0.045)
       v.volume = volume
     }
@@ -256,6 +301,7 @@ export class Soundtrack {
       rotor = 0,
       load = 0,
       driven = false,
+      hasRotor = false,
       spinLoad = 0
     for (const part of me.parts) {
       if (part.detached || part.function <= 0) continue
@@ -266,6 +312,7 @@ export class Soundtrack {
         load += part.load
       } else if (parts[type]?.cat === 'rotor') {
         // Weapon rotors only (A0 §2): turrets and thrusters are not a combat spinner.
+        hasRotor = true
         rotor = Math.max(rotor, Math.abs(part.rpm))
         if (part.active) spinLoad = 1
       }
@@ -274,29 +321,32 @@ export class Soundtrack {
       r = clamp(rotor / 560)
     // Follow actual RPM through spin-down. Battery or motor loss mutes powered drive noise.
     const motorGain = driven
-      ? 0.11 + 0.075 * clamp(me.power / 8500) + 0.05 * clamp(load / Math.max(1, me.mass * 10)) * m
+      ? 0.095 + 0.07 * clamp(me.power / 8500) + 0.045 * clamp(load / Math.max(1, me.mass * 10)) * m
       : 0
-    const rotorGain = clamp((rotor - 6) / 60) * (0.11 + 0.13 * spinLoad)
+    const rotorGain = clamp((rotor - 6) / 60) * (0.073 + 0.091 * spinLoad)
     const pitch = Math.max(0.68, Math.min(1.15, Math.sqrt(speed)))
     this.loop('motorLow', motorGain * (1 - 0.86 * m), pitch * (0.87 + 0.51 * m))
     this.loop('motorHigh', motorGain * (0.06 + 0.94 * m), pitch * (0.78 + m * 0.51))
-    this.loop('rotorLow', rotorGain * (1 - 0.87 * r), pitch * (0.71 + r * 0.67))
-    this.loop('rotorHigh', rotorGain * r, pitch * (0.68 + r * 0.56))
-    this.loop('steam', 0.22 * clamp((me.temp - 72) / 38))
-    this.loop('alarm', 0.16 * clamp((me.temp - 85) / 16), 1 + 0.1 * clamp((me.temp - 85) / 30))
+    this.loop('rotorLow', rotorGain * (1 - 0.87 * r), pitch * (0.71 + r * 0.67), undefined, hasRotor)
+    this.loop('rotorHigh', rotorGain * r, pitch * (0.73 + r * 0.39), undefined, hasRotor)
+    this.loop('steam', 0.17 * clamp((me.temp - 72) / 38))
+    this.loop('alarm', 0.24 * clamp((me.temp - 85) / 16), 1 + 0.1 * clamp((me.temp - 85) / 30))
   }
-  private duckMusic() {
+  private duckMusic(gain: number) {
+    // Distant contacts and muted effects must not pump the backing track.
+    const depth = 0.38 * clamp(this.options.effects * gain)
+    if (this.muted || depth < 0.01) return
     const t = this.ctx!.currentTime
     hold(this.duck.gain, t)
-    this.duck.gain.linearRampToValueAtTime(0.51, t + 0.018)
-    this.duck.gain.setTargetAtTime(1, t + 0.095, 0.135)
+    this.duck.gain.linearRampToValueAtTime(1 - depth, t + 0.04)
+    this.duck.gain.setTargetAtTime(1, t + 0.14, 0.22)
   }
   // One crack per fracture cluster, including a simultaneous core failure.
   private critical(index: number, tick: number, gain: number, pan: number) {
     if (tick - (this.lastBreak[index] ?? -Infinity) < 4) return
     this.lastBreak[index] = tick
-    this.play('debris', 0.56 * gain, 'effects', pan, 0.97, 0.015)
-    this.duckMusic()
+    const volume = 0.56 * gain
+    if (this.play('debris', volume, 'effects', pan, 0.97, 0.015)) this.duckMusic(volume)
   }
   private impact(e: ImpactEvent, band: ImpactBand, mass: number, gain: number, pan: number) {
     const last = this.lastVariant.get(band)
@@ -306,8 +356,8 @@ export class Soundtrack {
     this.lastVariant.set(band, variant)
     const rate = 1.052 - 0.105 * clamp((mass - 50) / 130) + 0.044 * (Math.random() - 0.5)
     const strength = band === 'heavy' ? 0.84 + 0.16 * clamp((e.impulse / impactThresholds.heavy - 1) / 2) : 1
-    this.play(band + variant, gain * strength, 'effects', pan, rate)
-    if (band === 'heavy') this.duckMusic()
+    const volume = gain * strength
+    if (this.play(band + variant, volume, 'effects', pan, rate) && band === 'heavy') this.duckMusic(volume)
   }
   update(f: ReplayFrame | null, index = 0, speed = 1, axes?: ArrayLike<number>) {
     const c = this.ctx
@@ -320,13 +370,14 @@ export class Soundtrack {
       this.mix[bus] = value
     }
     const name = f && !f.done ? 'combat' : 'ambient'
-    if (this.track && this.track.source.buffer !== this.buffers.get(name)) {
-      this.stop(this.track, 0.4)
+    const fade = name === 'combat' ? 0.86 : 0.48
+    if (this.track && this.buffers.has(name) && this.track.source.buffer !== this.buffers.get(name)) {
+      this.stop(this.track, fade)
       this.track = undefined
     }
     if (!this.track) {
       this.track = this.play(name, 0, 'music', undefined, 1, 0, true)
-      if (this.track) this.track.gain.gain.linearRampToValueAtTime(name === 'combat' ? 0.62 : 0.95, t + 0.4)
+      if (this.track) this.track.gain.gain.linearRampToValueAtTime(name === 'combat' ? 0.68 : 0.93, t + fade)
     }
     // Pause, off, garage, finish, end of replay: combat loops go, history stays.
     const me = f?.robots[index]
@@ -371,7 +422,7 @@ export class Soundtrack {
       this.drive(me, index, speed)
       const warning = f.hazards.some((h) => h.warn)
       if (warning && !this.warn && t >= this.nextWarning && !this.loops.has('alarm')) {
-        this.play('alarm', 0.12, 'effects')
+        this.play('alarm', 0.21, 'effects')
         this.nextWarning = t + 2
       }
       this.warn = warning
@@ -415,14 +466,14 @@ export class Soundtrack {
       }
       const { band, critical } = classifyImpact(e)
       if (critical) this.critical(e.robot, f.tick, distance, pan)
-      else if (band && accents < 3) {
+      else if (band && accents < 2) {
         // Keep distinct hits at different points. Only the strongest leads the transient.
         const leading = f.tick - this.lastAccent >= 3
         this.impact(
           e,
           band,
           f.robots[e.robot]?.mass ?? me.mass,
-          level[band] * distance * (leading ? 1 : 0.38),
+          level[band] * distance * (leading ? 1 : 0.29),
           pan,
         )
         this.lastAccent = f.tick
@@ -430,7 +481,7 @@ export class Soundtrack {
       }
     }
     if (friction > 0) {
-      this.loop('scrape', 0.34 * friction, 0.89 + 0.24 * friction, scrapePan)
+      this.loop('scrape', 0.24 * friction, 0.84 + 0.2 * friction, scrapePan)
       this.scrapeUntil = t + 0.16 / Math.max(0.25, speed)
     }
     if (t >= this.scrapeUntil && this.loops.has('scrape')) {
