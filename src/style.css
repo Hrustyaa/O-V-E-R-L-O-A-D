@@ -274,6 +274,44 @@ em,
   margin-bottom: 1vh;
   height: 9vh;
 }
+.main-nav .main-action.quick {
+  height: 13.5vh;
+  font-size: clamp(26px, min(2.6vw, 5vh), 60px);
+  margin-bottom: 1.6vh;
+  box-shadow: 0 0 34px #ff5b1633;
+}
+.quick-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+.quick-text small {
+  font: 500 clamp(11px, min(0.9vw, 1.8vh), 20px) var(--body);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.88;
+  margin-top: 0.45em;
+}
+.btn.locked,
+.btn.locked:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+}
+.btn.locked .lock-note {
+  margin-left: auto;
+  padding-right: 0.6em;
+  white-space: nowrap;
+  font: 500 0.56em var(--body);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+p.lock-note {
+  color: var(--cyan);
+  font-weight: 600;
+}
 .main-action svg:last-child {
   margin-left: auto;
   margin-right: 0.86em;
@@ -870,6 +908,9 @@ em,
   .main-nav button {
     font-size: clamp(16px, 2.5vw, 24px);
   }
+  .main-nav .main-action.quick {
+    font-size: clamp(19px, 3vw, 30px);
+  }
   .foot small {
     display: none;
   }
@@ -918,6 +959,10 @@ em,
     font-size: min(5vw, 3.4vh);
     height: 8.1vh;
     background-color: #08101777;
+  }
+  .main-nav .main-action.quick {
+    font-size: min(6.4vw, 4.2vh);
+    height: 11vh;
   }
   .foot {
     gap: 1em;

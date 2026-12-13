@@ -31,6 +31,15 @@ export type Rules = {
   grip?: number
   wind?: number
 }
+/**
+ * Конкурсный Web-профиль: статический хост без сервера комнат.
+ * Онлайн доступен в dev, в сборке с VITE_ONLINE=1 и в десктоп-версии (Electron preload).
+ * Сетевой код остаётся в сборке, закрыт только вход в него.
+ */
+export const onlineEnabled: boolean =
+  import.meta.env.DEV ||
+  import.meta.env.VITE_ONLINE === '1' ||
+  (typeof window !== 'undefined' && 'overloadDesktop' in window)
 export function rules(mode: Mode): Rules {
   return {
     arena: ['lab', 'sandbox'].includes(mode) ? 0 : 1,
@@ -101,11 +110,14 @@ export function Modes({ back, select }: { back: () => void; select: (m: Mode | '
     [i, pick] = useState(1),
     p = useProfile()
   const action = async (m: Mode | 'online') => {
+    if (m === 'online' && !onlineEnabled) return
     if (m === 'showcase' || m === 'sandbox') await setDemo(true)
     if (m === 'tournament' || m === 'survival') await setDemo(false)
     select(m)
   }
   const title = (m: Mode | 'online') => (m === 'online' ? t('Сетевая игра', 'Online') : t(...labels[m]))
+  const offline = (m: Mode | 'online') => m === 'online' && !onlineEnabled
+  const desktopOnly = t('Онлайн — в десктоп-версии', 'Online — in the desktop version')
   return (
     <Board
       title={t('Режимы игры', 'Game modes')}
@@ -125,17 +137,23 @@ export function Modes({ back, select }: { back: () => void; select: (m: Mode | '
               onMouseEnter={() => pick(j)}
               onFocus={() => pick(j)}
               onClick={() => action(m)}
-              className={'btn pick ' + (j === i ? 'hot' : '')}
+              aria-disabled={offline(m) || undefined}
+              title={offline(m) ? desktopOnly : undefined}
+              className={'btn pick ' + (offline(m) ? 'locked' : j === i ? 'hot' : '')}
             >
               <Icon />
               {title(m)}
+              {offline(m) && <small className="lock-note">{desktopOnly}</small>}
             </button>
           ))}
         </nav>
         <div className="pane end">
           <h2>{title(choices[i][0])}</h2>
           <p>{t(choices[i][2], choices[i][3])}</p>
-          <Go action={() => action(choices[i][0])}>{t('Выбрать', 'Select')}</Go>
+          {offline(choices[i][0]) && <p className="lock-note">{desktopOnly}</p>}
+          <Go disabled={offline(choices[i][0])} action={() => action(choices[i][0])}>
+            {t('Выбрать', 'Select')}
+          </Go>
         </div>
       </div>
     </Board>
