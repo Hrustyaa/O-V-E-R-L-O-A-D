@@ -1,0 +1,215 @@
+.trials {
+  min-height: 0;
+}
+.trial-counter,
+.trial-reading,
+.trial-data,
+.trial-help {
+  color: #a1e4fa;
+}
+.trial-counter,
+.trial-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.trial-counter,
+.trial-link samp,
+.trial-data,
+.trial-reading {
+  font:
+    500 0.92rem 'IBM Plex Mono',
+    monospace;
+}
+.trial-list {
+  padding-right: 0.48rem;
+  scrollbar-width: thin;
+  scrollbar-color: #567485 #14202b;
+}
+.trial-list .trial-link {
+  flex: none;
+  position: relative;
+  min-height: 2.55em;
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: #14232fd6;
+  color: #f2f4f4;
+  border-left: 3px solid #597282;
+  text-transform: uppercase;
+  font:
+    600 clamp(16px, 1.25vw, 21px) 'Oswald',
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-align: left;
+  transition:
+    border-color 0.12s,
+    background 0.14s;
+}
+.trial-link samp {
+  color: #adc3cf;
+  width: 3.2em;
+  border-right: 1px solid #a1c5d638;
+}
+.trial-link svg {
+  margin-left: auto;
+  color: #9fe4fd;
+}
+.trial-link:hover {
+  background: #2a4354;
+}
+.trial-list .trial-link[aria-pressed='true'] {
+  border-color: #ff6025;
+  background: linear-gradient(105deg, #873719cc, #24313c 70%);
+  color: white;
+}
+.trial-link[aria-pressed='true'] samp {
+  color: #ffb48b;
+}
+.trial-link:nth-child(13) {
+  margin-top: 1rem;
+}
+.trials .trial-detail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.65rem, 2vh, 1.6rem);
+  min-height: 0;
+  min-width: 0;
+}
+.trial-detail .trial-info {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.trial-detail .trial-info h2 {
+  font-size: clamp(24px, 2.5vw, 42px);
+  margin: 0;
+}
+.trial-info p {
+  font-size: clamp(16px, 1.32vw, 23px);
+  margin: 0.7em 0;
+  color: #c8dce6;
+  line-height: 1.35;
+  max-width: 54ch;
+}
+.trial-info p.trial-goal {
+  color: #fff;
+}
+.trial-info .trial-help {
+  background: transparent;
+  padding: 0.5rem 0;
+  border: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.trial-info .trial-help:hover {
+  color: white;
+}
+.trial-detail .trial-machine {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  border-block: 1px solid #a1c5d638;
+  padding: clamp(0.5rem, 1.7vh, 1.4rem) 0;
+}
+.trial-machine label {
+  color: #b6c9d6;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8em;
+}
+.trial-detail select {
+  background: #12212c;
+  color: white;
+  padding: 0.4em 0.65em;
+  border: 1px solid #566e80;
+  min-width: 0;
+  max-width: 100%;
+  font:
+    500 1.075rem 'Roboto Condensed',
+    sans-serif;
+}
+.trial-machine select {
+  width: 100%;
+  margin: 0.4rem 0 0.75rem;
+}
+.trial-plan {
+  width: clamp(104px, 17vh, 190px);
+  background: #152d3d;
+}
+.trial-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1em;
+}
+.trial-info .actions {
+  margin-bottom: 0.6em;
+}
+.trial-detail > .actions {
+  justify-content: space-between;
+}
+@media (max-height: 750px) {
+  .trial-detail .trial-machine {
+    padding: 0.5rem 0;
+  }
+  .trial-detail .trial-plan {
+    width: 100px;
+  }
+  .trial-info p {
+    margin: 0.5em 0;
+  }
+}
+@media (max-width: 820px) {
+  .trial-detail .trial-plan {
+    display: none;
+  }
+  .trial-detail .trial-machine {
+    grid-template-columns: 1fr;
+  }
+  .trial-detail .actions {
+    gap: 0.4rem;
+  }
+}
+.trial-reference {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  flex-wrap: wrap;
+}
+.trial-compare {
+  border-left: 2px solid var(--accent);
+  background: #526f7f3d;
+  color: #fff;
+  padding: 0.4em 1em;
+}
+.trial-reference + .trial-help {
+  margin-top: 0.4em;
+}
+.trial-info .trial-reference .trial-reading {
+  font-size: 0.85em;
+}
+.trial-info .trial-help {
+  opacity: 0.95;
+}
+.trial-link[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+@media (max-aspect-ratio: 1/1) {
+  .trials .trial-detail {
+    height: auto;
+  }
+  .trial-list {
+    max-height: 34vh;
+  }
+}

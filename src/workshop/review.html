@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru"><head><base href="/"><link rel="icon" href="data:,"><meta charset=utf-8><style>*{margin:0;box-sizing:border-box}canvas{position:absolute;inset:0;display:block;width:100vw;height:100vh}:root{--body:'Roboto Condensed',sans-serif;--display:'Oswald',sans-serif;--mono:'IBM Plex Mono',monospace}</style></head>
+<body><canvas></canvas><div id=root></div><script type=module>
+import '@fontsource/oswald/700.css'
+import '@fontsource/roboto-condensed/500.css'
+import '@fontsource/roboto-condensed/700.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/russo-one/400.css'
+import {createElement} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Stage} from '/src/render'
+import {initProfile,getProfile} from '/src/workshop/profile'
+import {Workshop} from '/src/workshop/Workshop'
+const stage = window.stage = new Stage(document.querySelector('canvas'))
+function step(){requestAnimationFrame(step);stage.draw(null,{quality:1})}
+await initProfile()
+window.getProfile=getProfile
+createRoot(document.querySelector('#root')).render(createElement(Workshop,{stage,lang:location.search==='?en'?'en':'ru',onTest:b=>console.log('test',b.name,b.parts.length),onFight:b=>console.log('fight',b.name,b.parts.length),onExit:()=>console.log('menu')}))
+setTimeout(step,150)
+</script></body></html>

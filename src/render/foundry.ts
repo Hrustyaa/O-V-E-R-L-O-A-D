@@ -1,0 +1,483 @@
+import * as T from 'three'
+import { Forge, alloy, amber, black, copper, groove, H, iron, lamp, led, orange, PI, random, steel, TAU, white, zero, type Finish } from './fabrication'
+import { luminaires } from './luminaires'
+import { sides } from './machines'
+import { paintTexture, scratches, type Materials } from './materials'
+import type { Hazard, Q, V } from '../shared'
+
+const themes=[
+  {name:'PIT 07',bg:0x101823,light:0xb6ddff,rim:0xff6318,paint:'#ee611c',floor:'#535859'},
+  {name:'TEST LAB',bg:0x1b2a37,light:0xe6f6ff,rim:0x50ecff,paint:'#73f1fa',floor:'#69727a'},
+  {name:'FOUNDRY',bg:0x201d20,light:0xffd3a1,rim:0xff691c,paint:'#f9983b',floor:'#65635f'},
+  {name:'ZERO GRIP',bg:0x4678a4,light:0xd8faff,rim:0x5edfff,paint:'#e8fbff',floor:'#7fa7bc'},
+  {name:'LUNAR LAB',bg:0x11192e,light:0xcbd7ff,rim:0xa57cff,paint:'#bdc8fa',floor:'#646a7a'},
+  {name:'MAGNETIC CORE',bg:0x151423,light:0xaba8e9,rim:0xed4379,paint:'#ff6089',floor:'#555361'},
+  {name:'WIND CHAMBER',bg:0x113135,light:0xc8f4eb,rim:0x23e5b5,paint:'#76ecbd',floor:'#51706f'}
+]
+const hue=(idx:number):Finish=>[themes[idx].rim,.28,.37,1.42]
+const bayMaterial: Finish=[0x30383f,.4,.54]
+const deckColor: Finish=[0x777c82,.54,.45]
+const red: Finish=[0xb32e14,.4,.42]
+
+function deck(theme:number){
+  const t=themes[theme],rand=random(81777+theme),ice=theme===3
+  return paintTexture(2048,2048,c=>{
+    c.fillStyle=t.floor
+    c.fillRect(0,0,2048,2048)
+    c.save()
+    const count=theme===0?16:12,step=2048/count
+    for(let i=0;i<count;i++)for(let j=0;j<count;j++){
+      const x=i*step,y=j*step
+      c.fillStyle='rgba(0,0,0,'+rand()*.18+')'
+      c.fillRect(x,y,step,step)
+      c.strokeStyle=ice?'rgba(190,245,245,.34)':'#24292b'
+      c.lineWidth=2
+      c.strokeRect(x,y,step,step)
+      c.strokeStyle='rgba(231,244,247,.21)'
+      c.strokeRect(x+2,y+2,step-6,step-6)
+      if(ice){
+        c.beginPath()
+        c.moveTo(x,y)
+        for(let k=0;k<9;k++) c.lineTo(x+rand()*step,y+k*step/8)
+        c.lineWidth=.75
+        c.stroke()
+      }else{
+        c.fillStyle='#24292b'
+        for(const a of sides)for(const b of sides)c.fillRect(x+step*.5+a*(step*.5-8),y+step*.5+b*(step*.5-8),3,3)
+      }
+    }
+    for(let i=0;i<1200;i++){
+      const x=rand()*2048,y=rand()*2048,r=rand()*126+3
+      const gr=c.createRadialGradient(x,y,r*.021,x,y,r)
+      gr.addColorStop(0,i%2?'rgba(10,11,13,.16)':'rgba(247,248,246,.07)')
+      gr.addColorStop(1,'rgba(64,69,80,0)')
+      c.fillStyle=gr
+      c.fillRect(x-r,y-r,2*r,2*r)
+    }
+    c.translate(1024,1024)
+    c.globalAlpha=.78
+    for(let k=0;k<4;k++){
+      c.rotate(H)
+      c.fillStyle=t.paint
+      c.fillRect(-920,-927,1840,5)
+      c.fillRect(-920,-927,460,17)
+      c.fillRect(460,-927,460,17)
+      c.save()
+      c.translate(-922,-978)
+      c.transform(1,0,-.4,1,0,0)
+      for(let j=0;j<63;j++)c.fillRect(j*29,0,12,32)
+      c.restore()
+      c.fillStyle='#e5ebed'
+      c.textAlign='center'
+      c.font='bold italic 46px Helvetica, sans-serif'
+      c.fillText(t.name+'   /   0'+(k+1),0,-845)
+      c.fillRect(-675,-676,120,4)
+      c.fillRect(-676,-675,4,120)
+      for(let j=-12;j<=12;j++)c.fillRect(j*34,-787,j%5?2:5,j%5?12:23)
+      if(theme===1) {
+        c.fillRect(-588,-640,4,1280)
+        for(let j=-8;j<=8;j++)c.fillRect(-608,j*77,34,3)
+      }
+    }
+    c.strokeStyle=t.paint
+    const radius=theme?359:268
+    for(const r of [radius-31,radius,radius+14]){
+      c.beginPath()
+      c.lineWidth=r===radius?8:2
+      c.setLineDash(r<radius?[33,16]:[])
+      c.arc(0,0,r,0,TAU)
+      c.stroke()
+    }
+    c.fillStyle='#f9fbfb'
+    c.font='italic 1000 88px Helvetica, sans-serif'
+    c.fillText('OVERLOAD',0,30,radius*1.58)
+    for(let i=0;i<3;i++){
+      c.beginPath()
+      c.moveTo(-70+i*53,-62)
+      c.lineTo(-30+i*53,-138)
+      c.lineTo(6+i*53,-138)
+      c.lineTo(-34+i*53,-62)
+      c.closePath()
+      c.fillStyle=t.paint
+      c.fill()
+    }
+    c.fillStyle=t.paint
+    c.font='bold 25px monospace'
+    c.fillText('B U I L D   /   F I G H T',0,85)
+    c.restore()
+    for(let j=0;j<96;j++){
+      c.strokeStyle='rgba(12,19,20,.068)'
+      c.beginPath()
+      c.lineWidth=rand()*16+1
+      c.arc(rand()*2048,rand()*2048,rand()*317+24,rand()*TAU,rand()*TAU)
+      c.stroke()
+    }
+    scratches(c,2048,2048,4900)
+    const img=c.getImageData(0,0,2048,2048)
+    for(let i=0;i<img.data.length;i+=4) {
+      const m=(rand()-.5)*26
+      for(let j=0;j<3;j++) img.data[i+j]+=m
+    }
+    c.putImageData(img,0,0)
+  })
+}
+
+// One repeating structural section per quarter of the arena. Each theme has
+// actual architecture behind the retaining walls, not a recoloured skybox.
+function perimeter(theme:number){
+  const f=new Forge(false),tint=hue(theme)
+  const L=theme?14.6:5.8
+  const sections=theme?7:5,span=2*L/sections
+  for(let i=0;i<sections;i++)f.nest([(i-(sections-1)/2)*span,0,-L],zero,g=>{
+    const s=span
+    if(theme!==4)g.box([0,4,-2],[s,11.5,.4],black)
+    g.box([-s*.477,3.8,0],[.21,8.6,.4],iron)
+    g.box([-s*.477,5.2,.24],[.33,3.3,.17],steel,[-.15,0,0])
+    g.box([-s*.477,2.43,.31],[.19,1.23,.12],theme===2?orange:tint)
+    g.box([0,1,0],[s,1.92,.25],bayMaterial)
+    g.box([0,6.6,.11],[s,.41,.42],iron)
+    g.box([0,6.76,.32],[s,.057,.071],alloy)
+    g.box([0,5.92,.075],[s*.74,.075,.29],lamp)
+    g.box([0,1.91,.19],[s*.68,.07,.12],tint)
+    if(theme===0)g.decal([0,1.14,.128],s*.7,.39,2,zero)
+    if(theme===0 || theme===1) {
+      g.box([0,3,-.55],[s*.91,4,.29],bayMaterial)
+      for(let j=0;j<19;j++)g.box([0,1.97+j*.16,-.34],[s*.85,.133,.16],j%6===0?steel:iron)
+      g.box([0,2.73,-.13],[s*.88,.095,.14],lamp)
+      g.box([0,4.6,-.13],[s*.81,.058,.14],tint)
+      g.box([0,1.58,.355],[s*.94,.125,.63],steel)
+      g.box([0,.7,.357],[s*.87,1.43,.49],iron)
+      for(let j=0;j<5;j++){
+        g.box([0,j*.229+.329,.627],[s*.7,.196,.056],bayMaterial)
+        g.box([0,j*.229+.369,.659],[s*.29,.025,.025],alloy)
+      }
+      if(i%3===0) {
+        g.box([s*.26,1.81,.38],[s*.28,.37,.23],black)
+        g.box([s*.26,1.81,.501],[s*.22,.25,.02],led)
+      }
+      if(theme===0&&i===2){
+        g.plate([0,1.29,1.26],[s*1.08,2.87,.186],black,.05)
+        for(let j=0;j<8;j++)g.box([0,.15+.297*j,1.376],[s,.26,.097],bayMaterial)
+        for(const side of sides){
+          g.box([s*.512*side,1.12,1.343],[.148,2.51,.22],iron)
+          g.decal([s*.512*side,1.12,1.455],1.94,.13,6,[0,0,H])
+        }
+        g.decal([0,1.12,1.446],s*.682,.476,0,zero)
+        g.box([0,2.353,1.438],[s*.67,.056,.028],lamp)
+        g.box([0,.12,1.443],[s*.943,.087,.03],tint)
+      }else if(theme===0){
+        for(const j of sides){
+          g.cyl([s*.431*j,1.34,.849],.079,2.61,j>0?black:steel,zero,10)
+          g.cyl([s*.431*j,1.14,.849],.089,.187,orange,zero,10)
+          g.box([s*.4*j,.29,.718],[.08,.39,.041],tint)
+        }
+        g.box([0,1.377,.659],[s*.676,.043,.031],i%2?lamp:tint)
+        g.decal([s*.24,1.047,.668],.39,.139,i%2?4:6,zero)
+        g.box([0,1.66,.502],[s*.57,.065,.151],i%2?steel:black)
+      }
+      g.cable([[-s*.42,4,.37],[-s*.19,2.43,.67],[0,2.27,.57],[s*.47,3.72,.35]],.031,i%2?orange:black)
+    } else if(theme===2){
+      g.box([0,4,-.92],[s*.88,4.9,.39],i%3===1?black:[0xff4c04,.23,.71,1.86])
+      for(let k=0;k<13;k++)g.box([0,2.11+k*.32,-.56],[s*.91,.219,.37],i%3===1?steel:black,[.16,0,0])
+      for(const j of sides){
+        g.cyl([j*s*.327,4,.174],.179,4.23,iron,zero,10)
+        for(const y of [2.4,3.1,5.4])g.cyl([j*s*.327,y,.174],.232,.112,copper,zero,10)
+      }
+      g.box([0,3.77,.086],[s*.72,.225,.38],iron,[0,0,i%2?.82:-.82])
+      g.box([0,4.92,.4],[s,.17,.9],iron)
+      g.box([0,5.4,.84],[s,.041,.041],orange)
+      for(let j=-1;j<=1;j++)g.box([j*s*.39,5.19,.84],[.041,.49,.041],orange)
+    } else if(theme===3){
+      g.plate([0,3.33,-.34],[s*.96,4.67,1.21],white,.34,[-.16,0,0])
+      for(let j=0;j<7;j++)g.box([0,2.46+j*.39,.516],[s*.69,.21,.15],j%3===0?tint:alloy,[0,0,.43])
+      g.box([s*.38,3.3,.43],[.147,3.73,.12],lamp,[-.16,0,0])
+    } else if(theme===4){
+      g.box([0,2.07,-1.09],[s*.98,.62,1.29],white)
+      g.box([0,2.39,-.43],[s*.94,.039,.08],tint)
+      g.box([0,5.85,-.83],[s*.95,1.24,1.46],deckColor)
+      g.box([s*.42,4.1,0],[.231,4.19,.43],white,[.12,0,0])
+    } else if(theme===5){
+      g.cyl([0,3.66,-.84],1.24,4.45,groove,zero,16)
+      for(let j=0;j<15;j++)g.cyl([0,1.74+j*.27,-.84],1.36,.216,j%4?copper:tint,zero,16)
+      for(const s of sides)g.plate([0,3.65+s*1.97,-.79],[3.21,.55,3.46],iron,.51)
+      g.box([0,3.77,.62],[.25,3.43,.143],steel)
+    } else {
+      g.cyl([0,3.83,-.45],s*.48,1.19,steel,[H,0,0],24)
+      g.cyl([0,3.83,.15],s*.44,.059,black,[H,0,0],24)
+      for(let j=0;j<12;j++)g.nest([0,3.83,.24],[0,0,j*TAU/12],r=>r.box([0,s*.26,0],[s*.11,s*.33,.086],deckColor,[0,.38,.24]))
+      g.cyl([0,3.83,.27],s*.116,.57,tint,[H,0,0],16)
+      for(let j=-7;j<=7;j++)g.box([j*s*.061,3.83,.54],[.037,3.8,.044],iron)
+    }
+    if(theme!==4){
+      g.box([0,8.1,.36],[s,.21,2.36],iron)
+      g.box([0,8,1.55],[s*.65,.17,.16],lamp)
+    }
+  })
+  return f.finish()
+}
+
+function strip(f:Forge,size:V,tint:Finish){
+  const [w,h,d]=size
+  f.plate(zero,[w,h*.982,d],iron,.045)
+  f.box([0,h*.33,0],[w+.01,.083,d+.01],tint)
+  const n=Math.max(1,Math.floor(w/2.4))
+  for(let i=0;i<n;i++){
+    const x=w*((i+.5)/n-.5),width=w/n*.942
+    f.plate([x,-.075,0],[width,h*.61,d+.072],bayMaterial,.086)
+    for(const s of sides) {
+      if(i%3===0)f.decal([x,0,s*(d*.5+.037)],width*.73,.38,0,[0,s<0?PI:0,0])
+      else if(i%3===1)f.decal([x,0,s*(d*.5+.037)],width*.76,.16,6,[0,s<0?PI:0,0])
+      else for(let j=-2;j<=2;j++)f.box([x+j*width*.133,-.07,s*(d*.5+.038)],[.168,.55,.021],steel,[0,0,-.37])
+    }
+  }
+}
+
+function object(hz:Hazard,theme:number) {
+  const {kind,size}=hz,[w,h,d]=size,a=w/2,b=h/2,z=d/2,f=new Forge(false),t=hue(theme)
+  switch(kind){
+    case 'wall':
+      if(w>d)strip(f,size,t)
+      else f.nest(zero,[0,H,0],b=>strip(b,[d,h,w],t))
+      break
+    case 'ceiling':
+      for(const s of sides){
+        f.box([s*a,-b,0],[.048,.044,d],t)
+        f.box([0,-b,s*z],[w,.044,.048],t)
+        for(let j=-4;j<=4;j++){
+          f.box([s*a,-b,j*d*.113],[.35,.033,.088],lamp)
+          f.box([j*w*.113,-b,s*z],[.088,.033,.35],lamp)
+        }
+      }
+      break
+    case 'wind':
+      for(const s of sides)f.box([0,0,s*z],[.11,h,.065],led)
+      for(let i=0;i<5;i++)f.box([0,h*(i*.21-.42),0],[.11,.044,d],t)
+      break
+    case 'gravity': case 'goal':
+      f.plate(zero,size,kind==='goal'?[0x14edc8,.17,.41,.67]:t,.16)
+      f.decal([0,b+.009,0],Math.min(3.4,w*.7),.74,6)
+      break
+    case 'turntable': case 'disc': case 'magnet': {
+      const magnet=kind==='magnet',disc=kind==='disc'
+      f.cyl(zero,a,h*.79,iron,zero,48)
+      f.cyl([0,b*.72,0],a*.94,h*.175,disc?orange:magnet?t:deckColor,zero,48)
+      f.cyl([0,b*.82,0],a*.63,h*.14,black,zero,36)
+      f.cyl([0,b*.93,0],a*.42,h*.061,magnet?copper:alloy,zero,20)
+      if(disc)for(let i=0;i<3;i++)f.plate(zero,[w*1.14,h*.97,.22],edgeSteel,.045,[0,i*PI/3,0])
+      else for(let i=0;i<20;i++)f.nest(zero,[0,i*TAU/20,0],g=>{
+        g.box([0,b*.934,a*.78],[a*.119,.024,a*.24],i%3?t:steel)
+      })
+      break
+    }
+    case 'press': case 'hammer': case 'pusher':
+      f.plate(zero,size,iron,.19)
+      f.plate([0,-b*.64,0],[w*1.006,h*.31,d*1.006],orange,.19)
+      for(const s of sides)f.decal([0,.02,s*(z+.004)],w*.77,h*.326,6,[0,s>0?0:PI,0])
+      if(kind!=='pusher'){
+        f.cyl([0,2.25,0],w*.157,4.46,alloy)
+        f.cyl([0,4.25,0],w*.214,2.34,black)
+        for(let i=0;i<4;i++)f.cyl([0,3.26+i*.16,0],w*.23,.08,orange)
+      }
+      break
+    case 'grip': case 'launch': case 'lift': case 'ramp': case 'conveyor': case 'ice':
+      f.plate(zero,size,kind==='ice'?[0x91d1fc,.38,.12]:kind==='grip'?black:steel,.076)
+      for(const s of sides){
+        f.box([s*a*.952,b,0],[.057,.017,d*.952],t)
+        f.box([0,b,s*z*.952],[w*.952,.017,.057],t)
+      }
+      if(kind!=='ice'){
+        for(let i=0;i<14;i++)f.box([0,b+.004,(i/13-.5)*d*.855],[w*.898,.011,.065],iron)
+        f.decal([0,b+.017,0],Math.min(w*.66,2),Math.min(d*.432,.54),kind==='launch'?11:6)
+      }
+      break
+    default:
+      f.plate(zero,size,kind==='scrap'?steel:kind==='cargo'?orange:white,.079)
+      for(const s of sides) {
+        f.plate([0,h*.286*s,0],[w+.018,h*.084,d+.011],black,.038)
+        f.decal([0,0,s*(z+.006)],w*.91,Math.min(w*.26,h*.31),kind==='cargo'?12:kind==='dummy'?7:5,[0,s<0?PI:0,0])
+      }
+      if(kind==='dummy'||kind==='target')f.plate([0,b*.817,0],[w+.023,.18,d+.03],red,.056)
+  }
+  return f.finish()
+}
+const edgeSteel:Finish=[0xcad1d1,.81,.29]
+
+const quaternion=new T.Quaternion(), vec=new T.Vector3()
+export function interpolate(object:T.Object3D,next:{p:V,q:Q},prev:{p:V,q:Q}|undefined,t:number){
+  object.position.fromArray(next.p)
+  object.quaternion.fromArray(next.q)
+  if(prev && t<1){
+    object.position.lerp(vec.fromArray(prev.p),1-t)
+    object.quaternion.slerp(quaternion.fromArray(prev.q),1-t)
+  }
+}
+export function freeObjects(root:T.Object3D, shared:Materials) {
+  const keep=new Set(Object.values(shared))
+  const dispose=new Set<T.Material|T.BufferGeometry>()
+  root.traverse(item=>{
+    if('geometry' in item)dispose.add(item.geometry as T.BufferGeometry)
+    if('material' in item)for(const m of [item.material as T.Material | T.Material[]].flat())if(!keep.has(m))dispose.add(m)
+    if(item instanceof T.InstancedMesh)item.dispose()
+    if(item instanceof T.DirectionalLight)item.shadow.dispose()
+  })
+  for(const entry of dispose)entry.dispose()
+  root.clear()
+}
+
+export class Foundry {
+  root=new T.Group()
+  hazards=new Map<string,T.Mesh>()
+  key:T.DirectionalLight
+  grid?:T.GridHelper
+  theme:number
+  deck:T.MeshStandardMaterial
+  dust:T.Points
+  terrain=new T.Group()
+  private stands:T.InstancedMesh
+  private fixtures:ReturnType<typeof luminaires>[]
+  constructor(scene:T.Scene, private mats:Materials,arena:number){
+    this.theme=arena<0?0:Math.ceil(arena/5)+1
+    const t=themes[this.theme], garage=!this.theme,scale=garage?6:20
+    scene.background=new T.Color(t.bg)
+    scene.fog=new T.FogExp2(t.bg,garage?.088:this.theme===4?.012:.032)
+    scene.add(this.root)
+    this.root.add(this.terrain)
+    const rim=new T.DirectionalLight(t.rim,garage?3.2:2.14)
+    rim.position.set(-6,4,6)
+    this.key=new T.DirectionalLight(0xf9fbff,garage?2.13:1.49)
+    this.key.position.set(-scale*.79,scale*1.21,-scale*.6)
+    const c=this.key.shadow.camera,frustum=garage?4:16
+    c.left=-frustum;c.right=frustum;c.top=frustum;c.bottom=-frustum
+    c.near=.5;c.far=65;c.updateProjectionMatrix()
+    this.key.shadow.normalBias=.016
+    this.key.shadow.bias=-.00018
+    this.key.shadow.radius=1.75
+    this.root.add(rim,this.key,new T.HemisphereLight(t.light,0x433129,garage?.43:.67))
+    const fill=new T.DirectionalLight(0x99caff,.59)
+    fill.position.set(7,3,-2)
+    this.root.add(fill)
+    if(garage){
+      const work=new T.PointLight(0xff7733,7.6,8,2)
+      work.position.set(-2.4,1.7,2)
+      const lift=new T.PointLight(0x66baff,6.82,7,2)
+      lift.position.set(2.4,1.68,-1.84)
+      this.root.add(work,lift)
+    }
+    if(this.theme===4){
+      const globe=new T.Mesh(new T.SphereGeometry(12,44,32),new T.MeshStandardMaterial({color:0x94acbe,roughness:.82,metalness:.08,normalMap:mats.normal,normalScale:new T.Vector2(1.7,1.7)}))
+      globe.position.set(-10,15,-51)
+      this.root.add(globe)
+    }
+    const rand=random(726),pts=[]
+    for(let i=0;i<(this.theme===4?1800:450);i++){
+      const r=this.theme===4?80:scale,a=rand()*TAU
+      pts.push((this.theme===4?1:rand())*Math.cos(a)*r,rand()*r*.74,(this.theme===4?1:rand())*Math.sin(a)*r)
+    }
+    const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pts,3))
+    this.dust=new T.Points(g,new T.PointsMaterial({size:garage?.014:this.theme===4?.19:.042,color:this.theme===4?0xeafaff:t.rim,transparent:true,opacity:this.theme===4?.78:.31,depthWrite:false,blending:T.AdditiveBlending,fog:false}))
+    this.root.add(this.dust)
+    this.fixtures=[0,1,2,3].map(i=>luminaires(this.theme,t.rim,mats,i))
+    for(const lights of this.fixtures)this.terrain.add(lights.group)
+    const stands=this.stands=new T.InstancedMesh(perimeter(this.theme),mats.base,4)
+    for(let i=0;i<4;i++)stands.setMatrixAt(i,new T.Matrix4().makeRotationY(i*H))
+    this.terrain.add(stands)
+    this.deck=new T.MeshStandardMaterial({map:deck(this.theme),normalMap:mats.normal,normalScale:new T.Vector2(.39,.39),roughness:this.theme===3?.29:.53,metalness:this.theme===3?.35:.46,side:T.DoubleSide})
+    if(garage){
+      const ground=new T.Mesh(new T.PlaneGeometry(13,13),this.deck)
+      ground.rotation.x=-H
+      ground.receiveShadow=true
+      this.terrain.add(ground)
+      const disc=new Forge(false)
+      disc.cyl([0,.033,0],2.39,.066,black,zero,80)
+      disc.cyl([0,.074,0],2.34,.039,steel,zero,80)
+      disc.cyl([0,.091,0],2.23,.016,iron,zero,80)
+      for(let i=0;i<72;i++)disc.nest(zero,[0,i*TAU/72,0],a=>{
+        a.box([0,.098,2.297],[.168,.014,.044],i%6<4?lamp:groove)
+        a.box([0,.101,2.139],[.031,.014,i%3?.08:.147],i%3?black:orange)
+      })
+      const turntable=new T.Mesh(disc.finish(),mats.base)
+      turntable.receiveShadow=true
+      this.terrain.add(turntable)
+      this.grid=new T.GridHelper(8,32,0xff7733,0x8196a4)
+      this.grid.position.y=.115
+      this.grid.material.transparent=true
+      this.grid.material.opacity=.46
+      this.grid.visible=false
+      this.terrain.add(this.grid)
+    }
+  }
+  quality(q:number){
+    const resolution=[512,1024,2048,4096][q]
+    this.key.castShadow=q>0
+    if(this.key.shadow.mapSize.x!==resolution){
+      this.key.shadow.map?.dispose()
+      this.key.shadow.map=null
+      this.key.shadow.mapSize.set(resolution,resolution)
+    }
+    this.dust.visible=q>0
+    for(const lights of this.fixtures)lights.haze.visible=q>0
+  }
+  cull(camera:T.Camera,focus:T.Vector3,garage:boolean){
+    const eye=camera.position
+    const x=eye.x-this.terrain.position.x,z=eye.z-this.terrain.position.z
+    const sides=[-z,-x,z,x]
+    for(let i=0;i<4;i++)this.fixtures[i].group.visible=sides[i]<(garage?3.48:11.8)
+    if(garage){
+      const m=new T.Matrix4()
+      let visible=0
+      for(const [i,margin] of sides.entries()){
+        if(margin<4.12)this.stands.setMatrixAt(visible++,m.makeRotationY(i*H))
+      }
+      if(this.stands.count!==visible||visible<4){
+        this.stands.count=visible
+        this.stands.instanceMatrix.needsUpdate=true
+      }
+
+    }else{
+      const ray=new T.Ray(eye,vec.copy(focus).sub(eye).normalize())
+      for(const mesh of this.hazards.values()){
+        if(!mesh.userData.obstruction)continue
+        if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
+        const bounds=mesh.geometry.boundingBox!.clone().translate(mesh.position)
+        const intersection=ray.intersectBox(bounds,new T.Vector3())
+        const near=bounds.distanceToPoint(eye)<1.76
+        mesh.visible=!near&&(!intersection||intersection.distanceTo(eye)>eye.distanceTo(focus))
+      }
+    }
+  }
+  update(hazards:Hazard[],prev:Hazard[]|undefined,t:number,tick:number){
+    this.dust.rotation.y=tick*.000034
+    for(let i=0;i<hazards.length;i++){
+      const hz=hazards[i], [w,h,d]=hz.size
+      let mesh=this.hazards.get(hz.id)
+      if(!mesh) {
+        if(hz.kind==='floor'||(hz.kind==='ice'&&w===26)){
+          const geo=new T.BoxGeometry(w,h,d)
+          const {position,uv}=geo.attributes
+          for(let j=0;j<position.count;j++){
+            uv.setXY(j,(position.getX(j)+hz.p[0])/26+.5,.5-(position.getZ(j)+hz.p[2])/26)
+          }
+          mesh=new T.Mesh(geo,this.deck)
+        }else{
+          mesh=new T.Mesh(object(hz,this.theme),this.mats.base)
+          mesh.userData.obstruction=['press','hammer','post'].includes(hz.kind)
+          mesh.castShadow=!['wind','ceiling','magnet','gravity','goal'].includes(hz.kind)
+        }
+        mesh.receiveShadow=true
+        this.terrain.add(mesh)
+        this.hazards.set(hz.id,mesh)
+      }
+      if(mesh.material!==this.deck){
+        mesh.material=hz.warn&&tick%30<18?this.mats.hot:!hz.active?this.mats.worn:this.mats.base
+      }
+      const old=prev?.[i]
+      interpolate(mesh,hz,old?.id===hz.id?old:undefined,t)
+    }
+  }
+  dispose(){
+    this.root.removeFromParent()
+    this.deck.map?.dispose()
+    this.deck.dispose()
+    freeObjects(this.root,this.mats)
+  }
+}

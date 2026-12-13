@@ -1,0 +1,24 @@
+{
+  "base": "Wide 16:9 complete polished in-game screen concept, Russian desktop engineering robot arena sport videogame OVERLOAD. Angular industrial motorsport typography bold condensed white Oswald Cyrillic, burnt vivid safety orange #ff5b16 selection bars with cut right corner, muted icy blue status, off-black graphite surfaces, delicate single hairlines and monospaced micro numerals. Restrained, cohesive and practical to implement with native type and interactive HTML over cinematic PBR 3D. Deep storm blue industrial steel arena workshop, overhead warm work lamps, real worn paint, shafts of light, ember sparks. Red-orange low 4-wheeled compact brutal racing battlebot, thick exposed tread, a wide horizontal steel spinning disc in front and white 07 painted on top. Original art, no known brands, no humans, no websites, no rounded cards or excessive overlays. Single full-bleed screenshot. ",
+  "screens": {
+    "menu": "Main menu. White custom italic OVERLOAD logo upper left, slogan BUILD. FIGHT. BREAK. REBUILD. Underneath vertical icon list left Быстрый бой (orange selection), Гараж, Режимы игры, Магазин, Настройки. Huge photoreal racing machine occupies right, sparks in the air, camera at wheel level.",
+    "garage": "Гараж. Center 3D robot on service platform, small left list of blueprints, right weight and power metrics, orange test button.",
+    "editor": "Конструктор. Robot grid overlay selected translucent wheel, left catalog, right inspector, bottom edit tools.",
+    "catalog": "Каталог. Styled list of component models and categories, right large preview machined rotor and comparison data.",
+    "modes": "Режимы игры. Left list of sport modes with orange selection, right action robot arena scene and brief rules.",
+    "arena": "Выбор арены. Tactical strip of industrial arena thumbnails, large Foundry background, orange CTA.",
+    "hud": "Battle gameplay behind 4-wheel racing battlebot 07, 3 opponents near, sparks. Subtle timer top center, bottom left compact status, playfield clear.",
+    "vision": "Physics Vision. In action arena. Cyan engineering measurement arrows on robot, RPM, COM, wheel loads, small legend.",
+    "xray": "X-Ray. Close 3D garage view with translucent carapace, internal motors shining cyan and damaged left wheel orange.",
+    "lab": "Испытательная лаборатория. Instrumented crash pad, black/yellow danger striped wall, ramp. Slim telemetry graphs left, vehicle center.",
+    "shop": "Магазин. List and large rotor preview with an orange purchase action, credit balance.",
+    "cases": "Контейнер. Open steel equipment case framed by welding sparks, reward a machined motor. Single claim action.",
+    "cup": "Турнир. Horizontal eight player knockout bracket, selected team orange, technical emblems, small footer.",
+    "results": "Результаты. Hero shot of dented 07, victory top left, ranked pilots and credits, replay and rematch controls.",
+    "damage": "Damage Report. Damaged robot with wheel broken off, labeled damage inspector, repair breakdown.",
+    "replay": "Engineering Replay. Dramatic paused action as two compact vehicular robots collide, timeline and speed controls low.",
+    "settings": "Настройки. Dark garage soft background blur, left categories, center rows of sliders and graphics levels.",
+    "loading": "Загрузка. Sparse hero macro lens shot on metal screw hub of the wheel, white OVERLOAD and orange progress rail."
+  },
+  "keyArt": "Create a single stunning cinematic ultra wide 16:9 key art background image for the new original engineering robot arena racing video game OVERLOAD. NO words, NO UI, no logo. One EXTREMELY detailed low-slung compact 4-wheeled battle robot on the RIGHT (centered at 68% across the frame) facing toward lower left, filling the right 65% of the image, fully in frame. Massive front horizontal circular thick machined steel toothed flywheel spinner, chunky exposed deeply treaded black tires with scratched alloy hubs. Aggressive chiseled layered safety ORANGE enamel armor panels, chipped edges, raw steel beveled seams, tiny fasteners, perforated vents, white racing numeral 07 stenciled on top armor, black racing stripes, subtle twin ice blue LEDs. Seen at dramatic low front 3/4 angle. Dangerous brutal heavy mechanical industrial sports machine, no humanoids, no people. Photoreal high-production racing game key art. Rich dark oily steel wet floor with orange reflections and painted white road stripes, bright flying orange welding sparks, atmospheric layers of smoky industrial arena garage in soft focus, cinematic cool daylight shafts pouring through high factory skylights behind robot at right, hanging cables. Left 37 percent must remain mostly empty, dark shadowy atmosphere for text added later. Strong readable silhouette, realistic, crisp contrast, exquisite metal detail. No grunge border, no vignette frame."
+}
