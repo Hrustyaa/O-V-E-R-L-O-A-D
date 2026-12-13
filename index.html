@@ -1,16 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OVERLOAD — BUILD. FIGHT. BREAK. REBUILD.</title>
-<meta name="theme-color" content="#111619">
-<link rel="manifest" href="./game.webmanifest"><link rel="icon" href="./art/mark.svg">
-<link rel="preload" href="./art/overload.webp" as="image">
-<style>html,body{margin:0;background:#0a0d0f;color:white}#splash{position:fixed;inset:0;background:linear-gradient(90deg,#080d13bf,transparent),url(/art/overload.webp) center/cover;display:grid;align-content:end;padding:7vw;font:16px monospace;gap:16px}#splash img,#splash progress{width:min(440px,73vw);accent-color:#ff5817}</style>
-</head>
-<body>
-<canvas id="scene" style="visibility:hidden"></canvas>
-<div id="root"><div id="splash"><img src="./art/wordmark.svg" alt="OVERLOAD"/><span>ЗАГРУЗКА / LOADING</span><progress value="0" max="5"></progress></div></div>
-<script type="module" src="/src/main.tsx"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>OVERLOAD — BUILD. FIGHT. BREAK. REBUILD.</title>
+    <meta name="theme-color" content="#111619" />
+    <link rel="manifest" href="./game.webmanifest" />
+    <link rel="icon" href="./art/mark.svg" />
+    <link rel="preload" href="./art/overload.webp" as="image" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0a0d0f;
+        color: white;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(90deg, #080d13bf, transparent),
+          url(/art/overload.webp) center/cover;
+        display: grid;
+        align-content: end;
+        padding: 7vw;
+        font: 16px monospace;
+        gap: 16px;
+      }
+      #splash img,
+      #splash progress {
+        width: min(440px, 73vw);
+        accent-color: #ff5817;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" style="visibility: hidden"></canvas>
+    <div id="root">
+      <div id="splash">
+        <img src="./art/wordmark.svg" alt="OVERLOAD" /><span>ЗАГРУЗКА / LOADING</span
+        ><progress value="0" max="5"></progress>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

@@ -13,7 +13,10 @@ export class ProfileStore<T extends { revision: number }> {
   private started?: Promise<T>
   private listeners = new Set<() => void>()
 
-  constructor(private readonly create: () => T, private readonly parse: (data: unknown) => T) {
+  constructor(
+    private readonly create: () => T,
+    private readonly parse: (data: unknown) => T,
+  ) {
     this.current = create()
   }
 
@@ -21,14 +24,22 @@ export class ProfileStore<T extends { revision: number }> {
   status = () => this.state
   subscribe = (fn: () => void) => {
     this.listeners.add(fn)
-    return () => { this.listeners.delete(fn) }
+    return () => {
+      this.listeners.delete(fn)
+    }
   }
-  private emit() { for (const fn of this.listeners) fn() }
+  private emit() {
+    for (const fn of this.listeners) fn()
+  }
   private restore(data: unknown): T | undefined {
-    try { return this.parse(data) } catch { return undefined }
+    try {
+      return this.parse(data)
+    } catch {
+      return undefined
+    }
   }
 
-  init = () => this.started ??= this.open()
+  init = () => (this.started ??= this.open())
   private async open() {
     try {
       this.db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -47,7 +58,10 @@ export class ProfileStore<T extends { revision: number }> {
       if (typeof BroadcastChannel !== 'undefined') {
         this.channel = new BroadcastChannel('overload-workshop')
         this.channel.onmessage = () => {
-          this.refresh().catch(() => { this.state = 'writeFailed'; this.emit() })
+          this.refresh().catch(() => {
+            this.state = 'writeFailed'
+            this.emit()
+          })
         }
       }
     } catch {

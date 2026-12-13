@@ -5,10 +5,18 @@ import type { RobotBlueprint } from '../shared'
 export class History {
   private entries: RobotBlueprint[]
   private at = 0
-  constructor(initial: RobotBlueprint) { this.entries = [initial] }
-  get current() { return this.entries[this.at] }
-  get canUndo() { return this.at > 0 }
-  get canRedo() { return this.at < this.entries.length - 1 }
+  constructor(initial: RobotBlueprint) {
+    this.entries = [initial]
+  }
+  get current() {
+    return this.entries[this.at]
+  }
+  get canUndo() {
+    return this.at > 0
+  }
+  get canRedo() {
+    return this.at < this.entries.length - 1
+  }
   undo() {
     if (this.canUndo) this.at--
     return this.current

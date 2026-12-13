@@ -76,11 +76,7 @@ function mechanism(n: Component, on: boolean, limit: number) {
       m.joint.configureMotorVelocity(on ? target : 0, d.force * 0.78)
       if (s.hp < 0.6 && Math.abs(n.omega) > 1) {
         const uneven = rot(m.body.rotation(), v(0, 0, 0.02))
-        m.body.applyImpulseAtPoint(
-          mul(uneven, d.mass * (1 - s.hp) * Math.abs(n.omega) * dt),
-          n.centre,
-          true,
-        )
+        m.body.applyImpulseAtPoint(mul(uneven, d.mass * (1 - s.hp) * Math.abs(n.omega) * dt), n.centre, true)
       }
       continue
     }

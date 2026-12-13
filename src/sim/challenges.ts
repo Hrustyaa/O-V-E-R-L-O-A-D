@@ -391,10 +391,7 @@ export class Experiment {
         const a = this.record?.y ?? 0
         this.progress = (base ? fmt(base.y, 2) + ' → ' : '') + fmt(a, 2) + ' m/s² · ' + mass + ' kg'
         this.passed =
-          !!base &&
-          !!this.record &&
-          Math.abs(base.mass - mass) >= 10 &&
-          (base.y - a) * (mass - base.mass) > 0
+          !!base && !!this.record && Math.abs(base.mass - mass) >= 10 && (base.y - a) * (mass - base.mass) > 0
         break
       }
       case 2:
@@ -430,8 +427,7 @@ export class Experiment {
         const lever = this.bp.parts.find((p) => ['flipper', 'lifter'].includes(p.type))
         if (cargo && lever) {
           const arm = parts[lever.type].size[2] * 0.95
-          if (input.primary && Math.hypot(cargo.p[0] - r.p[0], cargo.p[2] - r.p[2]) < 2.8)
-            this.active = true
+          if (input.primary && Math.hypot(cargo.p[0] - r.p[0], cargo.p[2] - r.p[2]) < 2.8) this.active = true
           if (this.active) this.peak = Math.max(this.peak, cargo.p[1] - 0.35)
           if (this.peak >= 0.08) record(arm, this.peak)
           this.progress =
@@ -487,8 +483,7 @@ export class Experiment {
           0,
         )
         this.ticks = rpm >= 180 && r.temp < 70 ? this.ticks + dt : 0
-        this.progress =
-          fmt(this.ticks) + ' / 6 s · ' + fmt(this.distance) + ' m · ' + fmt(r.temp, 0) + ' °C'
+        this.progress = fmt(this.ticks) + ' / 6 s · ' + fmt(this.distance) + ' m · ' + fmt(r.temp, 0) + ' °C'
         this.passed = this.ticks >= 6 && this.distance > 4
         break
       }

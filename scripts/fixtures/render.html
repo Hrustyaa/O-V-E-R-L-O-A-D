@@ -1,0 +1,61 @@
+<!doctype html><link rel="icon" href="data:," /><meta charset="utf8" /><style>
+  * {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+<canvas></canvas>
+<script type="module">
+  import { Stage } from '/src/render'
+  import { Simulation, initPhysics } from '/src/sim'
+  import { catalog, presets } from '/src/content'
+  const stage = new Stage(document.querySelector('canvas'))
+  const args = new URLSearchParams(location.search),
+    quality = Number(args.get('q') || 1)
+  await initPhysics()
+  let sim,
+    frame,
+    opts = {}
+  window.render = (id = -1, robot = 1, steps = 0, o = {}) => {
+    let bp = presets[robot]
+    if (id < 0) {
+      stage.garage(bp, { reset: true, ...o })
+      stage.draw(null, { quality, ...o })
+      frame = null
+    } else {
+      const config = {
+        id: 'test',
+        arena: id,
+        robots: [bp, presets[4], presets[6], presets[8]],
+        difficulty: 1,
+        mode: 'ffa',
+        seed: 2,
+        duration: 120,
+      }
+      stage.match(config)
+      sim?.dispose()
+      sim = new Simulation(config)
+      for (let k = 0; k < steps; k++) sim.step()
+      frame = sim.frame()
+      stage.draw(frame, { quality, ...o })
+    }
+    opts = o
+    return stage.stats()
+  }
+  window.run = () => {
+    sim.step()
+    frame = sim.frame()
+    stage.draw(frame, { quality, ...opts })
+    return frame.events
+  }
+  window.pose = () => stage.draw(frame, { quality, ...opts })
+  window.stage = stage
+  window.catalog = catalog
+  window.drop = () => sim?.dispose()
+  window.current = () => frame
+  window.render()
+</script>

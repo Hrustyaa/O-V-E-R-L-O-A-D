@@ -143,9 +143,9 @@ describe('Drive and energy', () => {
     const off = tick(empty, 44, { drive: 1, primary: true })
     expect(asym.mass).toBe(reference.mass - wheel.def.mass)
     expect(wheel.state.load).toBe(0)
-    expect(
-      length(sub(missingWheel.robots[0].body.linvel(), intact.robots[0].body.linvel())),
-    ).toBeGreaterThan(0.2)
+    expect(length(sub(missingWheel.robots[0].body.linvel(), intact.robots[0].body.linvel()))).toBeGreaterThan(
+      0.2,
+    )
     expect(Math.abs(weak.v[2])).toBeLessThan(Math.abs(reference.v[2]) * 0.8)
     expect(off.energy).toBe(0)
     expect(off.power).toBe(0)

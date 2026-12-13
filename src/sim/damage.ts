@@ -54,15 +54,7 @@ export class Damage {
       if (b.isDynamic()) this.prior.set(b.handle, { v: b.linvel(), w: b.angvel(), centre: b.worldCom() })
     })
   }
-  private record(
-    kind: string,
-    node: Component,
-    p: V,
-    n: V,
-    impulse: number,
-    damage: number,
-    attacker = -1,
-  ) {
+  private record(kind: string, node: Component, p: V, n: V, impulse: number, damage: number, attacker = -1) {
     this.events.push({
       kind,
       robot: node.owner.index,
@@ -122,8 +114,7 @@ export class Damage {
     const loss = Math.min(before, amount / node.def.hp)
     const kind = thermal ? 'heat' : hard ? 'impact' : crush ? 'crush' : 'wear'
     const attacker = opponent?.index ?? -1
-    if (hard || this.tick % 8 === 0 || loss >= before)
-      this.record(kind, node, p, n, impulse, loss, attacker)
+    if (hard || this.tick % 8 === 0 || loss >= before) this.record(kind, node, p, n, impulse, loss, attacker)
     state.hp = clamp(before - loss)
     state.function = clamp(1 - (1 - state.hp) ** 1.5)
     if (thermal) state.function = Math.max(0, state.function - 0.1)

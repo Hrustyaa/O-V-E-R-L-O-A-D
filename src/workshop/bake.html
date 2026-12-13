@@ -3,72 +3,102 @@
      save the sheet beside Catalog.tsx as modules.webp after changing meshes.
      The shipping game uses the compressed sheet with no additional GL context. -->
 <html lang="en">
-<meta charset="utf-8">
-<link rel="icon" href="data:,">
-<title>OVERLOAD · Workshop art exporter</title>
-<style>body{background:#18222b;color:white}a{color:inherit}canvas{display:block}</style>
-<canvas></canvas><a download="modules.webp">Save modules.webp</a>
-<script type="module">
-import * as T from 'three'
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
-import {catalog} from '../catalog'
-import {Materials} from '../render/materials'
-import {machinePart} from '../render/machines'
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>OVERLOAD · Workshop art exporter</title>
+  <style>
+    body {
+      background: #18222b;
+      color: white;
+    }
+    a {
+      color: inherit;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+  <canvas></canvas
+  ><a download="modules.webp">Save modules.webp</a>
+  <script type="module">
+    import * as T from 'three'
+    import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+    import { catalog } from '../catalog'
+    import { Materials } from '../render/materials'
+    import { machinePart } from '../render/machines'
 
-const w=120, h=92, cols=10
-const sheet=document.querySelector('canvas')
-sheet.width=w*cols
-sheet.height=h*Math.ceil(catalog.length/cols)
-const c=sheet.getContext('2d')
-c.imageSmoothingQuality='high'
-const gfx=new T.WebGLRenderer({alpha:true,antialias:true})
-gfx.setSize(w*3,h*3)
-gfx.toneMapping=T.ACESFilmicToneMapping
-gfx.toneMappingExposure=1.04
-const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.1,16)
-const gen=new T.PMREMGenerator(gfx),room=new RoomEnvironment()
-const env=gen.fromScene(room,.05)
-scene.environment=env.texture
-scene.environmentIntensity=1.08
-scene.add(new T.HemisphereLight(0xf9fbff,0x7195c6,1.2))
-for(const [x,y,z,color,scale] of [[3,4,-1,0xffedd2,4],[-2,3,4,0xe0f4ff,5],[1,.3,-2,0xbbefff,1.8]]) {
-  const light=new T.DirectionalLight(color,scale)
-  light.position.set(x,y,z)
-  scene.add(light)
-}
-const mats=new Materials()
-import {swatch} from './swatches'
-const v=new T.Vector3()
-for(const [i,d] of catalog.entries()) {
-  const item=new T.Group()
-  scene.add(item)
-  const jaw=d.id==='arm'||d.id==='claw'
-  const module={type:d.id,p:[0,0,0],rot:[0,0,0],id:d.id}
-  for(const side of jaw?[-1,1]:[0]) {
-    const mesh=new T.Mesh(machinePart(module,swatch(d),true,side),mats.base)
-    if (jaw) mesh.position.set(side*d.size[0]*.42,0,d.size[2]*.45)
-    item.add(mesh)
-  }
-  const lateral=['wheel','track','motor','rotor'].includes(d.cat)
-  camera.position.set(lateral?4:2.3,2.7,lateral?-2.1:-4.1)
-  camera.lookAt(0,0,0)
-  camera.updateMatrixWorld()
-  const box=new T.Box3()
-  for(const mesh of item.children) {
-    const pos=mesh.geometry.attributes.position
-    for(let n=0;n<pos.count;n++)box.expandByPoint(v.fromBufferAttribute(pos,n).add(mesh.position).applyMatrix4(camera.matrixWorldInverse))
-  }
-  const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3())
-  const scale=.528*Math.max(size.x/w,size.y/h)
-  camera.left=center.x-scale*w;camera.right=center.x+scale*w
-  camera.bottom=center.y-scale*h;camera.top=center.y+scale*h
-  camera.updateProjectionMatrix()
-  gfx.render(scene,camera)
-  c.drawImage(gfx.domElement,(i%cols)*w,Math.floor(i/cols)*h,w,h)
-  for(const mesh of item.children)mesh.geometry.dispose()
-  scene.remove(item)
-}
-document.querySelector('a').href=sheet.toDataURL('image/webp',.92)
-mats.dispose();room.dispose();gen.dispose();env.dispose();gfx.dispose()
-</script>
+    const w = 120,
+      h = 92,
+      cols = 10
+    const sheet = document.querySelector('canvas')
+    sheet.width = w * cols
+    sheet.height = h * Math.ceil(catalog.length / cols)
+    const c = sheet.getContext('2d')
+    c.imageSmoothingQuality = 'high'
+    const gfx = new T.WebGLRenderer({ alpha: true, antialias: true })
+    gfx.setSize(w * 3, h * 3)
+    gfx.toneMapping = T.ACESFilmicToneMapping
+    gfx.toneMappingExposure = 1.04
+    const scene = new T.Scene(),
+      camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 16)
+    const gen = new T.PMREMGenerator(gfx),
+      room = new RoomEnvironment()
+    const env = gen.fromScene(room, 0.05)
+    scene.environment = env.texture
+    scene.environmentIntensity = 1.08
+    scene.add(new T.HemisphereLight(0xf9fbff, 0x7195c6, 1.2))
+    for (const [x, y, z, color, scale] of [
+      [3, 4, -1, 0xffedd2, 4],
+      [-2, 3, 4, 0xe0f4ff, 5],
+      [1, 0.3, -2, 0xbbefff, 1.8],
+    ]) {
+      const light = new T.DirectionalLight(color, scale)
+      light.position.set(x, y, z)
+      scene.add(light)
+    }
+    const mats = new Materials()
+    import { swatch } from './swatches'
+    const v = new T.Vector3()
+    for (const [i, d] of catalog.entries()) {
+      const item = new T.Group()
+      scene.add(item)
+      const jaw = d.id === 'arm' || d.id === 'claw'
+      const module = { type: d.id, p: [0, 0, 0], rot: [0, 0, 0], id: d.id }
+      for (const side of jaw ? [-1, 1] : [0]) {
+        const mesh = new T.Mesh(machinePart(module, swatch(d), true, side), mats.base)
+        if (jaw) mesh.position.set(side * d.size[0] * 0.42, 0, d.size[2] * 0.45)
+        item.add(mesh)
+      }
+      const lateral = ['wheel', 'track', 'motor', 'rotor'].includes(d.cat)
+      camera.position.set(lateral ? 4 : 2.3, 2.7, lateral ? -2.1 : -4.1)
+      camera.lookAt(0, 0, 0)
+      camera.updateMatrixWorld()
+      const box = new T.Box3()
+      for (const mesh of item.children) {
+        const pos = mesh.geometry.attributes.position
+        for (let n = 0; n < pos.count; n++)
+          box.expandByPoint(
+            v.fromBufferAttribute(pos, n).add(mesh.position).applyMatrix4(camera.matrixWorldInverse),
+          )
+      }
+      const center = box.getCenter(new T.Vector3()),
+        size = box.getSize(new T.Vector3())
+      const scale = 0.528 * Math.max(size.x / w, size.y / h)
+      camera.left = center.x - scale * w
+      camera.right = center.x + scale * w
+      camera.bottom = center.y - scale * h
+      camera.top = center.y + scale * h
+      camera.updateProjectionMatrix()
+      gfx.render(scene, camera)
+      c.drawImage(gfx.domElement, (i % cols) * w, Math.floor(i / cols) * h, w, h)
+      for (const mesh of item.children) mesh.geometry.dispose()
+      scene.remove(item)
+    }
+    document.querySelector('a').href = sheet.toDataURL('image/webp', 0.92)
+    mats.dispose()
+    room.dispose()
+    gen.dispose()
+    env.dispose()
+    gfx.dispose()
+  </script>
 </html>

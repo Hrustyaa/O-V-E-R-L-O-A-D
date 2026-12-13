@@ -20,10 +20,7 @@ function axle(bot: Robot, drive: Component[], wheel: Component) {
     const count = Math.abs(dx) < 0.01 ? drive.length : onSide.length
     const speed = Math.abs(dot(vel, rot(wheel.orientation, F)))
     const requested = clamp(Math.abs(bot.input.drive) + Math.abs(bot.input.turn))
-    const out = Math.min(
-      motor.def.force,
-      (motor.def.power * (0.26 + 0.74 * requested)) / Math.max(1, speed),
-    )
+    const out = Math.min(motor.def.force, (motor.def.power * (0.26 + 0.74 * requested)) / Math.max(1, speed))
     force += (out * motor.available) / Math.max(1, count)
     max = Math.max(motor.def.speed, max)
   }
@@ -113,13 +110,10 @@ export function traction(bot: Robot, arena: Arena) {
       s.thrust += along
       wheel.displacement = bound((compression - travel) * flipped, 0.11)
       const slip =
-        !input.brake && !locked && !coast && availableDrive > 0
-          ? (desired - speed) * (1 - factor) * 0.65
-          : 0
+        !input.brake && !locked && !coast && availableDrive > 0 ? (desired - speed) * (1 - factor) * 0.65 : 0
       rotation += locked ? 0 : (-(speed + slip) * flipped) / radius
       available ||=
-        wheel.efficiency > 0.08 &&
-        bot.nodes.some((n) => n.live && motors.has(n.type) && n.efficiency > 0.05)
+        wheel.efficiency > 0.08 && bot.nodes.some((n) => n.live && motors.has(n.type) && n.efficiency > 0.05)
     }
     if (!nHits) wheel.displacement = 0
     const target = nHits ? rotation / nHits : force ? -desired / radius : wheel.omega * 0.995
