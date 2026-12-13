@@ -6,6 +6,7 @@ import type { MatchConfig, ReplayFrame, RobotBlueprint, V } from '../shared'
 import { analyze } from '../workshop/graph'
 import { staticBalance, type VisionMode } from '../vision'
 import type { ImpactEvent } from '../shared'
+import { classifyImpact } from '../impactPresentation'
 import { Effects } from './effects'
 import { Materials } from './materials'
 import { Foundry } from './foundry'
@@ -59,6 +60,7 @@ export class Stage {
   private focus = new T.Vector3()
   private pan = new T.Vector3()
   private aim = 0
+  private chaseDistance = 6.45
   private snap = true
   private ray = new T.Raycaster()
   private w = 0
@@ -66,7 +68,6 @@ export class Stage {
   private quality = -1
   private lost = false
   private disposed = false
-  private lastTick = -1
   private shake = 0
   private lastPlayer = 0
   private finished = false
@@ -177,6 +178,10 @@ export class Stage {
       { ...opts, passive: false },
     )
   }
+  resetImpacts() {
+    this.fx.reset()
+    this.shake = 0
+  }
   private clear() {
     this.gpu?.clear()
     this.fx.reset()
@@ -186,7 +191,6 @@ export class Stage {
     for (const rig of this.rigs) rig.dispose()
     this.rigs = []
     this.pointer = undefined
-    this.lastTick = -1
     this.finished = false
     this.shake = 0
     this.visionSelection = undefined
@@ -399,8 +403,8 @@ export class Stage {
       this.place!.dust.rotation.y += dt * 0.004
     } else if (bot) {
       tmp.set(0, 0, 1).applyQuaternion(quat.fromArray(bot.q))
-      if (tmp.x * tmp.x + tmp.z * tmp.z > 0.02) this.aim = Math.atan2(tmp.x, tmp.z)
-      const speed = Math.hypot(...bot.v)
+      if (tmp.x * tmp.x + tmp.z * tmp.z > 0.18) this.aim = Math.atan2(tmp.x, tmp.z)
+      const speed = Math.hypot(bot.v[0], bot.v[2])
       if (mode === 'follow') {
         if (!this.pointer) {
           const delta = this.aim - this.yaw
@@ -411,7 +415,9 @@ export class Stage {
       else target.copy(this.focus).sub(local)
       target.add(this.pan)
       local.copy(this.pan)
-      distance = (mode === 'follow' ? 6.6 + Math.min(speed * 0.11, 1.48) : 6.8) * this.zoom
+      const desired = 6.45 + Math.min(speed * 0.12, 1.5)
+      this.chaseDistance += (desired - this.chaseDistance) * (this.snap ? 1 : 1 - Math.exp(-5 * dt))
+      distance = (mode === 'follow' ? this.chaseDistance : 6.8) * this.zoom
     }
     this.focus.lerp(target, this.snap || garage || mode === 'free' ? 1 : 1 - Math.exp(-16 * dt))
     const cp = Math.cos(this.pitch)
@@ -428,7 +434,7 @@ export class Stage {
         eye.z = clamp(eye.z, -13.5, 13.5)
       }
       eye.y = clamp(eye.y, 0.24, 16)
-      const k = (options.shake ?? 0.5) * this.shake
+      const k = options.paused || mode !== 'follow' ? 0 : (options.shake ?? 0.5) * this.shake
       eye.y += k * Math.sin(this.now * 0.057)
       eye.x += k * Math.cos(this.now * 0.037)
     }
@@ -461,12 +467,23 @@ export class Stage {
           visible = i === player
         this.rigs[i]?.update(bot, options.prev?.robots[i], t, xray && visible)
       }
-      if (frame.tick !== this.lastTick) {
-        this.shake *= Math.exp(-Math.max(0, frame.tick - this.lastTick) * 0.22)
-        for (const ev of frame.events)
-          if (ev.robot === player && ev.tick > this.lastTick)
-            this.shake = Math.max(this.shake, Math.min(0.33, ev.impulse * 0.00053))
-        this.lastTick = frame.tick
+      if (!options.paused) {
+        this.shake *= Math.exp(-dt * 24)
+        for (const ev of frame.events) {
+          if (ev.robot !== player) continue
+          const { band, critical } = classifyImpact(ev)
+          const kick =
+            band === 'heavy'
+              ? 0.285
+              : critical
+                ? 0.16
+                : band === 'medium'
+                  ? 0.089
+                  : band === 'light'
+                    ? 0.012
+                    : 0
+          this.shake = Math.max(this.shake, kick)
+        }
       }
     } else return
     this.setCamera(frame, options, dt, player)

@@ -1,4 +1,6 @@
 import { PhysicsVision } from './PhysicsVision'
+import { classifyImpact } from '../impactPresentation'
+import './combat.css'
 import { Target } from './Target'
 import { useEffect, useState } from 'react'
 import {
@@ -20,7 +22,7 @@ import { keyName } from '../input'
 import { challenges } from '../sim/challenges'
 import type { ReplayFrame, RobotBlueprint, RobotRuntime } from '../shared'
 import { useGame, useText, format, Go, Emblem } from './Common'
-import { speedOf, rpmOf, sample, exportData, type Recording } from '../replay'
+import { speedOf, sample, exportData, type Recording } from '../replay'
 import { extent } from '../workshop/graph'
 
 function weaponInfo(bp: RobotBlueprint, robot: RobotRuntime) {
@@ -116,8 +118,7 @@ function ReplayControls({ back }: { back: () => void }) {
             }
         }}
         onChange={(e) => {
-          g.tick = +e.target.value
-          g.pause(true)
+          g.scrub(+e.target.value)
         }}
       />
       <div className="actions">
@@ -129,7 +130,7 @@ function ReplayControls({ back }: { back: () => void }) {
           className="btn hot"
           aria-label="Play / pause"
           onClick={() => {
-            if (g.tick >= a.at(-1)!.tick) g.tick = a[0].tick
+            if (g.tick >= a.at(-1)!.tick) g.scrub(a[0].tick)
             g.pause(!g.paused)
           }}
         >
@@ -217,11 +218,14 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
   const flyer = bp.parts.some((p) => parts[p.type].cat === 'thrust' && p.type !== 'booster')
   if (g.photo && (!paused || replay)) return null
   const hit = g.latestHit
-  const lost = g.recording?.recent
-    .flatMap((f) => f.events)
-    .reverse()
-    .find((e) => e.kind === 'detach' && e.robot === player && g.tick - e.tick < 112)
-  const lostPart = lost && c.robots[player].parts.find((p) => p.id === lost.part)
+  const notice = g.notice
+  const alert =
+    notice && notice.event.robot === focus && g.tick >= notice.event.tick && g.tick - notice.event.tick < 78
+      ? notice
+      : undefined
+  const lostPart = alert && bp.parts.find((p) => p.id === alert.event.part)
+  const rotor = bp.parts.find((p) => parts[p.type].cat === 'rotor')
+  const shaft = rotor && me.parts.find((p) => p.id === rotor.id)
   const affected = weaponInfo(bp, me)
   const weapon = bp.parts.find((x) => ['weapon', 'rotor'].includes(parts[x.type].cat))
   const spectate = !replay && !!f.robots[player].out
@@ -301,7 +305,9 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
             <i>
               <s style={{ width: Math.min(100, (100 * me.energy) / (me.capacity || 1)) + '%' }} />
             </i>
-            {Math.round(me.energy / 1000)} kJ
+            <span className={me.energy < me.capacity * 0.15 ? 'red' : ''}>
+              {Math.round(me.energy / 1000)} kJ
+            </span>
           </div>
           <div className="meter heat">
             <Thermometer />
@@ -315,12 +321,32 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
       <div className={'speed ' + (replay ? 'raised' : '')}>
         <b>{Math.round(speedOf(f, focus) * 3.6)}</b> KM/H
         <div>
-          {rpmOf(f, focus).toFixed(0)} RPM {flyer && ' · ' + me.p[1].toFixed(1) + ' m'}
+          {shaft && !shaft.detached
+            ? Math.round(Math.abs(shaft.rpm)) + ' RPM'
+            : shaft
+              ? t('РОТОР ОТДЕЛЁН', 'ROTOR LOST')
+              : flyer
+                ? 'ALT'
+                : t('ХОД', 'DRIVE')}{' '}
+          {flyer && ' · ' + me.p[1].toFixed(1) + ' m'}
         </div>
       </div>
-      {lostPart && !replay && (
-        <div className="lost">
-          {t('Отрыв', 'Detached')} · {parts[lostPart.type][g.options.lang]}
+      {alert && lostPart && !replay && !g.vision && !g.xray && (
+        <div key={alert.event.id} className="lost combat-alert">
+          <b>
+            {alert.kind === 'weapon'
+              ? t('Оружие потеряно', 'Weapon lost')
+              : alert.kind === 'drive'
+                ? t('Привод повреждён', 'Drive damaged')
+                : alert.kind === 'heat'
+                  ? t('Перегрев', 'Overheating')
+                  : alert.kind === 'core'
+                    ? t('Нокаут', 'Knockout')
+                    : alert.event.kind === 'detach'
+                      ? t('Отрыв', 'Detached')
+                      : t('Отказ', 'Failure')}
+          </b>
+          {lostPart.id} · {parts[lostPart.type][g.options.lang]}
         </div>
       )}
       {g.tick > 55 && affected && (
@@ -330,15 +356,36 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
         </div>
       )}
       {network && <div className="toast">{network}</div>}
-      {hit && g.tick - hit.tick < 55 && g.tick >= hit.tick && hit.impulse > 30 && (
-        <div className="impact">
-          {Math.round(hit.impulse)} N·s {hit.kind === 'detach' ? '// ' + hit.part : ''}
-        </div>
+      {hit &&
+        hit.robot === focus &&
+        !g.vision &&
+        !g.xray &&
+        g.tick - hit.tick < 44 &&
+        g.tick >= hit.tick &&
+        classifyImpact(hit).band === 'heavy' && (
+          <div key={hit.id} className="impact combat-hit">
+            <strong>{t('Сильный удар', 'Heavy impact')}</strong>
+            {Math.round(hit.impulse)} N·s {hit.kind === 'detach' ? '// ' + hit.part : ''}
+          </div>
+        )}
+      {g.delay > 0 && (
+        <>
+          <div className="countdown">{Math.ceil(g.delay)}</div>
+          <div className="entry-line">
+            <b>{bp.name}</b> · {me.mass.toFixed(0)} kg {weapon && ' / ' + parts[weapon.type][g.options.lang]}
+            <span>
+              {t(
+                'Выведите соперника из строя или победите по очкам',
+                'Disable your opponent or win on points',
+              )}
+            </span>
+          </div>
+        </>
       )}
-      {g.delay > 0 && <div className="countdown">{Math.ceil(g.delay)}</div>}
       {me.immobilized > 1 && !me.out && (
         <div className="danger">
-          {t('Нет тяги', 'Drive lost')} · {Math.ceil(10 - me.immobilized)} s
+          {me.energy <= 0 ? t('Нет энергии', 'No energy') : t('Нет движения', 'Immobile')} ·{' '}
+          {Math.ceil(10 - me.immobilized)} s
         </div>
       )}
       {spectate && (

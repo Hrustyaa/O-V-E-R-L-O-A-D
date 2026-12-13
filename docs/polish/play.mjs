@@ -180,8 +180,57 @@ async function profile() {
   }
   await p.close()
 }
+async function A3() {
+  for (const quality of [0, 1]) {
+    const p = await fresh(quality ? 1280 : 960)
+    await click(p, 'Настройки')
+    await p.locator('.row select').last().selectOption(String(quality))
+    if (!quality) {
+      await p.locator('.row input[type=range]').first().press('Home')
+      for (const box of await p.locator('.row input[type=checkbox]').all()) await box.uncheck()
+    }
+    await click(p, 'Назад')
+    await duel(p)
+    await shot(p, 'count' + quality, 420)
+    await hold(p, ['w', 'Space'], 72)
+    await shot(p, 'hit' + quality, 0)
+    await until(p, 94)
+    await shot(p, 'notice' + quality, 0)
+    log('duel' + quality, await stats(p))
+    await leave(p)
+    await click(p, 'Повтор')
+    await p.locator('.replay input').press('End')
+    await p.locator('.replay input').press('Home')
+    await p.waitForTimeout(200)
+    assert.equal((await stats(p)).tick, 0)
+    assert.equal(await p.locator('.combat-hit').count(), 0)
+    await p.locator('[aria-label="Play / pause"]').click()
+    await until(p, 72)
+    await click(p, 'Назад')
+    await click(p, 'Меню')
+    for (let i = 0; i < 3; i++) {
+      await click(p, 'Режимы игры')
+      await click(p, 'Каждый за себя')
+      await click(p, 'Старт')
+      await p.locator('.vitals').waitFor()
+      await hold(p, ['w', 'Space'], 102)
+      assert.equal(await p.locator('.roster button').count(), 4)
+      if (i === 1) await shot(p, 'ffa' + quality)
+      log('round' + quality + '-' + i, await stats(p))
+      await p.keyboard.press('Escape')
+      await click(p, 'Гараж')
+      await p.locator('.ovw-garage').waitFor()
+      await p.waitForTimeout(200)
+      const snapshot = await stats(p)
+      log('garage' + quality + '-' + i, snapshot.renderer)
+      assert.equal(await p.locator('#scene').count(), 1)
+      await p.keyboard.press('Escape')
+    }
+    await p.close()
+  }
+}
 try {
-  const run = { A1, A2, profile }[phase]
+  const run = { A1, A2, profile, A3 }[phase]
   assert.ok(run)
   await run()
   assert.deepEqual(errors, [])

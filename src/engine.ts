@@ -1,3 +1,4 @@
+import { classifyImpact, EventWindow, consequence, type Notice } from './impactPresentation'
 import { Simulation } from './sim'
 import { Experiment } from './sim/challenges'
 import { Stage } from './render'
@@ -42,6 +43,20 @@ export class Game {
   physics: number[] = []
   diagnostics = false
   latestHit?: ImpactEvent
+  notice?: Notice
+  private delivered = new EventWindow()
+  private slowUntil = 0
+  scrub(tick: number) {
+    if (this.mode !== 'replay' || !this.clip) return
+    this.tick = Math.max(this.clip.frames[0].tick, Math.min(tick, this.clip.frames.at(-1)!.tick))
+    this.frame = seek(this.clip, this.tick).frame
+    this.prev = undefined
+    this.latestHit = this.notice = undefined
+    this.events = []
+    this.delivered.reset()
+    this.stage.resetImpacts()
+    this.pause(true)
+  }
   private snapshots: ReplayFrame[] = []
   private events: ImpactEvent[] = []
   constructor(
@@ -111,7 +126,9 @@ export class Game {
     this.events = []
     this.snapshots = []
     this.prev = undefined
-    this.latestHit = undefined
+    this.latestHit = this.notice = undefined
+    this.slow = this.slowUntil = 0
+    this.delivered.reset()
   }
   garage() {
     this.stop()
@@ -206,10 +223,14 @@ export class Game {
     }
     if (
       this.options.slow &&
-      this.slow <= 0 &&
-      frame.events.some((e) => e.kind === 'detach' || e.impulse > 440)
-    )
-      this.slow = 0.19
+      frame.tick >= this.slowUntil &&
+      frame.events.some(
+        (e) => e.robot === this.player && (e.kind === 'detach' || classifyImpact(e).band === 'heavy'),
+      )
+    ) {
+      this.slow = 0.145
+      this.slowUntil = frame.tick + 100
+    }
     this.accept(frame)
   }
   surrender() {
@@ -286,22 +307,45 @@ export class Game {
       } else if (this.mode === 'replay' && this.clip) {
         this.input.sample()
         const end = this.clip.frames.at(-1)!.tick
-        if (!this.paused) this.tick = Math.min(end, this.tick + 60 * dt * this.rate)
+        const advancing = !this.paused
+        if (advancing) this.tick = Math.min(end, this.tick + 60 * dt * this.rate)
         if (this.tick >= end) this.paused = true
         const s = seek(this.clip, this.tick)
         if (s.frame.tick < this.frame.tick) this.latestHit = undefined
-        if (s.frame.tick !== this.frame.tick) this.events.push(...s.frame.events)
+        if (advancing && s.frame.tick > this.frame.tick) {
+          // Retain intervening keys at 2x / low FPS, without playing skipped events on scrub.
+          const keys = this.clip.frames
+          let i = keys.indexOf(s.frame)
+          while (i > 0 && keys[i - 1].tick > this.frame.tick) i--
+          for (; i < keys.length && keys[i].tick <= s.frame.tick; i++) this.events.push(...keys[i].events)
+        }
         this.frame = s.frame
         this.prev = s.prev
         alpha = s.alpha
         pose = s.pose
       }
       const scene = this.mode !== 'off' && this.mode !== 'garage'
+      this.events = this.delivered.take(this.events, this.tick)
+      if (this.events.length && scene)
+        this.notice = consequence(
+          this.events,
+          this.frame,
+          this.config.robots[this.focus],
+          this.focus,
+          this.notice,
+        )
       const rendered = scene ? { ...(pose ?? this.frame), events: this.events } : null
       if (this.events.length) {
-        const top = this.events.reduce((a, b) => (b.impulse > a.impulse ? b : a))
-        if (!this.latestHit || this.tick - this.latestHit.tick > 34 || top.impulse > this.latestHit.impulse)
-          this.latestHit = top
+        for (const e of this.events) {
+          if (e.robot !== this.focus || !classifyImpact(e).band) continue
+          if (
+            !this.latestHit ||
+            this.latestHit.robot !== this.focus ||
+            this.tick - this.latestHit.tick > 34 ||
+            e.impulse > this.latestHit.impulse
+          )
+            this.latestHit = e
+        }
       }
       if (this.mode !== 'off')
         this.stage.draw(

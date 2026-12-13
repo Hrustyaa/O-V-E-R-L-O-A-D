@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { ImpactEvent, ReplayFrame, V } from '../shared'
+import { classifyImpact, presentationEvents } from '../impactPresentation'
 import { parts } from '../content'
 import type { Rig } from './rig'
 import { paintTexture } from './materials'
@@ -151,31 +152,46 @@ export class Effects {
     a.birth = this.tick
     a.scale = scale
   }
-  private impact(e: ImpactEvent, quality: number, flashes: boolean) {
-    const r = this.random
-    const k = e.kind === 'detach' ? 0.79 : Math.min(1, e.impulse / 540)
-    if (k < 0.008 && e.kind !== 'wear') return
-    const count = Math.ceil((0.44 + quality * 0.36) * (3 + k * 63))
-    const normal = dir.fromArray(e.n)
+  private impact(e: ImpactEvent, quality: number, flashes: boolean, budget: number) {
+    const { band, critical } = classifyImpact(e)
+    const scrape = e.kind === 'wear' || e.kind === 'crush'
+    if (!band && !critical && !scrape) return 0
+    const k = critical ? 0.46 : scrape ? 0.09 : band === 'heavy' ? 1 : band === 'medium' ? 0.46 : 0.15
+    const count = Math.min(
+      budget,
+      Math.ceil(
+        (quality + 1) * (scrape ? 1.1 : critical ? 3 : band === 'heavy' ? 20 : band === 'medium' ? 7 : 2),
+      ),
+    )
+    // Same event produces the same spray independent of other particles on screen.
+    const r = random(e.tick * 3571 + e.robot * 79 + e.id.length + Math.round(e.impulse * 7))
+    dir.fromArray(e.n).normalize()
     for (let i = 0; i < count; i++) {
-      const speed = 1.4 + r() * (4 + k * 9)
-      v.set(r() - 0.5, r() * 0.76, r() - 0.5)
-        .normalize()
-        .addScaledVector(normal, (r() - 0.5) * 1.11)
-        .multiplyScalar(speed)
-      const chip = i % 9 === 1 && k > 0.24
-      this.emit(chip ? 'chip' : 'spark', e.p, v, 0.09 + r() * (chip ? 0.77 : 0.38), 0.47 + r() * 0.91)
+      // The fan escapes to both sides of the contact plane. A vertical normal
+      // has no privileged horizontal axis, as in a landing.
+      const lateral = (i % 2 === 0 ? 1 : -1) * (0.42 + r() * 0.85)
+      v.set(r() - 0.5, 0.2 + r() * 0.76, r() - 0.5).addScaledVector(dir, lateral)
+      v.y = Math.abs(v.y) * 0.63 + 0.08
+      v.normalize().multiplyScalar(1.1 + r() * (2.6 + k * 9.5))
+      const chip = critical && i % 5 === 0
+      this.emit(
+        chip ? 'chip' : 'spark',
+        e.p,
+        v,
+        0.09 + r() * (chip ? 0.64 : 0.19 + k * 0.19),
+        0.4 + 0.48 * k + 0.39 * r(),
+      )
     }
-    if (k > 0.12) {
-      this.emit('glint', e.p, v.set(0, 0.22, 0), flashes ? 0.15 : 0.08, 0.49 + k * (flashes ? 2.79 : 1.04))
+    if (band === 'heavy' || band === 'medium') {
       if (e.p[1] < 0.46) this.mark(e.p[0], e.p[2], k * 0.34, k * 0.78, r() * TAU)
-      if (flashes && quality >= 1 && (this.tick > this.flashTick || k > this.intensity)) {
-        this.flash.position.fromArray(e.p).y += 0.29
+      if (flashes && this.tick - this.flashTick >= 4) {
+        this.emit('glint', e.p, v.set(0, 0.22, 0), 0.105, k * 1.93)
+        if (quality >= 1) this.flash.position.fromArray(e.p).y += 0.23
         this.flashTick = this.tick
-        this.intensity = k
+        this.intensity = quality >= 1 ? k : 0
       }
     }
-    if (k > 0.32 && quality > 0) this.emit('smoke', e.p, v.set(0, 0.73, 0), 0.66, k * 0.91)
+    return count
   }
   private halo(p: T.Vector3, size: number, c: T.Color, camera: T.Camera) {
     obj.position.copy(p)
@@ -195,13 +211,17 @@ export class Effects {
   }
   private collect(frame: ReplayFrame, rigs: Rig[], quality: number, flashes: boolean, camera: T.Camera) {
     const r = this.random
-    if (this.tick !== frame.tick) {
+    if (this.tick !== frame.tick || frame.events.length) {
       if (frame.tick < this.tick || frame.tick - this.tick > 20) this.reset()
       this.tick = frame.tick
       this.contacts = this.contacts.filter((e) => this.tick - e.tick < 24)
+      let budget = 32 + quality * 34
       for (const event of frame.events) {
-        if (event.impulse > 9 && this.contacts.length < 64) this.contacts.push(event)
-        this.impact(event, quality, flashes)
+        if (classifyImpact(event).band && this.contacts.length < 64) this.contacts.push(event)
+      }
+      for (const event of presentationEvents(frame.events)) {
+        if (budget <= 0) break
+        budget -= this.impact(event, quality, flashes, budget)
       }
       for (let i = 0; i < frame.robots.length; i++) {
         const b = frame.robots[i]
@@ -328,10 +348,19 @@ export class Effects {
   }
   update(frame: ReplayFrame, rigs: Rig[], camera: T.Camera, quality: number, flashes: boolean, tick: number) {
     for (const batch of this.all) batch.count = 0
-    this.collect(frame, rigs, quality, flashes, camera)
+    // Interpolation in replay uses the *next* key for pose.tick. Lifetimes
+    // must start on the visible timeline, not advance to that future key.
+    const visualTick = Math.max(0, Math.floor(tick))
+    this.collect(
+      visualTick === frame.tick ? frame : { ...frame, tick: visualTick },
+      rigs,
+      quality,
+      flashes,
+      camera,
+    )
     this.particles(camera, tick)
     this.flash.intensity = flashes
-      ? this.intensity * 17 * Math.max(0, 1 - (tick - this.flashTick) / 8) ** 2
+      ? this.intensity * 11 * Math.max(0, 1 - (tick - this.flashTick) / 6) ** 2
       : 0
     for (const batch of this.all) {
       batch.visible = !!batch.count
@@ -342,6 +371,7 @@ export class Effects {
   }
   reset() {
     this.contacts = []
+    this.random = random(83)
     this.traces.clear()
     this.tick = -1
     this.cursor = this.marksCursor = 0
