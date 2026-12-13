@@ -1,0 +1,521 @@
+{
+  "browser": "158.0.8127.108",
+  "width": 1920,
+  "height": 1080,
+  "quality": "Medium",
+  "fixtures": [
+    {
+      "combat": {
+        "frame": {
+          "n": 426,
+          "mean": 16.66596244131455,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 129,
+          "mean": 5.080763744186046,
+          "p95": 7.782791
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK",
+          "JACK",
+          "CRAB"
+        ],
+        "fps": 60.00253531839375,
+        "step": {
+          "n": 425,
+          "mean": 1.3985882367807276,
+          "p95": 2.5
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 79,
+          "contacts": 2,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 104,
+          "triangles": 193386,
+          "geometries": 94,
+          "textures": 10
+        },
+        "tick": 425,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "impulse": 689.3263020833333,
+        "impactTick": 215,
+        "mode": "play",
+        "heap": 63675258
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 67106339
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.666055045871563,
+          "p95": 16.799999999999272
+        },
+        "gpu": {
+          "n": 50,
+          "mean": 5.2070053,
+          "p95": 7.898083
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VULCAN",
+          "ROLLBACK",
+          "CRAB"
+        ],
+        "fps": 60.00220191566662,
+        "step": {
+          "n": 109,
+          "mean": 1.530275228646917,
+          "p95": 2.5999999940395355
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 82,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 137,
+          "triangles": 243124,
+          "geometries": 98,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 46087426
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 60855521
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.66605504587158,
+          "p95": 16.799999999999272
+        },
+        "gpu": {
+          "n": 50,
+          "mean": 5.5742404,
+          "p95": 8.145166
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VAULT",
+          "CRAB",
+          "ROLLBACK"
+        ],
+        "fps": 60.002201915666554,
+        "step": {
+          "n": 109,
+          "mean": 1.3871559637402175,
+          "p95": 2.300000011920929
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 79,
+          "contacts": 2,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 134,
+          "triangles": 248960,
+          "geometries": 94,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 55349583
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 60693159
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.666972477064228,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 5.344472244897959,
+          "p95": 8.019791
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VAULT",
+          "KOBALT",
+          "CRAB"
+        ],
+        "fps": 59.99889910276873,
+        "step": {
+          "n": 109,
+          "mean": 1.3761467878971625,
+          "p95": 2.2999999821186066
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 79,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 124,
+          "triangles": 230100,
+          "geometries": 94,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 49805177
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61073949
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.666055045871545,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 50,
+          "mean": 5.34917368,
+          "p95": 7.42375
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "SPLIT",
+          "ROLLBACK",
+          "RAMPART"
+        ],
+        "fps": 60.00220191566668,
+        "step": {
+          "n": 109,
+          "mean": 1.8532110094477277,
+          "p95": 2.4000000059604645
+        },
+        "physics": {
+          "bodies": 19,
+          "colliders": 78,
+          "contacts": 2,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 138,
+          "triangles": 254782,
+          "geometries": 93,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 51934729
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 60961282
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.666055045871545,
+          "p95": 16.799999999999272
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 5.058878755102041,
+          "p95": 7.965374
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK",
+          "FORGE",
+          "KITE"
+        ],
+        "fps": 60.00220191566668,
+        "step": {
+          "n": 109,
+          "mean": 1.6899082578650308,
+          "p95": 2.2000000178813934
+        },
+        "physics": {
+          "bodies": 20,
+          "colliders": 77,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 107,
+          "triangles": 195744,
+          "geometries": 93,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 51144842
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61076482
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.666055045871545,
+          "p95": 16.799999999999272
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 5.495756326530611,
+          "p95": 7.965333
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "SPLIT",
+          "CRAB",
+          "RAMPART"
+        ],
+        "fps": 60.00220191566668,
+        "step": {
+          "n": 109,
+          "mean": 1.1697247700953701,
+          "p95": 1.800000011920929
+        },
+        "physics": {
+          "bodies": 20,
+          "colliders": 79,
+          "contacts": 2,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 138,
+          "triangles": 254678,
+          "geometries": 93,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 51932490
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61384110
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.665137614678898,
+          "p95": 16.700000000004366
+        },
+        "gpu": {
+          "n": 50,
+          "mean": 5.432098679999999,
+          "p95": 7.959999
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK",
+          "VAULT",
+          "KITE"
+        ],
+        "fps": 60.0055050922103,
+        "step": {
+          "n": 109,
+          "mean": 1.4119266082934283,
+          "p95": 2.199999988079071
+        },
+        "physics": {
+          "bodies": 20,
+          "colliders": 77,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 107,
+          "triangles": 199582,
+          "geometries": 93,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 48590442
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61550113
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.66697247706426,
+          "p95": 16.799999999995634
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 4.935827734693876,
+          "p95": 7.478624
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "CRAB",
+          "FORGE",
+          "VULCAN"
+        ],
+        "fps": 59.99889910276862,
+        "step": {
+          "n": 109,
+          "mean": 1.4394495413390869,
+          "p95": 2.4000000059604645
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 82,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 127,
+          "triangles": 227600,
+          "geometries": 97,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 52259058
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61911230
+    },
+    {
+      "combat": {
+        "frame": {
+          "n": 109,
+          "mean": 16.665137614678898,
+          "p95": 16.799999999995634
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 5.36677924489796,
+          "p95": 7.700125
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "SPLIT",
+          "FORGE",
+          "RAMPART"
+        ],
+        "fps": 60.0055050922103,
+        "step": {
+          "n": 109,
+          "mean": 1.2963302750653083,
+          "p95": 2.2000000178813934
+        },
+        "physics": {
+          "bodies": 19,
+          "colliders": 78,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 137,
+          "triangles": 253754,
+          "geometries": 92,
+          "textures": 10
+        },
+        "tick": 109,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 46956670
+      },
+      "garage": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 42,
+        "textures": 10
+      },
+      "heap": 61662554
+    }
+  ],
+  "errors": []
+}

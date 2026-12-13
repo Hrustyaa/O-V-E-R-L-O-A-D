@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { cp, mkdtemp, writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const out = 'release/polish/gate/'
+const out = process.env.OVERLOAD_SHOTS ? process.env.OVERLOAD_SHOTS + '/' : 'release/polish/gate/'
 await mkdir(out, { recursive: true })
 const root = await mkdtemp(out + 'host-')
 await cp('dist', root + '/games/overload', { recursive: true })
@@ -31,12 +31,16 @@ try {
   })
   await p.addInitScript(() => {
     const counts = (window.resources = { contexts: 0, voices: 0, peak: 0 })
-    const original = AudioScheduledSourceNode.prototype.start
-    AudioScheduledSourceNode.prototype.start = function (...args) {
-      counts.voices++
-      counts.peak = Math.max(counts.peak, counts.voices)
-      this.addEventListener('ended', () => counts.voices--, { once: true })
-      return Reflect.apply(original, this, args)
+    // Both subclasses define their own start() in Chrome.
+    for (const proto of [AudioBufferSourceNode.prototype, OscillatorNode.prototype]) {
+      const original = proto.start
+      proto.start = function (...args) {
+        const result = Reflect.apply(original, this, args)
+        counts.voices++
+        counts.peak = Math.max(counts.peak, counts.voices)
+        this.addEventListener('ended', () => counts.voices--, { once: true })
+        return result
+      }
     }
     const get = HTMLCanvasElement.prototype.getContext,
       known = new WeakSet()
@@ -173,6 +177,8 @@ try {
   await p.waitForTimeout(1400)
   const end = await fields()
   assert.equal(new Set(readings.map((f) => f.resources.contexts)).size, 1)
+  assert.ok(readings.every(({ resources }) => resources.peak > 1 && resources.peak <= 22))
+  assert.equal(end.resources.voices, 1)
   assert.deepEqual(errors, [])
   const report = {
     browser: browser.version(),
