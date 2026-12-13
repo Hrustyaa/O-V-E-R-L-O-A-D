@@ -15,6 +15,8 @@ import { Materials } from './materials'
 import { interpolate } from './foundry'
 
 export interface GarageOptions {
+  catalog?: boolean
+  mounts?: { p: V; axis: V; active: boolean }[]
   selected?: string[]
   hidden?: string[]
   preview?: PartInstance[]
@@ -541,10 +543,26 @@ export class Vision {
     selected?: string,
     hit?: ImpactEvent,
   ) {
-    if (!xray && !mode) return
+    const mounts = state ? undefined : rig.garage.mounts
+    if (!xray && !mode && !mounts?.length) return
     this.right.setFromMatrixColumn(camera.matrixWorld, 0)
     this.up.setFromMatrixColumn(camera.matrixWorld, 1)
     this.facing.setFromMatrixColumn(camera.matrixWorld, 2)
+    if (mounts?.length) {
+      const scale = Math.max(
+        0.022,
+        (camera.position.distanceTo(rig.center) * Math.tan((camera.fov * Math.PI) / 360) * 13) / height,
+      )
+      for (const m of mounts) {
+        const p = this.from.fromArray(m.p)
+        if (m.active) {
+          this.ring(p, scale * 1.42, 0x84ffb5)
+          this.cross(p, scale * 0.69, 0xffffff)
+          this.arrow(m.p, m.axis, 0.49, 0x84ffb5)
+        } else this.ring(p, scale, 0x81dfff, 4)
+      }
+    }
+    if (!xray && !mode) return
     const { com } = rig
     if (xray || mode === 'damage') {
       const links = state ? state.connections : rig.bp.connections

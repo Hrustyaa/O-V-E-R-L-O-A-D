@@ -1,0 +1,16 @@
+{
+  "browser": "158.0.8127.108",
+  "headless": true,
+  "observations": [
+    {
+      "k": "service",
+      "v": {
+        "before": 2785,
+        "price": 81,
+        "parts": 16,
+        "after": 2644
+      }
+    }
+  ],
+  "errors": []
+}

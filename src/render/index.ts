@@ -35,6 +35,30 @@ const tmp = new T.Vector3(),
 const quat = new T.Quaternion()
 const clamp = T.MathUtils.clamp
 const iso = PI * 0.833
+// Fit all eight projected corners at the initial oblique angle. Keep this distance
+// while the operator orbits, so a change of angle never cancels manual zoom.
+function catalogFit(size: T.Vector3, aspect: number, fov: number, width: number) {
+  const sx = Math.sin(iso),
+    cz = Math.cos(iso),
+    sp = Math.sin(0.31),
+    cp = Math.cos(0.31)
+  const tan = Math.tan((fov * PI) / 360)
+  const span = width <= 1050 ? 0.365 : 0.435
+  let d = 0.22
+  for (const i of [-0.5, 0.5])
+    for (const j of [-0.5, 0.5])
+      for (const k of [-0.5, 0.5]) {
+        const x = i * size.x,
+          y = j * size.y,
+          z = k * size.z
+        const right = x * cz - z * sx,
+          flat = x * sx + z * cz
+        const depth = flat * cp + y * sp,
+          up = y * cp - flat * sp
+        d = Math.max(d, depth + Math.max(Math.abs(right) / (aspect * span), Math.abs(up) / 0.515) / tan)
+      }
+  return d
+}
 export class Stage {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(37, 1, 0.024, 146)
@@ -222,6 +246,17 @@ export class Stage {
     const rig = this.rigs[0]
     rig.rebuild(bp, options)
     if (reset) this.view('iso')
+    // Reuse the garage's receiving turntable. Only scale its footprint in catalog
+    // views. Leave the floor, lights, grid, collision sizes and model at world scale.
+    const platform = this.place.terrain.children.find(
+      (o) => o instanceof T.Mesh && o.receiveShadow && o.material === this.mats.base,
+    )
+    if (platform) {
+      const scale = options.catalog
+        ? Math.min(1, Math.max(0.18, Math.hypot(rig.size.x, rig.size.z) * 0.28))
+        : 1
+      platform.scale.set(scale, 1, scale)
+    }
     this.place.terrain.position.set(rig.center.x, rig.floor - 0.109, rig.center.z)
     if (this.place.grid) this.place.grid.visible = !!options.grid
   }
@@ -362,7 +397,7 @@ export class Stage {
         this.finishCamera(frame, player, dt)
         return
       }
-    } else this.gfx.toneMappingExposure = 0.93
+    } else this.gfx.toneMappingExposure = rig.garage.catalog ? 1.05 : 0.93
     const changed = this.cameraMode !== mode || this.lastPlayer !== player || this.finished
     this.finished = false
     if (changed) {
@@ -394,7 +429,8 @@ export class Stage {
     if (garage) {
       const fit = Math.max(0.44, rig.size.x, rig.size.z, rig.size.y * 1.25)
       distance = fit * Math.max(1.88, 3.04 / c.aspect) * this.zoom
-      if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
+      if (rig.garage.catalog) distance = catalogFit(rig.size, c.aspect, c.fov, this.w) * this.zoom
+      else if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
       if (rig.garage.autoRotate && !this.pointer && !options.paused) this.yaw += dt * 0.21
       target.copy(rig.center).add(this.pan)
       if (rig.bp.id === 'box')

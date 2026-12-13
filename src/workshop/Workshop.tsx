@@ -41,9 +41,13 @@ export function Workshop(props: WorkshopProps) {
     state = useStorageStatus()
   const [history, setHistory] = useState(() => new History(profile.current))
   const [bp, setBp] = useState(profile.current)
+  const [reference, setReference] = useState(profile.current)
+  const [partType, setPartType] = useState<string>()
   const [tab, setTab] = useState<Tab>(initial)
   const [toast, setToast] = useState<Term>()
   const [busy, setBusy] = useState(false)
+  const [pendingWrites, setPendingWrites] = useState(0)
+  const [previewing, setPreviewing] = useState(false)
   const [vision, setVision] = useState(false),
     [xray, setXray] = useState(false)
   const timer = useRef<number>(0)
@@ -55,7 +59,8 @@ export function Workshop(props: WorkshopProps) {
     setToast(term)
     timer.current = window.setTimeout(() => setToast(undefined), 2800)
   }
-  function go(target: Tab) {
+  function go(target: Tab, item?: string) {
+    setPartType(item)
     setTab(target)
     setVision(false)
     setXray(false)
@@ -83,14 +88,16 @@ export function Workshop(props: WorkshopProps) {
   }
   function publish(next: RobotBlueprint) {
     setBp(next)
+    setPendingWrites((n) => n + 1)
     void run((draft) => {
       draft.current = next
-    })
+    }).finally(() => setPendingWrites((n) => n - 1))
   }
   function edit(next: RobotBlueprint) {
     publish(history.push(next))
   }
   function reset(next: RobotBlueprint) {
+    setReference(next)
     setHistory(new History(next))
     setBp(next)
   }
@@ -98,6 +105,7 @@ export function Workshop(props: WorkshopProps) {
   // Wait for queued IndexedDB edits before switching to a battle or parent menu.
   async function leave(destination: 'fight' | 'test' | 'menu') {
     if (busy) return
+    if (tab === 'editor' && previewing && destination !== 'menu') return notice('pendingFit')
     setBusy(true)
     try {
       const success = await run((draft) => {
@@ -144,8 +152,8 @@ export function Workshop(props: WorkshopProps) {
 
   const build = tab === 'garage' || tab === 'editor'
   return (
-    <BayContext.Provider value={{ ...props, t, profile, bp, tab, go, run, edit, notice }}>
-      <div className={'ovw ovw-' + tab}>
+    <BayContext.Provider value={{ ...props, t, profile, bp, tab, go, partType, run, edit, notice }}>
+      <div className={'ovw ovw-' + tab} aria-busy={busy || pendingWrites > 0}>
         <header className="ovw-head">
           <button aria-label={t('exit')} title={t('exit')} onClick={() => leave('menu')}>
             <ArrowLeft size={21} />
@@ -170,13 +178,20 @@ export function Workshop(props: WorkshopProps) {
             {profile.demo ? t('demo') : profile.credits.toLocaleString('ru') + ' CR'}
           </div>
         </header>
+        {pendingWrites > 0 && state === 'ok' && (
+          <span className="ovw-sync" role="status">
+            {lang === 'ru' ? 'Сохранение…' : 'Saving…'}
+          </span>
+        )}
         {state !== 'ok' && (
           <aside className="ovw-warning">{t(state === 'writeFailed' ? 'storage' : state)}</aside>
         )}
-        {tab === 'editor' && <Editor history={history} publish={publish} vision={vision} xray={xray} />}
-        {tab === 'garage' && <Garage vision={vision} xray={xray} />}
+        {tab === 'editor' && (
+          <Editor onPreview={setPreviewing} history={history} publish={publish} vision={vision} xray={xray} />
+        )}
+        {tab === 'garage' && <Garage vision={vision} xray={xray} reference={reference} />}
         {tab === 'library' && <Library reset={reset} />}
-        {(tab === 'shop' || tab === 'inventory') && <Shop inventory={tab === 'inventory'} />}
+        {(tab === 'shop' || tab === 'inventory') && <Shop key={tab} inventory={tab === 'inventory'} />}
         {tab === 'cases' && <Cases />}
         {build && (
           <footer className="ovw-foot">
@@ -194,7 +209,7 @@ export function Workshop(props: WorkshopProps) {
                 {t('editor')}
               </button>
             )}
-            <button disabled={busy} onClick={() => leave('test')}>
+            <button className="ovw-test" disabled={busy} onClick={() => leave('test')}>
               <FlaskConical size={17} />
               {t('test')}
             </button>

@@ -9,11 +9,11 @@ import {
   ShoppingCart,
   Wrench,
 } from 'lucide-react'
-import { parts } from '../content'
+import { catalog, parts } from '../content'
 import type { PartDefinition, RobotBlueprint } from '../shared'
 import { useBay } from './context'
 import { Catalog, IconFor, Miniature, PartSpecs, typeLabel } from './Catalog'
-import { fullStock, openCase, pools, purchase, repairStock, serviceCost } from './economy'
+import { counts, fullStock, openCase, pools, purchase, repairStock, serviceCost } from './economy'
 import { uid } from './ledger'
 import { swatch } from './swatches'
 
@@ -28,17 +28,25 @@ function display(item: PartDefinition): RobotBlueprint {
   }
 }
 export function Shop({ inventory }: { inventory: boolean }) {
-  const { profile, bp, stage, lang, t, run, onSound, go } = useBay()
-  const [item, setItem] = useState(parts[bp.parts.at(-1)?.type || 'power'])
+  const { profile, bp, stage, lang, t, run, onSound, go, partType } = useBay()
+  const ru = lang === 'ru'
+  const [item, setItem] = useState(() => {
+    const selected = parts[partType || bp.parts.at(-1)?.type || 'power']
+    return inventory && !fullStock(profile, selected.id)
+      ? (catalog.find((d) => fullStock(profile, d.id)) ?? selected)
+      : selected
+  })
   const [pinned, pin] = useState<PartDefinition>()
   const [quantity, setQuantity] = useState(1),
     [working, setWorking] = useState(false)
   const lock = useRef(false)
   const price = quantity * item.price
   const owned = fullStock(profile, item.id)
+  const used = counts(bp)[item.id] ?? 0
+  const similar = catalog.filter((d) => d.cat === item.cat && d !== item)
   const damaged = Object.entries(profile.damage).filter(([slot]) => slot.startsWith(item.id + ':'))
   useEffect(() => {
-    stage.garage(display(item), { autoRotate: true, reset: true })
+    stage.garage(display(item), { catalog: true, autoRotate: false, reset: true })
   }, [stage, item])
   async function buy(slot?: string) {
     if (lock.current) return
@@ -61,68 +69,108 @@ export function Shop({ inventory }: { inventory: boolean }) {
       <Catalog
         active={item.id}
         pick={(d) => {
+          if (pinned && pinned.cat !== d.cat) pin(undefined)
+          else if (pinned === d) pin(item)
           setItem(d)
           setQuantity(1)
         }}
       />
-      <aside className="ovw-right ovw-panel">
-        <h5>
-          <IconFor cat={item.cat} />
-          {typeLabel(item.cat, lang === 'ru')}
-          <em>
-            {t('stock')} · {profile.demo ? '∞' : owned}
-          </em>
-        </h5>
-        <h2>{item[lang]}</h2>
-        <PartSpecs item={item} compare={pinned} />
-        <button className="ovw-wide" aria-pressed={!!pinned} onClick={() => pin(pinned ? undefined : item)}>
-          <ArrowLeftRight size={16} />
-          {t('compare')}
-        </button>
-        {inventory &&
-          !profile.demo &&
-          damaged.map(([slot, wear]) => (
-            <button key={slot} className="ovw-wide" disabled={working} onClick={() => buy(slot)}>
-              <Wrench size={16} />
-              {t('repair')} #{slot.split(':')[1]} · {serviceCost(item.id, wear)} CR
-            </button>
-          ))}
-        {profile.demo ? (
-          <button className="ovw-action ovw-wide" onClick={() => go('editor')}>
-            {t('editor')}
+      <aside className="ovw-right ovw-panel ovw-detail">
+        <div className="ovw-spec-scroll" key={item.id}>
+          <h5>
+            <IconFor cat={item.cat} />
+            {typeLabel(item.cat, lang === 'ru')}
+            <em>
+              {t('stock')} · {profile.demo ? '∞' : owned}
+            </em>
+          </h5>
+          <h2>{item[lang]}</h2>
+          <div className="ovw-choice">
+            <ArrowLeftRight size={16} />
+            <select
+              aria-label={t('compare')}
+              value={pinned?.id ?? ''}
+              onChange={(e) => pin(parts[e.target.value])}
+            >
+              <option value="">
+                {pinned ? (ru ? 'Убрать сравнение' : 'Clear comparison') : t('compare') + '…'}
+              </option>
+              {similar.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d[lang]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <PartSpecs item={item} compare={pinned} />
+          {!profile.demo && (
+            <div className="ovw-stock">
+              <span>
+                {ru ? 'В сборке' : 'Fitted'} ×{used}
+              </span>
+              <span>
+                {t('damaged')} ×{damaged.length}
+              </span>
+            </div>
+          )}
+          {inventory &&
+            !profile.demo &&
+            damaged.map(([slot, wear]) => (
+              <button key={slot} className="ovw-wide" disabled={working} onClick={() => buy(slot)}>
+                <Wrench size={16} />
+                {t('repair')} #{slot.split(':')[1]} · {serviceCost(item.id, wear)} CR
+              </button>
+            ))}
+        </div>
+        <div className="ovw-checkout">
+          <button
+            className={'ovw-wide' + (profile.demo ? ' ovw-action' : '')}
+            onClick={() => go('editor', item.id)}
+          >
+            {ru ? 'Примерить' : 'Preview fit'}
             <ChevronRight size={17} />
           </button>
-        ) : (
-          <>
-            <h5>{t('quantity')}</h5>
-            <div className="ovw-row">
-              <button onClick={() => setQuantity((n) => Math.max(1, n - 1))} disabled={quantity === 1}>
-                <Minus size={16} />
+          {!profile.demo && (
+            <>
+              <div className="ovw-row ovw-quantity">
+                <span>{t('quantity')}</span>
+                <button
+                  aria-label={ru ? 'Уменьшить количество' : 'Decrease quantity'}
+                  onClick={() => setQuantity((n) => Math.max(1, n - 1))}
+                  disabled={quantity === 1}
+                >
+                  <Minus size={16} />
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  max="96"
+                  aria-label={t('quantity')}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.min(96, Math.max(1, Math.floor(+e.target.value))))}
+                />
+                <button
+                  aria-label={ru ? 'Увеличить количество' : 'Increase quantity'}
+                  onClick={() => setQuantity((n) => Math.min(96, n + 1))}
+                  disabled={quantity === 96}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+              <button
+                className="ovw-wide ovw-action"
+                disabled={working || price > profile.credits}
+                onClick={() => buy()}
+              >
+                <ShoppingCart size={17} />
+                {t('buy')} · {price} CR
               </button>
-              <input
-                type="number"
-                min="1"
-                max="96"
-                aria-label={t('quantity')}
-                value={quantity}
-                onChange={(e) => setQuantity(Math.min(96, Math.max(1, Math.floor(+e.target.value))))}
-              />
-              <button onClick={() => setQuantity((n) => Math.min(96, n + 1))} disabled={quantity === 96}>
-                <Plus size={16} />
-              </button>
-            </div>
-            <button
-              className="ovw-wide ovw-action"
-              disabled={working || price > profile.credits}
-              onClick={() => buy()}
-            >
-              <ShoppingCart size={17} />
-              {t('buy')} · {price} CR
-            </button>
-            {price > profile.credits && <p className="ovw-alert">{t('credits')}</p>}
-          </>
-        )}
+              {price > profile.credits && <p className="ovw-alert">{t('credits')}</p>}
+            </>
+          )}
+        </div>
       </aside>
+      <div className="ovw-hint">{ru ? 'ЛКМ — обзор · Колесо — масштаб' : 'LMB orbit · Wheel zoom'}</div>
     </>
   )
 }
@@ -156,7 +204,7 @@ export function Cases() {
   const price = profile.freeCases ? 0 : group.price
   useEffect(() => {
     const model = reward && !opening ? display(reward.item) : caseDisplay(index)
-    stage.garage(model, { autoRotate: true, reset: !opening })
+    stage.garage(model, { autoRotate: true, reset: !opening, catalog: model.id === 'display' })
     if (!opening) return
     const start = performance.now()
     let raf = 0
