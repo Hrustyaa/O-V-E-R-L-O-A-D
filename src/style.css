@@ -299,18 +299,19 @@ em,
 }
 .btn.locked,
 .btn.locked:hover {
-  opacity: 0.5;
+  background-color: #0e1720ed;
+  color: #a6b4bc;
   cursor: not-allowed;
-  filter: grayscale(0.7);
+  gap: 0.75em;
 }
 .btn.locked .lock-note {
   margin-left: auto;
   padding-right: 0.6em;
   white-space: nowrap;
-  font: 500 0.56em var(--body);
+  font: 500 max(11px, 0.6em)/1.15 var(--body);
   text-transform: none;
   letter-spacing: 0.02em;
-  color: var(--muted);
+  color: #c5d5de;
 }
 p.lock-note {
   color: var(--cyan);

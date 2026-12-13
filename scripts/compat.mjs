@@ -1,14 +1,18 @@
 import { firefox, webkit, chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+const dir = process.env.OVERLOAD_SHOTS || '/tmp/overload-qa'
+await mkdir(dir, { recursive: true })
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173/'
 for (const engine of [chromium, firefox, webkit]) {
   let browser
   try {
     browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {})
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-    page.on('pageerror', (e) => console.error(e.message))
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
-      if (m.type() === 'error') console.error(m.text().slice(0, 140))
+      if (m.type() === 'error') errors.push(m.text().slice(0, 140))
     })
     await page.goto(base)
     page.setDefaultTimeout(9000)
@@ -41,7 +45,8 @@ for (const engine of [chromium, firefox, webkit]) {
     await page.keyboard.up('w')
     console.log(await page.locator('.speed').innerText())
     assert.ok(parseInt(await page.locator('.speed').innerText()) > 0)
-    await page.screenshot({ path: '/tmp/overload-qa/' + engine.name() + '.jpg' })
+    assert.deepEqual(errors, [])
+    await page.screenshot({ path: dir + '/' + engine.name() + '.jpg' })
   } catch (e) {
     console.error(e.message)
     process.exitCode = 1

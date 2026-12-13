@@ -120,7 +120,7 @@ function ReplayControls({ back }: { back: () => void }) {
         onKeyDown={(e) => {
           // The controller ignores input fields. Retain timeline navigation after seeking.
           if (e.repeat || e.ctrlKey || e.metaKey) return
-          for (const action of ['vision', 'xray'] as const)
+          for (const action of ['vision', 'xray', 'pause', 'camera', 'photo'] as const)
             if (e.code === g.options.keys[action]) {
               e.preventDefault()
               g.act(action)

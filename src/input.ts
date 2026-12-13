@@ -29,6 +29,7 @@ export type Options = {
   lang: Lang
   quality: number
   shake: number
+  muted?: boolean
   music: number
   effects: number
   ui: number
@@ -55,7 +56,10 @@ export function loadOptions(): Options {
     for (const k of ['music', 'effects', 'ui', 'shake', 'deadzone', 'quality'] as const)
       if (typeof stored[k] === 'number')
         defaults[k] = Math.max(0, Math.min(stored[k], k === 'quality' ? 3 : 1))
-    for (const k of ['flashes', 'slow'] as const) if (typeof stored[k] === 'boolean') defaults[k] = stored[k]
+    for (const k of ['flashes', 'slow', 'muted'] as const)
+      if (typeof stored[k] === 'boolean') defaults[k] = stored[k]
+    defaults.quality = Math.round(defaults.quality)
+    defaults.deadzone = Math.min(defaults.deadzone, 0.5)
     if (stored.lang === 'en') defaults.lang = 'en'
     for (const k of Object.keys(keys) as Action[])
       if (typeof stored.keys?.[k] === 'string') defaults.keys[k] = stored.keys[k]
@@ -113,8 +117,19 @@ export class Controller {
     if (this.enabled) this.held.add('Mouse' + e.button)
   }
   up = (e: MouseEvent) => this.held.delete('Mouse' + e.button)
+  // Embedded hosts may expose the API but forbid polling via Permissions Policy.
+  private padBlocked = false
+  private gamepad() {
+    if (this.padBlocked) return
+    try {
+      return navigator.getGamepads?.().find(Boolean)
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'SecurityError')) throw err
+      this.padBlocked = true
+    }
+  }
   sample(): Input {
-    const g = navigator.getGamepads?.().find(Boolean)
+    const g = this.gamepad()
     const btn = (n: number) => !!g?.buttons[n]?.pressed
     const axis = (i: number) => {
       const n = g?.axes[i] || 0

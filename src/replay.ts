@@ -1,3 +1,4 @@
+import { arenas, parts } from './content'
 import { copyMeasurements } from './sim/measurements'
 import type { ImpactEvent, MatchConfig, ReplayFrame } from './shared'
 export interface Recording {
@@ -122,14 +123,76 @@ export async function archive(record: Recording) {
     db.close()
   }
 }
+// IndexedDB snapshots from older v1 builds lack per-frame connections. Keep
+// those recordings, but never hand a truncated pose/roster to Stage or seek().
+export function playable(record: Recording | undefined) {
+  if (!record || record.version !== 1 || !Array.isArray(record.frames) || !record.frames.length) return false
+  const { config, player, frames } = record
+  const bots = config?.robots
+  if (
+    !Array.isArray(bots) ||
+    !Number.isInteger(player) ||
+    !bots[player] ||
+    !Number.isInteger(config.arena) ||
+    !arenas[config.arena] ||
+    !Number.isFinite(config.duration)
+  )
+    return false
+  const vec = (v: number[], n = 3) => Array.isArray(v) && v.length === n && v.every(Number.isFinite)
+  const pose = (v: { p: number[]; q: number[] }) => v && vec(v.p) && vec(v.q, 4)
+  if (
+    !bots.every(
+      (bp) =>
+        Array.isArray(bp?.parts) &&
+        bp.parts.length &&
+        bp.parts.every((p) => p && Object.hasOwn(parts, p.type) && vec(p.p) && vec(p.rot)),
+    )
+  )
+    return false
+  return frames.every(
+    (f, k) =>
+      Number.isInteger(f?.tick) &&
+      (k === 0 || f.tick > frames[k - 1].tick) &&
+      Array.isArray(f.events) &&
+      f.events.every((e) => e && vec(e.p) && vec(e.n) && Number.isFinite(e.impulse)) &&
+      Array.isArray(f.hazards) &&
+      f.hazards.every((h) => pose(h) && vec(h.size)) &&
+      Array.isArray(f.robots) &&
+      f.robots.length === bots.length &&
+      f.robots.every(
+        (r, i) =>
+          pose(r) &&
+          vec(r.com) &&
+          vec(r.v) &&
+          vec(r.w) &&
+          Number.isFinite(r.mass) &&
+          (r.connections == null || Array.isArray(r.connections)) &&
+          Array.isArray(r.parts) &&
+          r.parts.length === bots[i].parts.length &&
+          r.parts.every(
+            (p, j) =>
+              pose(p) &&
+              p.id === bots[i].parts[j].id &&
+              Number.isFinite(p.hp) &&
+              (!p.jaws || (Array.isArray(p.jaws) && p.jaws.length === 2 && p.jaws.every(pose))) &&
+              Array.isArray(p.dents) &&
+              p.dents.every(
+                (d) => d && vec(d.p) && vec(d.n) && Number.isFinite(d.depth) && Number.isFinite(d.radius),
+              ),
+          ),
+      ),
+  )
+}
 export async function latest() {
   const db = await open()
   try {
     return await new Promise<Recording | undefined>((ok, no) => {
       const r = db.transaction('clips').objectStore('clips').openCursor(null, 'prev')
       r.onsuccess = () => {
-        const rec = r.result?.value
-        ok(rec?.version === 1 && rec.frames?.length ? rec : undefined)
+        const cursor = r.result
+        if (!cursor) return ok(undefined)
+        if (playable(cursor.value)) return ok(cursor.value)
+        cursor.continue()
       }
       r.onerror = () => no(r.error)
     })
@@ -147,7 +210,10 @@ export function sample(f: ReplayFrame, i = 0) {
     rpmOf(f, i),
     r.energy / 1000,
     r.temp,
-    Math.max(0, ...f.events.map((e) => e.impulse)),
+    f.events.reduce(
+      (peak, e) => (e.robot === i && e.kind !== 'landing' ? Math.max(peak, e.impulse) : peak),
+      0,
+    ),
     r.mass,
   ]
 }

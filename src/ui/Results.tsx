@@ -62,7 +62,7 @@ export function Results({ record, reward, back, again, garage, watch, next, care
     () =>
       timeline(record)
         .flatMap((f) => f.events)
-        .filter((e) => e.robot === player),
+        .filter((e) => e.robot === player && e.kind !== 'landing'),
     [record, player],
   )
   const cost = repairCost(p, bp)

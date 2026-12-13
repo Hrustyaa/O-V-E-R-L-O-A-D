@@ -1,5 +1,8 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+const dir = process.env.OVERLOAD_SHOTS || '/tmp/overload-qa'
+await mkdir(dir, { recursive: true })
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173/'
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -30,6 +33,8 @@ async function test(n) {
     )
     await p.goto(base)
     await click(p, 'Режимы игры')
+    if (await p.locator('button.locked').count())
+      throw Error('Build the LAN profile with VITE_ONLINE=1 or use npm run dev')
     await click(p, 'Сетевая игра')
     if (!i) {
       if (n > 2) await p.locator('select').nth(1).selectOption('ffa')
@@ -46,7 +51,7 @@ async function test(n) {
     await p.getByRole('button', { name: 'Отменить готовность' }).waitFor()
   }
   const host = clients[0]
-  await host.screenshot({ path: '/tmp/overload-qa/lobby' + n + '.jpg' })
+  await host.screenshot({ path: dir + '/lobby' + n + '.jpg' })
   await click(host, 'Начать матч')
   await Promise.all(
     clients.map(async (p) => {
@@ -56,7 +61,7 @@ async function test(n) {
     }),
   )
   await host.waitForTimeout(4300)
-  await host.screenshot({ path: '/tmp/overload-qa/online' + n + '.jpg' })
+  await host.screenshot({ path: dir + '/online' + n + '.jpg' })
   await host.keyboard.press('Escape')
   const t0 = history[0].size
   await host.waitForTimeout(700)

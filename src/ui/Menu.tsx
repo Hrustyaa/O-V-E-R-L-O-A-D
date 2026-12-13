@@ -38,6 +38,7 @@ export function Menu({
   last,
   replay,
   lang,
+  onMute,
 }: {
   open: (tab: 'garage' | 'shop') => void
   go: (s: Screen) => void
@@ -45,12 +46,14 @@ export function Menu({
   last: boolean
   replay: () => void
   lang: () => void
+  onMute: (muted: boolean) => void
 }) {
   const t = useText(),
     p = useProfile(),
     game = useGame(),
     storage = useStorageStatus()
-  const [muted, mute] = useState(game.sound.muted),
+  const muted = game.sound.muted,
+    [fullscreenDenied, denyFullscreen] = useState(false),
     [worker, setWorker] = useState<ServiceWorker>()
   useEffect(() => {
     const ready = (e: Event) => setWorker((e as CustomEvent).detail)
@@ -85,22 +88,25 @@ export function Menu({
           <Globe2 />
           {game.options.lang.toUpperCase()}
         </button>
-        <button
-          aria-label={t('Звук', 'Audio')}
-          onClick={() => {
-            game.sound.muted = !muted
-            mute(!muted)
-          }}
-        >
+        <button aria-label={t('Звук', 'Audio')} aria-pressed={muted} onClick={() => onMute(!muted)}>
           {muted ? <VolumeX /> : <Volume2 />}
         </button>
         <button
           aria-label={t('Полный экран', 'Fullscreen')}
-          onClick={() =>
-            document.fullscreenElement
-              ? document.exitFullscreen()
-              : document.documentElement.requestFullscreen()
+          disabled={!document.fullscreenEnabled || fullscreenDenied}
+          title={
+            !document.fullscreenEnabled || fullscreenDenied
+              ? t('Полный экран недоступен в этом окне', 'Fullscreen unavailable in this window')
+              : undefined
           }
+          onClick={async () => {
+            try {
+              if (document.fullscreenElement) await document.exitFullscreen()
+              else await document.documentElement.requestFullscreen()
+            } catch {
+              denyFullscreen(true)
+            }
+          }}
         >
           <Maximize />
         </button>
@@ -112,11 +118,18 @@ export function Menu({
       <nav className="main-nav">
         {buttons.map(({ label, Icon, act }, i) =>
           i === 0 ? (
-            <button className="main-action quick" key={i} onClick={act} autoFocus>
+            <button
+              className="main-action quick"
+              aria-label={label}
+              aria-describedby="quick-note"
+              key={i}
+              onClick={act}
+              autoFocus
+            >
               <Icon strokeWidth={2.35} />
               <span className="quick-text">
                 {label}
-                <small>{t('Дуэль с ботом · сразу в бой', 'Duel vs bot · straight in')}</small>
+                <small id="quick-note">{t('Дуэль с ботом · сразу в бой', 'Duel vs bot · straight in')}</small>
               </span>
               <ChevronRight />
             </button>
@@ -148,7 +161,10 @@ export function Menu({
         {worker && (
           <button
             onClick={() => {
-              navigator.serviceWorker.addEventListener('controllerchange', () => location.reload())
+              if (worker.state === 'activated' || worker.state === 'redundant') return location.reload()
+              navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
+                once: true,
+              })
               worker.postMessage('install')
             }}
           >

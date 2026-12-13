@@ -163,14 +163,21 @@ export function RobotSelect({ bp, set }: { bp: RobotBlueprint; set: (bp: RobotBl
   const p = useProfile(),
     t = useText(),
     list = [p.current, ...p.saved, ...presets]
+  // A modified current robot can retain the preset's name and ID.
+  // Prefer the actual selected object until the list is rebuilt.
+  const selected = list.indexOf(bp)
   return (
     <label className="row">
       {t('Машина', 'Machine')}
       <select
-        value={Math.max(
-          0,
-          list.findIndex((x) => x === bp || (x.id === bp.id && x.name === bp.name)),
-        )}
+        value={
+          selected >= 0
+            ? selected
+            : Math.max(
+                0,
+                list.findIndex((x) => x.id === bp.id && x.name === bp.name),
+              )
+        }
         onChange={(e) => set(list[+e.target.value])}
       >
         {list.map((x, i) => (
