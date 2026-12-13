@@ -95,7 +95,7 @@ export function consequence(
     if (!spec || !state) continue
     const cat = parts[spec.type]?.cat
     const detached = event.kind === 'detach' && state.detached
-    const failed = event.damage > 0 && state.hp <= 0
+    const failed = event.damage > 0 && (state.hp <= 0 || state.function <= 0)
     let kind: Notice['kind']
     if (cat === 'core' && failed && robot.out === 'core') kind = 'core'
     else if (detached || failed) {
@@ -104,7 +104,7 @@ export function consequence(
       else kind = 'part'
     } else if (event.kind === 'heat') kind = 'heat'
     else continue
-    const priority = { core: 5, weapon: 4, drive: 3, part: 2, heat: 1 }[kind]
+    const priority = { core: 5, weapon: 4, drive: 3, part: 2, heat: 1 }[kind] + (detached ? 0.25 : 0)
     if (
       !best ||
       priority > best.priority ||

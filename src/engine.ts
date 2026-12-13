@@ -129,6 +129,7 @@ export class Game {
     this.onUpdate()
   }
   stop() {
+    this.stage.endDisplay()
     this.input.reset()
     this.input.enabled = false
     this.sim?.dispose()
@@ -365,7 +366,9 @@ export class Game {
             this.latestHit = e
         }
       }
-      if (this.mode !== 'off')
+      if (this.mode === 'off' && this.stage.showing && !document.hidden) {
+        this.stage.draw(null, { quality: this.options.quality })
+      } else if (this.mode !== 'off')
         this.stage.draw(
           this.network && rendered
             ? this.network.prediction.project(rendered, this.player, now - this.lastSnapshot)
@@ -380,6 +383,7 @@ export class Game {
               Math.abs(this.tick - this.highlight.event.tick) <= 42
                 ? (this.highlight.contact ?? this.highlight.event)
                 : undefined,
+            intro: this.mode === 'play' ? this.delay / (this.network ? 1.6 : 1.55) : 0,
             finish: this.mode === 'finish',
             quality: this.options.quality,
             shake: this.options.shake,

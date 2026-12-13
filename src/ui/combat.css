@@ -1,34 +1,3 @@
-.match .entry-line {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 56%;
-  width: max-content;
-  max-width: 72vw;
-  padding: 0.72em 1.8em;
-  text-align: center;
-  background: #081017e6;
-  border-top: 2px solid var(--accent);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-  font: 500 clamp(12px, 1vw, 17px) var(--mono);
-  animation: combat-in 0.18s ease-out;
-  pointer-events: none;
-}
-.match .entry-line b {
-  color: #ff9452;
-}
-.match .entry-line span {
-  display: block;
-  font: 600 1.25em var(--body);
-  margin-top: 0.25em;
-}
 .match .combat-hit {
   top: 11vh;
   display: flex;
@@ -87,9 +56,7 @@
     font-size: 11px;
     max-width: 15vw;
   }
-  .match .entry-line {
-    top: 55%;
-  }
+
   .match .mechanism {
     max-width: 26vw;
     text-align: right;
@@ -123,4 +90,120 @@
   max-height: 56vh;
   overflow: auto;
   pointer-events: auto;
+}
+
+.entering .roster,
+.entering .aim,
+.entering .bearing,
+.entering .hints,
+.entering .speed,
+.entering .vitals {
+  opacity: 0;
+  pointer-events: none;
+}
+.match .entry-line {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: fit-content;
+  max-width: 93%;
+  display: flex;
+  gap: 0.55vw;
+  pointer-events: none;
+  animation: combat-in 0.22s ease-out;
+}
+.entry-line > div {
+  padding: 0.42em 1.1em 0.58em;
+  min-width: 17vw;
+  max-width: 21vw;
+  text-align: left;
+  border-left: 0.26em solid;
+  background: linear-gradient(112deg, #060c12fa, #0a141ed4);
+  clip-path: polygon(0 0, 100% 0, 100% 76%, calc(100% - 0.85em) 100%, 0 100%);
+}
+.entry-line b {
+  display: block;
+  font: 700 clamp(17px, 1.85vw, 36px) var(--display);
+  transform: skew(-7deg);
+  letter-spacing: 0.035em;
+}
+.entry-line span {
+  display: block;
+  color: #c5d9e6;
+  font: 500 clamp(11px, 0.89vw, 17px)/1.45 var(--mono);
+  margin-top: 0.22em;
+}
+.entry-line b,
+.entry-line span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.entry-goal {
+  position: absolute;
+  bottom: 4.8%;
+  text-align: center;
+  width: 100%;
+  font: 500 1em var(--body);
+  text-shadow: 0 1px 4px black;
+}
+.match .countdown,
+.fight-word {
+  position: absolute;
+  top: 11.5%;
+  left: 50%;
+  font: 700 10.5vh/1 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow:
+    3px 4px var(--accent),
+    0 0 35px #071019;
+  transform: translateX(-50%) skewX(-10deg);
+  pointer-events: none;
+}
+.match .countdown {
+  animation: count-in 0.23s ease-out;
+}
+.fight-word {
+  animation: kick-off 0.58s ease-out both;
+  top: 16.5%;
+}
+@keyframes kick-off {
+  0% {
+    transform: translateX(-50%) skewX(-10deg) scale(1.6);
+    opacity: 0.5;
+  }
+  27%,
+  58% {
+    transform: translateX(-50%) skewX(-10deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) skewX(-10deg) scale(0.93);
+    opacity: 0;
+    letter-spacing: 0.12em;
+  }
+}
+@keyframes count-in {
+  from {
+    opacity: 0.3;
+    transform: translateX(-50%) skewX(-10deg) scale(1.25);
+  }
+}
+.match .combat-alert {
+  max-width: min(33vw, 450px);
+}
+.match .combat-alert small {
+  color: #c3e5f4;
+  font: 500 clamp(13px, 1.08vw, 19px)/1.18 var(--body);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match .entry-line,
+  .match .countdown,
+  .match .fight-word {
+    animation: none;
+  }
 }

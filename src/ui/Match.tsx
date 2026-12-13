@@ -36,6 +36,33 @@ function weaponInfo(bp: RobotBlueprint, robot: RobotRuntime) {
     off: part.detached || part.function < 0.05 || robot.energy <= 0,
   }
 }
+function consequenceText(
+  bp: RobotBlueprint,
+  me: RobotRuntime,
+  part: RobotBlueprint['parts'][number],
+  kind: string,
+  t: ReturnType<typeof useText>,
+) {
+  const live = me.parts.find((x) => x.id === part.id)
+  if (kind === 'drive') {
+    const side = part.p[0] - (bp.parts.find((x) => parts[x.type].cat === 'core')?.p[0] ?? 0)
+    const cat = parts[part.type].cat
+    if (cat === 'wheel' || cat === 'track') {
+      if (!live?.detached) return t('Проверьте сцепление с ареной', 'Check traction')
+      const support =
+        side < 0 ? t('Слева', 'Left') : side > 0 ? t('Справа', 'Right') : t('По центру', 'Centre')
+      return support + t(' · опора потеряна, возможен увод', ' · support lost, may pull to one side')
+    }
+    return cat === 'thrust'
+      ? t('Меньше доступной тяги', 'Less thrust available')
+      : t('Мотор недоступен · проверьте тягу', 'Motor offline · check drive')
+  }
+  if (kind === 'weapon') return t('Механизм недоступен', 'Mechanism offline')
+  if (kind === 'core') return t('Управление отключено', 'Controls disabled')
+  if (kind === 'heat') return t('Снизьте нагрузку', 'Reduce load')
+  if (live?.detached) return t('Масса снижена · проверьте баланс', 'Mass reduced · check balance')
+  return t('Оболочка разрушена', 'Shell failed')
+}
 function Layout({ bp, bot }: { bp: RobotBlueprint; bot: RobotRuntime }) {
   const g = bp.parts
     .map((p, i) => ({ p, s: extent(p), r: bot.parts.find((x) => x.id === p.id)!, i }))
@@ -238,15 +265,19 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
   const shaft = rotor && me.parts.find((p) => p.id === rotor.id)
   const affected = weaponInfo(bp, me)
   const weapon = bp.parts.find((x) => ['weapon', 'rotor'].includes(parts[x.type].cat))
+  const intro = g.delay > 0 && !lab && !replay && !g.xray && !g.vision
   const spectate = !replay && !!f.robots[player].out
   return (
-    <div className="match">
+    <div className={intro ? 'match entering' : 'match'}>
       {replay && g.highlight && !g.vision && !g.xray && g.highlight.event.robot === focus && (
         <FocusStrike info={g.highlight} />
       )}
-      {choice !== undefined && !(replay && g.highlight) && !g.xray && !g.vision && !paused && (
-        <Target index={choice} />
-      )}
+      {choice !== undefined &&
+        (lab || replay || g.tick >= 39) &&
+        !(replay && g.highlight) &&
+        !g.xray &&
+        !g.vision &&
+        !paused && <Target index={choice} />}
       <div className="hud-head">
         <div className="minilogo">
           {replay ? 'Engineering Replay' : task ? task[g.options.lang] : a.variant} <em>//</em>{' '}
@@ -358,7 +389,7 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
         <div key={alert.event.id} className="lost combat-alert">
           <b>
             {alert.kind === 'weapon'
-              ? t('Оружие потеряно', 'Weapon lost')
+              ? t('Отказ оружия', 'Weapon failure')
               : alert.kind === 'drive'
                 ? t('Привод повреждён', 'Drive damaged')
                 : alert.kind === 'heat'
@@ -369,7 +400,11 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
                       ? t('Отрыв', 'Detached')
                       : t('Отказ', 'Failure')}
           </b>
-          {lostPart.id} · {parts[lostPart.type][g.options.lang]}
+          <span>
+            {lostPart.id} · {parts[lostPart.type][g.options.lang]}{' '}
+            {alert.event.kind === 'detach' && t('· отрыв', '· detached')}
+          </span>
+          <small>{consequenceText(bp, me, lostPart, alert.kind, t)}</small>
         </div>
       )}
       {g.tick > 55 && affected && (
@@ -392,19 +427,34 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
             {Math.round(hit.impulse)} N·s {hit.kind === 'detach' ? '// ' + hit.part : ''}
           </div>
         )}
-      {g.delay > 0 && (
+      {intro && (
         <>
-          <div className="countdown">{Math.ceil(g.delay)}</div>
+          <div className="countdown" key={Math.ceil(g.delay)}>
+            {Math.ceil(g.delay)}
+          </div>
           <div className="entry-line">
-            <b>{bp.name}</b> · {me.mass.toFixed(0)} kg {weapon && ' / ' + parts[weapon.type][g.options.lang]}
-            <span>
-              {t(
-                'Выведите соперника из строя или победите по очкам',
-                'Disable your opponent or win on points',
-              )}
-            </span>
+            {c.robots.map((r, i) => {
+              const module = r.parts.find(
+                (p) => ['weapon', 'rotor'].includes(parts[p.type].cat) || p.type === 'wedge',
+              )
+              return (
+                <div key={i} style={{ borderColor: r.color }}>
+                  <b>{r.name}</b>
+                  <span>
+                    {f.robots[i].mass.toFixed(0)} {t('кг', 'kg')} ·{' '}
+                    {module ? parts[module.type][g.options.lang] : t('Корпус', 'Chassis')}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <div className="entry-goal">
+            {t('Выведите соперника из строя или победите по очкам', 'Disable your opponent or win on points')}
           </div>
         </>
+      )}
+      {!lab && !replay && !paused && g.delay === 0 && g.tick < 39 && !g.vision && !g.xray && (
+        <div className="fight-word">{t('БОЙ', 'FIGHT')}</div>
       )}
       {me.immobilized > 1 && !me.out && (
         <div className="danger">

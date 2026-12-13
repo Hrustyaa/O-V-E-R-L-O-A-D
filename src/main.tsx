@@ -9,8 +9,10 @@ const root = document.getElementById('root')!
 const progress = document.querySelector('progress')!
 function failed(error: unknown) {
   console.error(error)
+  root.style.background =
+    'linear-gradient(#07101c55,#07101ce0),url(./art/overload.webp) center/cover no-repeat'
   root.innerHTML =
-    '<div id="splash"><h2>OVERLOAD</h2>Проверьте поддержку WebGL 2 и перезапустите игру. / WebGL 2 required. <button onclick="location.reload()">Перезапуск / Reload</button></div>'
+    '<div id="splash" style="background:transparent"><h2>OVERLOAD</h2>Проверьте поддержку WebGL 2 и перезапустите игру. / WebGL 2 required. <button onclick="location.reload()">Перезапуск / Reload</button></div>'
 }
 async function boot() {
   const step = () => progress.value++

@@ -15,6 +15,7 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { parts } from '../content'
 import { Balance, Logo, useText, useGame } from './Common'
 import { useProfile, useStorageStatus } from '../workshop/profile'
 export type Screen =
@@ -60,6 +61,51 @@ export function Menu({
     window.addEventListener('cacheReady', ready)
     return () => window.removeEventListener('cacheReady', ready)
   }, [])
+  const [live, setLive] = useState(false)
+  const bp = p.current,
+    weapon = bp.parts.find(
+      (part) => ['rotor', 'weapon'].includes(parts[part.type].cat) || part.type === 'wedge',
+    )
+  const mass = bp.parts.reduce((m, part) => m + (part.wear?.detached ? 0 : parts[part.type].mass), 0)
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce), (max-aspect-ratio: 1/1)')
+    const point = (event: PointerEvent) =>
+      game.stage.displayPointer((event.clientX * 2) / innerWidth - 1, (event.clientY * 2) / innerHeight - 1)
+    let id = 0
+    const update = () => {
+      cancelAnimationFrame(id)
+      if (game.mode !== 'off') return
+      if (motion.matches || !game.options.quality || !bp.parts.length) {
+        game.stage.endDisplay()
+        game.canvas.style.visibility = 'hidden'
+        setLive(false)
+        return
+      }
+      id = requestAnimationFrame(() => {
+        if (game.mode !== 'off') return
+        try {
+          game.stage.displayRobot(bp)
+          game.canvas.style.visibility = ''
+          game.stage.draw(null, { quality: game.options.quality })
+          setLive(true)
+        } catch (err) {
+          game.stage.endDisplay()
+          game.canvas.style.visibility = 'hidden'
+          setLive(false)
+          console.warn('Static hangar', err)
+        }
+      })
+    }
+    update()
+    motion.addEventListener('change', update)
+    window.addEventListener('pointermove', point)
+    return () => {
+      cancelAnimationFrame(id)
+      motion.removeEventListener('change', update)
+      window.removeEventListener('pointermove', point)
+      game.stage.endDisplay()
+    }
+  }, [game, bp, game.options.quality])
   const buttons = [
     { label: t('Быстрый бой', 'Quick fight'), Icon: Swords, act: quick },
     { label: t('Гараж', 'Garage'), Icon: Warehouse, act: () => open('garage') },
@@ -68,10 +114,10 @@ export function Menu({
     { label: t('Настройки', 'Settings'), Icon: Settings, act: () => go('settings') },
   ]
   return (
-    <div className="menu">
+    <div className={live ? 'menu live' : 'menu'}>
       <div className="hero" />
       <div className="sparks">
-        {Array.from({ length: 35 }, (_, i) => (
+        {Array.from({ length: 14 }, (_, i) => (
           <i
             key={i}
             style={{
@@ -141,6 +187,15 @@ export function Menu({
           ),
         )}
       </nav>
+      {live && (
+        <div className="machine-sign">
+          <b>{bp.name}</b>
+          <span>
+            {mass.toFixed(0)} {t('кг', 'kg')}
+            {weapon && !weapon.wear?.detached && <> · {parts[weapon.type][game.options.lang]}</>}
+          </span>
+        </div>
+      )}
       <footer className="foot">
         <button onClick={() => go('guide')}>
           <BookOpen />
@@ -180,7 +235,7 @@ export function Menu({
           </span>
         )}
         <small>
-          {p.current.name} <em>///</em> {t('ПОБЕДЫ', 'WINS')} {p.wins} / {p.matches}
+          {!live && p.current.name} <em>///</em> {t('ПОБЕДЫ', 'WINS')} {p.wins} / {p.matches}
         </small>
       </footer>
     </div>

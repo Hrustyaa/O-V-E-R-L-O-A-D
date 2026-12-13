@@ -49,3 +49,23 @@ it('requires an actual failure for HUD feedback even if a peak is large', () => 
   f.robots[0].parts[0].detached = true
   expect(consequence([{ ...e, kind: 'detach', impulse: 0 }], f, presets[1], 0)?.kind).toBe('weapon')
 })
+it('promotes a confirmed separation and aggregates failures without mirrored alerts', () => {
+  const f = {
+    robots: [
+      {
+        parts: [
+          { id: 'P06', hp: 0, function: 0, detached: true },
+          { id: e.part, hp: 0.05, function: 0, detached: false },
+        ],
+      },
+    ],
+    tick: e.tick,
+  } as ReplayFrame
+  const tyre = { ...e, part: 'P06', damage: 0.45 }
+  const separation = { ...tyre, kind: 'detach', damage: 0 }
+  const wheel = consequence([tyre, separation], f, presets[1], 0)
+  expect(wheel?.event).toBe(separation)
+  const fault = consequence([{ ...e, damage: 0.03 }], f, presets[1], 0, wheel)
+  expect(fault?.kind).toBe('weapon')
+  expect(consequence([separation], f, presets[1], 0, fault)).toBe(fault)
+})

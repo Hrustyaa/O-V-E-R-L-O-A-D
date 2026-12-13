@@ -167,11 +167,29 @@ export class Effects {
     const { band, critical } = classifyImpact(e)
     const scrape = e.kind === 'wear' || e.kind === 'crush'
     if (!band && !critical && !scrape) return 0
-    const k = critical ? 0.46 : scrape ? 0.09 : band === 'heavy' ? 1 : band === 'medium' ? 0.46 : 0.15
+    const strength = Math.min(1, Math.sqrt(Math.max(e.impulse, 0) / 1700))
+    const k = critical
+      ? 0.46
+      : scrape
+        ? 0.09
+        : band === 'heavy'
+          ? 0.5 + 0.5 * strength
+          : band === 'medium'
+            ? 0.23 + 0.46 * strength
+            : 0.12
     const count = Math.min(
       budget,
       Math.ceil(
-        (quality + 1) * (scrape ? 1.1 : critical ? 3 : band === 'heavy' ? 20 : band === 'medium' ? 7 : 2),
+        (quality + 1) *
+          (scrape
+            ? 1.1
+            : critical
+              ? 3
+              : band === 'heavy'
+                ? 10 + 10 * strength
+                : band === 'medium'
+                  ? 4 + 7 * strength
+                  : 1),
       ),
     )
     // Same event produces the same spray independent of other particles on screen.
@@ -181,7 +199,14 @@ export class Effects {
       // The fan escapes to both sides of the contact plane. A vertical normal
       // has no privileged horizontal axis, as in a landing.
       const lateral = (i % 2 === 0 ? 1 : -1) * (0.42 + r() * 0.85)
-      v.set(r() - 0.5, 0.2 + r() * 0.76, r() - 0.5).addScaledVector(dir, lateral)
+      // Fan hot flecks mostly along the tangent. Solid chips retain a
+      // stronger normal component on separation. No camera-relative spray.
+      v.set(r() - 0.5, 0.2 + r() * 0.76, r() - 0.5)
+      if (!critical && Math.abs(dir.y) < 0.82) {
+        v.x += dir.z * lateral
+        v.z -= dir.x * lateral
+        v.addScaledVector(dir, 0.23 * lateral)
+      } else v.addScaledVector(dir, lateral)
       v.y = Math.abs(v.y) * 0.63 + 0.08
       v.normalize().multiplyScalar(1.1 + r() * (2.6 + k * 9.5))
       const chip = critical && i % 5 === 0
