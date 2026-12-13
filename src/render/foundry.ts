@@ -38,8 +38,104 @@ const bayMaterial: Finish = [0x30383f, 0.4, 0.54]
 const deckColor: Finish = [0x777c82, 0.54, 0.45]
 const red: Finish = [0xb32e14, 0.4, 0.42]
 
-function deck(theme: number) {
-  const t = themes[theme],
+// Scope the art direction to one variant per family. Other variants share
+// their original family palette, including the workshop and test floor.
+const showcase = new Map([
+  [
+    1,
+    {
+      floor: '#53565a',
+      paint: '#ffb43d',
+      fog: 0.017,
+      key: 0xffe2bb,
+      rim: 0xff831f,
+      rough: 0.63,
+      metal: 0.32,
+    },
+  ],
+  [
+    6,
+    {
+      floor: '#86b7cf',
+      paint: '#124466',
+      fog: 0.014,
+      key: 0xc3eaff,
+      rim: 0x53cdff,
+      rough: 0.37,
+      metal: 0.14,
+    },
+  ],
+  [
+    11,
+    {
+      floor: '#85868c',
+      paint: '#c5a1ff',
+      fog: 0.008,
+      key: 0xfffbf5,
+      rim: 0x996aff,
+      rough: 0.68,
+      metal: 0.22,
+    },
+  ],
+])
+
+// Bake flat markings into the existing 26 m deck. No additional draw calls.
+function markings(c: CanvasRenderingContext2D, arena: number) {
+  c.save()
+  const unit = 2048 / 26
+  const stroke = (color: string, width: number, dash: number[] = []) => {
+    c.strokeStyle = color
+    c.lineWidth = width
+    c.setLineDash(dash)
+    c.stroke()
+  }
+  if (arena === 1) {
+    // Side discs and hammer footprints, aligned with the Steel Ring fixtures.
+    for (const side of sides) {
+      c.beginPath()
+      c.arc(side * 10.5 * unit, 0, 1.63 * unit, 0, TAU)
+      stroke('#181c21', 32)
+      stroke('#ffb21c', 21, [21, 11])
+      for (const end of sides) {
+        c.beginPath()
+        c.rect((side * 9 - 1) * unit, (end * 9 - 1.2) * unit, 2 * unit, 2.4 * unit)
+        stroke('#19191c', 28)
+        stroke('#ffae23', 18, [22, 10])
+      }
+    }
+  } else if (arena === 6) {
+    c.beginPath()
+    c.ellipse(0, 0, 840, 620, 0, 0, TAU)
+    stroke('#194e70', 18)
+    stroke('#e1fbff', 9)
+    c.beginPath()
+    c.ellipse(0, 0, 807, 587, 0, 0, TAU)
+    stroke('#164461', 5, [39, 19])
+  } else if (arena === 11) {
+    for (let i = 0; i < 4; i++) {
+      c.rotate(H)
+      c.beginPath()
+      c.arc(0, 0, 560, 0.11, H - 0.11)
+      stroke('#392965', 24)
+      stroke('#b08aff', 14)
+      stroke('#fafaff', 4)
+      c.fillStyle = '#fafaff'
+      for (let j = -6; j <= 6; j++) {
+        c.save()
+        c.rotate((j * PI) / 28)
+        c.fillRect(-3, -597, 6, j % 3 ? 13 : 25)
+        c.restore()
+      }
+      c.fillRect(-3, -753, 6, 331)
+      c.fillRect(-27, -563, 54, 6)
+    }
+  }
+  c.restore()
+}
+
+function deck(theme: number, arena: number) {
+  const art = showcase.get(arena)
+  const t = { ...themes[theme], ...art },
     rand = random(81777 + theme),
     ice = theme === 3
   return paintTexture(2048, 2048, (c) => {
@@ -83,7 +179,8 @@ function deck(theme: number) {
       c.fillRect(x - r, y - r, 2 * r, 2 * r)
     }
     c.translate(1024, 1024)
-    c.globalAlpha = 0.78
+    c.globalAlpha = art ? 0.94 : 0.78
+    if (art) markings(c, arena)
     for (let k = 0; k < 4; k++) {
       c.rotate(H)
       c.fillStyle = t.paint
@@ -95,13 +192,17 @@ function deck(theme: number) {
       c.transform(1, 0, -0.4, 1, 0, 0)
       for (let j = 0; j < 63; j++) c.fillRect(j * 29, 0, 12, 32)
       c.restore()
-      c.fillStyle = '#e5ebed'
+      c.fillStyle = art && ice ? '#113553' : '#e5ebed'
       c.textAlign = 'center'
       c.font = 'bold italic 46px Helvetica, sans-serif'
-      c.fillText(t.name + '   /   0' + (k + 1), 0, -845)
-      c.fillRect(-675, -676, 120, 4)
-      c.fillRect(-676, -675, 4, 120)
-      for (let j = -12; j <= 12; j++) c.fillRect(j * 34, -787, j % 5 ? 2 : 5, j % 5 ? 12 : 23)
+      const discSide = arena === 1 && k % 2 === 0
+      if (!discSide) c.fillText(t.name + '   /   0' + (k + 1), 0, -845)
+      if (arena !== 1) {
+        c.fillRect(-675, -676, 120, 4)
+        c.fillRect(-676, -675, 4, 120)
+      }
+      for (let j = -12; j <= 12; j++)
+        if (!discSide || Math.abs(j) > 4) c.fillRect(j * 34, -787, j % 5 ? 2 : 5, j % 5 ? 12 : 23)
       if (theme === 1) {
         c.fillRect(-588, -640, 4, 1280)
         for (let j = -8; j <= 8; j++) c.fillRect(-608, j * 77, 34, 3)
@@ -116,7 +217,7 @@ function deck(theme: number) {
       c.arc(0, 0, r, 0, TAU)
       c.stroke()
     }
-    c.fillStyle = '#f9fbfb'
+    c.fillStyle = art && ice ? '#143752' : '#f9fbfb'
     c.font = 'italic 1000 88px Helvetica, sans-serif'
     c.fillText('OVERLOAD', 0, 30, radius * 1.58)
     for (let i = 0; i < 3; i++) {
@@ -437,6 +538,7 @@ export class Foundry {
   dust: T.Points
   terrain = new T.Group()
   private stands: T.InstancedMesh
+  private readonly subdued: boolean
   private fixtures: ReturnType<typeof luminaires>[]
   constructor(
     scene: T.Scene,
@@ -444,16 +546,19 @@ export class Foundry {
     arena: number,
   ) {
     this.theme = arena < 0 ? 0 : Math.ceil(arena / 5) + 1
+    const art = showcase.get(arena)
+    this.subdued = !!art
+    scene.userData.reducedBloom = this.subdued
     const t = themes[this.theme],
       garage = !this.theme,
       scale = garage ? 6 : 20
     scene.background = new T.Color(t.bg)
-    scene.fog = new T.FogExp2(t.bg, garage ? 0.088 : this.theme === 4 ? 0.012 : 0.032)
+    scene.fog = new T.FogExp2(t.bg, art?.fog ?? (garage ? 0.088 : this.theme === 4 ? 0.012 : 0.032))
     scene.add(this.root)
     this.root.add(this.terrain)
-    const rim = new T.DirectionalLight(t.rim, garage ? 3.2 : 2.14)
+    const rim = new T.DirectionalLight(art?.rim ?? t.rim, art ? 1.65 : garage ? 3.2 : 2.14)
     rim.position.set(-6, 4, 6)
-    this.key = new T.DirectionalLight(0xf9fbff, garage ? 2.13 : 1.49)
+    this.key = new T.DirectionalLight(art?.key ?? 0xf9fbff, art ? 1.88 : garage ? 2.13 : 1.49)
     this.key.position.set(-scale * 0.79, scale * 1.21, -scale * 0.6)
     const c = this.key.shadow.camera,
       frustum = garage ? 4 : 16
@@ -517,17 +622,17 @@ export class Foundry {
       }),
     )
     this.root.add(this.dust)
-    this.fixtures = [0, 1, 2, 3].map((i) => luminaires(this.theme, t.rim, mats, i))
+    this.fixtures = [0, 1, 2, 3].map((i) => luminaires(this.theme, art?.rim ?? t.rim, mats, i, !!art))
     for (const lights of this.fixtures) this.terrain.add(lights.group)
     const stands = (this.stands = new T.InstancedMesh(perimeter(this.theme), mats.base, 4))
     for (let i = 0; i < 4; i++) stands.setMatrixAt(i, new T.Matrix4().makeRotationY(i * H))
     this.terrain.add(stands)
     this.deck = new T.MeshStandardMaterial({
-      map: deck(this.theme),
+      map: deck(this.theme, arena),
       normalMap: mats.normal,
       normalScale: new T.Vector2(0.39, 0.39),
-      roughness: this.theme === 3 ? 0.29 : 0.53,
-      metalness: this.theme === 3 ? 0.35 : 0.46,
+      roughness: art?.rough ?? (this.theme === 3 ? 0.29 : 0.53),
+      metalness: art?.metal ?? (this.theme === 3 ? 0.35 : 0.46),
       side: T.DoubleSide,
     })
     if (garage) {
@@ -564,7 +669,7 @@ export class Foundry {
       this.key.shadow.mapSize.set(resolution, resolution)
     }
     this.dust.visible = q > 0
-    for (const lights of this.fixtures) lights.haze.visible = q > 0
+    for (const lights of this.fixtures) lights.haze.visible = q > (this.subdued ? 1 : 0)
   }
   cull(camera: T.Camera, focus: T.Vector3, garage: boolean) {
     const eye = camera.position

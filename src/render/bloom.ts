@@ -9,7 +9,8 @@ export function highlightPass(renderer: WebGLRenderer, scene: Scene, camera: Cam
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 2 })
   const pipeline = new EffectComposer(renderer, target)
   pipeline.addPass(new RenderPass(scene, camera))
-  pipeline.addPass(new UnrealBloomPass(new Vector2(1, 1), 0.19, 0.27, 1.38))
+  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.19, 0.27, 1.38)
+  pipeline.addPass(bloom)
   pipeline.addPass(new OutputPass())
   return {
     size(width: number, height: number) {
@@ -17,6 +18,11 @@ export function highlightPass(renderer: WebGLRenderer, scene: Scene, camera: Cam
       pipeline.setSize(width, height)
     },
     draw(dt: number) {
+      // The composer survives scene changes, including a return to the garage.
+      const reduced = scene.userData.reducedBloom
+      bloom.strength = reduced ? 0.1 : 0.19
+      bloom.radius = reduced ? 0.16 : 0.27
+      bloom.threshold = reduced ? 1.72 : 1.38
       const auto = renderer.info.autoReset
       renderer.info.autoReset = false
       renderer.info.reset()
