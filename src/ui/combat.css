@@ -1,0 +1,126 @@
+.match .entry-line {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 56%;
+  width: max-content;
+  max-width: 72vw;
+  padding: 0.72em 1.8em;
+  text-align: center;
+  background: #081017e6;
+  border-top: 2px solid var(--accent);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  font: 500 clamp(12px, 1vw, 17px) var(--mono);
+  animation: combat-in 0.18s ease-out;
+  pointer-events: none;
+}
+.match .entry-line b {
+  color: #ff9452;
+}
+.match .entry-line span {
+  display: block;
+  font: 600 1.25em var(--body);
+  margin-top: 0.25em;
+}
+.match .combat-hit {
+  top: 11vh;
+  display: flex;
+  gap: 1em;
+  background: #081017de;
+  color: #ffc696;
+  border-bottom: 2px solid var(--accent);
+  font: 500 clamp(12px, 1vw, 16px) var(--mono);
+  animation: combat-in 0.12s ease-out;
+  pointer-events: none;
+}
+.match .combat-hit strong {
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.match .combat-alert {
+  display: grid;
+  gap: 0.25em;
+  padding: 0.6em 1em;
+  line-height: 1.35;
+  color: var(--ink);
+  background: #091521eb;
+}
+.match .combat-alert b {
+  color: #ff925e;
+  font: 600 1.4em var(--display);
+}
+.match .vitals,
+.match .speed {
+  background: #071119e8;
+}
+.match .mechanism {
+  background: #071119eb;
+}
+@keyframes combat-in {
+  from {
+    opacity: 0.3;
+    clip-path: inset(0 42%);
+  }
+}
+@media (min-width: 900px) and (max-width: 1120px) {
+  .match .hints,
+  .match:has(.pv) .hints {
+    left: 56%;
+    font-size: 11px;
+    gap: 0.46em;
+  }
+  .match .hints button {
+    gap: 0.35em;
+  }
+  .match .vitals {
+    font-size: 11px;
+  }
+  .match .speed {
+    font-size: 11px;
+    max-width: 15vw;
+  }
+  .match .entry-line {
+    top: 55%;
+  }
+  .match .mechanism {
+    max-width: 26vw;
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match .entry-line,
+  .match .combat-hit {
+    animation: none;
+  }
+}
+.match .lab-runs {
+  display: grid;
+  font: 500 clamp(11px, 1.55vh, 17px) var(--mono);
+  line-height: 1.4;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+.match .lab-runs span:nth-child(2) {
+  color: #ff9156;
+}
+.match .lab-runs small {
+  color: var(--ink);
+  margin-bottom: 0.3em;
+}
+.match .lab .graphs span {
+  color: var(--cyan);
+  font: 500 0.85em var(--mono);
+}
+.match .lab .glass {
+  max-height: 56vh;
+  overflow: auto;
+  pointer-events: auto;
+}

@@ -1,3 +1,4 @@
+import { clearMeasurements, measure } from './measurements'
 import R from '@dimforge/rapier3d-compat'
 import { add, bound, clamp, dot, dt, F, inv, length, mul, rot, side, sub, unit, v, X, Y, Z } from './math'
 import type { Robot, Component } from './assembly'
@@ -43,6 +44,7 @@ export function traction(bot: Robot, arena: Arena) {
     const { force, max, right } = axle(bot, drive, wheel)
     const s = wheel.state,
       track = tracks.has(wheel.type)
+    clearMeasurements(s)
     s.load = s.thrust = 0
     const radius = wheel.size.y * 0.5,
       q = wheel.orientation
@@ -105,6 +107,7 @@ export function traction(bot: Robot, arena: Arena) {
       const along = effort * factor
       const corner = sideload * factor
       const worldForce = add(mul(hit.normal, load), add(mul(forward, along), mul(lateral, corner)))
+      measure(s, p, worldForce, mul(hit.normal, load), load)
       impulses.push({ force: mul(worldForce, dt), p, actor: wheel.body })
       s.load += load
       s.thrust += along
@@ -191,7 +194,13 @@ export function flight(bot: Robot, arena: Arena) {
     s.active = thrust > 0
     s.rpm = (n.def.speed * throttle * n.available * 30) / Math.PI
     s.angle = (s.angle + ((s.rpm * Math.PI) / 30) * dt) % (Math.PI * 2)
-    if (thrust > 0) n.body.applyImpulseAtPoint(mul(rot(n.orientation, axis), thrust * dt), n.pos, true)
+    clearMeasurements(s)
+    if (thrust > 0) {
+      const direction = rot(n.orientation, axis),
+        point = n.pos
+      measure(s, point, mul(direction, thrust))
+      n.body.applyImpulseAtPoint(mul(direction, thrust * dt), point, true)
+    }
   }
   if (ground && input.lift < 0 && Math.abs(lv.y) < 0.6) bot.hover = false
   bot.activeDrive ||=

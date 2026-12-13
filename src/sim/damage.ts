@@ -12,6 +12,13 @@ interface Kinematics {
   centre: V
 }
 type Contact = { a: R.Collider; b: R.Collider; impulse: number; n: V; p: V }
+
+// A large contact can throw the entire robot rather than spend all its impulse
+// on one panel. Soften only the local damage response. Keep the Rapier impulse
+// and contact event intact, including on CCD substeps.
+function localResponse(value: number, limit: number) {
+  return value / Math.sqrt(1 + (value / limit) ** 2)
+}
 const velocity = (body: R.RigidBody, prior: Map<number, Kinematics>, p: V) => {
   const k = prior.get(body.handle)
   return k ? add(k.v, cross(k.w, sub(p, k.centre))) : body.velocityAtPoint(p)
@@ -95,14 +102,14 @@ export class Damage {
     const wear = shear > 4 && force > 130 && (!resting || shear > 12)
     if (!hard && !crush && !wear && !thermal) return
     const coefficient = rotating
-      ? 1.46
+      ? 1 + 0.72 * (other ? clamp(Math.abs(other.omega) / Math.max(1, other.def.speed * 0.75)) : 1)
       : tool === 'axe' || tool === 'hammer'
         ? 1.27
         : tool === 'bumper'
           ? 0.61
           : 1
     const impact = hard
-      ? Math.min(165, severity * 0.104 * Math.sqrt(Math.max(1, speed + (rotating ? shear * 0.7 : 0)))) *
+      ? localResponse(severity * 0.104 * Math.sqrt(Math.max(1, speed + (rotating ? shear * 0.7 : 0))), 60) *
         coefficient
       : 0
     const abrasion = wear ? Math.min(55, shear * force * 0.0016) * (cutting ? 1.8 : 0.17) * dt : 0
@@ -141,7 +148,9 @@ export class Damage {
         if (!link.health || (link.a !== node.id && link.b !== node.id)) continue
         const d = length(sub(v(...link.p), localHit))
         const load =
-          (hard ? severity : 4 * pressure + abrasion) * (0.52 + 0.62 / (1 + 4 * d)) * (1 + node.fatigue)
+          (hard ? localResponse(severity, 420) : 4 * pressure + abrasion) *
+          (0.52 + 0.62 / (1 + 4 * d)) *
+          (1 + node.fatigue)
         link.health = clamp(link.health - load / link.strength)
         if (!state.hp) link.health = 0
         if (!link.health) this.fractures.add(node.owner)

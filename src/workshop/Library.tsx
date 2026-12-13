@@ -12,7 +12,7 @@ import { parseProfile } from './profile'
 import { Stats } from './Stats'
 
 export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
-  const { t, bp, stage, profile, go, edit, run, notice } = useBay()
+  const { t, lang, bp, stage, profile, go, edit, run, notice } = useBay()
   const [picked, setPicked] = useState(bp)
   const [name, setName] = useState(bp.name)
   const [confirm, setConfirm] = useState(false)
@@ -21,7 +21,7 @@ export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
   const cost = missingCost(profile, picked)
   const custom = profile.saved.some((b) => b.id === picked.id)
   useEffect(() => {
-    stage.garage(picked, { autoRotate: true, centerX: 0.51 })
+    stage.garage(picked, { autoRotate: false, centerX: 0.5, reset: true })
   }, [stage, picked])
   function pick(item: RobotBlueprint) {
     setPicked(item)
@@ -76,7 +76,10 @@ export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
     return (
       <button
         key={item.id}
-        aria-pressed={picked === item}
+        aria-pressed={
+          picked === item ||
+          (picked !== bp && custom && picked.id === item.id && profile.saved.includes(item))
+        }
         onClick={() => pick(item)}
         onDoubleClick={() => {
           edit(item)
@@ -84,8 +87,15 @@ export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
         }}
       >
         <i style={{ background: item.color }} />
-        {item.name}
-        <small>{price ? price + ' CR' : analyze(item).mass + ' ' + t('kg')}</small>
+        <span>
+          {item.name}
+          <small>
+            {item.parts.length} · {analyze(item).mass} {t('kg')}
+          </small>
+        </span>
+        <small className={price ? 'ovw-needed' : ''}>
+          {price ? '+' + price + ' CR' : <Check aria-label={t('owned')} size={16} />}
+        </small>
       </button>
     )
   }
@@ -93,14 +103,20 @@ export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
     <>
       <aside className="ovw-left ovw-panel ovw-blueprints">
         <h3>{t('library')}</h3>
-        <button className="ovw-wide" onClick={() => pick(bp)}>
+        <button className="ovw-wide ovw-current" aria-pressed={picked === bp} onClick={() => pick(bp)}>
           <FolderOpen size={17} />
-          {t('current')}
+          <span>
+            {t('current')}
+            <strong>{bp.name}</strong>
+          </span>
         </button>
         <div className="ovw-list">
           {profile.saved.length > 0 && (
             <>
-              <h5>{t('custom')}</h5>
+              <h5>
+                {t('custom')}
+                <em>{profile.saved.length} / 32</em>
+              </h5>
               {profile.saved.map(row)}
             </>
           )}
@@ -138,12 +154,16 @@ export function Library({ reset }: { reset: (bp: RobotBlueprint) => void }) {
             </button>
           )}
         </div>
-        <Stats robot={picked} />
+        {cost > 0 && (
+          <p className="ovw-alert">
+            {lang === 'ru' ? 'Докупить в гараже' : 'Buy in garage'} · {cost} CR
+          </p>
+        )}
         <button className="ovw-wide ovw-action" onClick={choose}>
           <Check size={17} />
           {t('select')}
-          {cost > 0 ? ' · ' + cost + ' CR' : ''}
         </button>
+        <Stats robot={picked} />
         <h5>{t('profile')}</h5>
         <div className="ovw-row">
           <button onClick={() => userFile.current?.click()}>

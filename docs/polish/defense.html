@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVERLOAD · NIS GameJam</title>
+<style>
+@font-face{font-family:Oswald;src:url('../fonts/oswald-cyrillic-700-normal.woff2');unicode-range:U+0400-052F;font-weight:700}
+@font-face{font-family:Oswald;src:url('../fonts/oswald-latin-700-normal.woff2');font-weight:700}
+@font-face{font-family:Condensed;src:url('../fonts/roboto-condensed-cyrillic-500-normal.woff2');unicode-range:U+0400-052F}
+@font-face{font-family:Condensed;src:url('../fonts/roboto-condensed-latin-500-normal.woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#03080c;color:white;font-family:Condensed,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
+main{width:min(100vw,177.77778vh);aspect-ratio:16/9;container-type:inline-size;background:#09131b;position:relative}
+article{display:none;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 8% 80%,#162735,transparent 60%)}
+article.active{display:block}
+article:after{content:"";position:absolute;bottom:0;left:0;width:var(--progress);height:.27cqw;background:#fe6119}
+header,footer{position:absolute;left:4.5%;right:4.5%;display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;font:700 1.2cqw Oswald;text-transform:uppercase}
+header{top:6%}
+footer{bottom:6%;height:3cqw;left:4.5%;right:auto;gap:1.5em;color:#9fb4c1}
+header img{width:11cqw}
+h1,h2,b{font:700 4.6cqw/1.07 Oswald,sans-serif;letter-spacing:-.025em;text-transform:uppercase;margin:0}
+h1{font-size:5.3cqw}
+b{font-size:3.6cqw}
+p{margin:1.65cqw 0 0;color:#d3dfe9;font:2.05cqw/1.25 Condensed,sans-serif}
+em{font-style:normal;color:#ff742f}
+.copy{position:absolute;left:4.5%;width:33%;top:49%;transform:translateY(-50%)}
+.shot{position:absolute;right:0;top:20%;width:60%;box-shadow:0 0 4cqw #0005}
+.bleed{background-size:cover;background-position:center}
+.bleed:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040b13f5,transparent 82%),linear-gradient(transparent 67%,#06101bea)}
+.bleed .copy{width:48%}
+.word{width:44cqw;display:block}
+.eyebrow{font:700 1.8cqw Oswald;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1.35cqw;color:#ff772e}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;position:absolute;left:4.5%;right:4.5%;top:32%}
+.twin div{font:700 1.45cqw Oswald;letter-spacing:.02em;text-transform:uppercase}
+.twin img{width:100%;display:block;margin-bottom:.6cqw}
+.compare h2{position:absolute;top:15%;left:4.5%;font-size:3.6cqw}
+.metrics{position:absolute;top:39%;left:4.5%;right:4.5%;display:flex;justify-content:space-between}
+.metrics b{font-size:6.6cqw;color:#ff722a}
+.metrics p{margin-top:.6cqw}
+nav{position:absolute;bottom:6%;right:4.5%;display:flex;gap:.4cqw}
+button{font:700 1.6cqw/1 Oswald;min-width:3cqw;height:3cqw;background:#162634df;color:white;border:1px solid #8095ab44;cursor:pointer}
+button:hover,button:focus-visible{background:#f5601c}
+a{color:#ff752b}
+@media print{@page{size:16in 9in;margin:0}body,main{display:block;height:auto;overflow:visible;width:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}article{position:relative;width:100%;aspect-ratio:16/9;display:block;break-after:page}nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<article class="bleed" style="background-image:url('final/impact.jpg');background-size:126%">
+<div class="copy"><img class="word" src="../../public/art/wordmark.svg" alt="OVERLOAD"><p style="letter-spacing:.12em">BUILD. FIGHT. BREAK. REBUILD.</p></div>
+</article>
+<article>
+<img class="shot" src="workshop/1280-garage.jpg" alt="Масса, нагрузка и центр масс RIPTIDE 07">
+<div class="copy"><div class="eyebrow">Физика в бою</div><h2>Почему робот<br>теряет<br><em>управление?</em></h2><p>Колесо может уцелеть, но потерять связь с корпусом. Тогда тяга с одной стороны падает.</p></div>
+</article>
+<article class="bleed" style="background-image:url('final/online4.jpg');background-size:132%;background-position:35% 56%">
+<div class="copy"><div class="eyebrow">Каждый за себя</div><h1>Четыре робота<br><em>на арене</em></h1><p style="width:33cqw">Побеждает последний на ходу. Если время вышло, очки получают за урон, движение и контроль центра.</p></div>
+</article>
+<article>
+<img class="shot" src="vision/forces1280.jpg" alt="Измеренные реакции и импульс контакта в Physics Vision">
+<div class="copy"><div class="eyebrow">Physics Vision</div><h2>Сила<br>и <em>импульс</em></h2><p>Силу опоры колеса измеряем в ньютонах.</p><p>Импульс удара в Н·с показывает, как сила действовала за время контакта.</p></div>
+</article>
+<article class="compare">
+<h2>Смещение груза изменило траекторию на <em>30,5 см</em></h2>
+<div class="twin"><div><img src="lab/mass-center-180.jpg" alt="134 кг, груз по центру">1 с разгона · 134 кг · <em>2 см влево</em></div><div><img src="lab/mass-offset-180.jpg" alt="134 кг, тот же груз правее на полметра">Груз на 0,5 м правее · 134 кг · <em>28,5 см вправо</em></div></div>
+</article>
+<article>
+<img class="shot" src="review/kill1280.jpg" alt="Момент контакта с ротором P15 в Kill Cam">
+<div class="copy"><div class="eyebrow">Kill Cam · 0,25×</div><h2>Удар по<br><em>ротору P15</em></h2><p>За 0,1 с прочность оболочки упала со 100 до 43%, а крепления — до 47%.</p><p>Ротор остался на машине. Следующий удар может сорвать его.</p></div>
+</article>
+<article>
+<img class="shot" src="workshop/1280-preview.jpg" alt="Проверка места установки и изменения центра масс">
+<div class="copy"><div class="eyebrow">50 типов деталей · 12 машин</div><h2>Новая сборка<br>для <em>реванша</em></h2><p>Примеряем блок на крыше. Масса вырастет со 107 до 110 кг. Схема показывает, куда сместится центр масс.</p><p>Проверим сборку на полигоне.</p></div>
+</article>
+<article class="compare">
+<h2>Четыре робота в Chrome <em>при 1920 × 1080</em></h2>
+<div class="metrics"><div><b>59,7</b><p>кадра в секунду</p></div><div><b>16,8 мс</b><p>95-й процентиль кадра</p></div><div><b>1,62 мс</b><p>средний шаг физики<br>со снимком мира</p></div></div>
+<p style="position:absolute;bottom:19%;left:4.5%;font-size:1.6cqw">Apple M5 · 16 ГиБ · Medium · 426 кадров первого заезда. В сетевом матче у четырёх клиентов совпали 79 снимков мира.</p>
+</article>
+<article class="bleed" style="background-image:url('final/flight-demo.jpg');background-size:139%;background-position:20% 65%">
+<div class="copy"><div class="eyebrow">Попробуйте сами</div><h1>Быстрый бой<br><em>W + пробел</em></h1><p>V — Physics Vision · X — X-Ray</p><p>Для полёта выберите KITE на полигоне.<br>Нажмите R для взлёта и F для снижения.</p><p><a href="http://localhost:4173/" target="_blank" rel="noreferrer">localhost:4173</a></p></div>
+</article>
+<nav aria-label="Слайды"><button aria-label="Назад" id="previous">←</button><button aria-label="Дальше" id="next">→</button><button aria-label="Во весь экран" id="full">⛶</button></nav>
+</main>
+<script>
+const slides=Array.from(document.querySelectorAll('article'))
+const marks=['0:00','0:08','0:20','0:55','1:30','2:05','2:35','2:48','2:55']
+let i=0
+slides.forEach((s,j)=>{
+ s.insertAdjacentHTML('afterbegin','<header><span>NIS GameJam &nbsp; / &nbsp; Физика</span>'+(j?'<img alt="OVERLOAD" src="../../public/art/wordmark.svg">':'')+'</header>')
+ s.insertAdjacentHTML('beforeend','<footer><em>0'+(j+1)+' / 09</em> '+marks[j]+'</footer>')
+ s.style.setProperty('--progress',(j+1)*100/slides.length+'%')
+})
+function show(n){
+ i=Math.max(0,Math.min(n,slides.length-1))
+ slides.forEach((s,j)=>s.classList.toggle('active',j===i))
+}
+previous.onclick=()=>show(i-1)
+next.onclick=()=>show(i+1)
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+window.addEventListener('keydown',e=>{
+ if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();show(i+1)}
+ if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+ if(e.key==='Home')show(0)
+ if(e.key==='End')show(slides.length-1)
+})
+show(0)
+</script>
+</body>
+</html>

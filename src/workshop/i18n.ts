@@ -94,6 +94,7 @@ export const copy = {
   duplicatePart: ['Повтор пополнил запас', 'Duplicate added to stock'],
   done: ['Готово', 'Done'],
   apply: ['Применить', 'Apply'],
+  pendingFit: ['Подтвердите установку или нажмите Esc.', 'Confirm the fit or press Esc.'],
   cancel: ['Отмена', 'Cancel'],
   add: ['Добавить', 'Add'],
   credits: ['Недостаточно кредитов', 'Insufficient credits'],

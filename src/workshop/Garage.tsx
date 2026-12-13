@@ -4,21 +4,51 @@ import { parts, presets } from '../content'
 import { useBay } from './context'
 import { basic, battleBlueprint, cost, missing, purchase, repairCost, service } from './economy'
 import { uid } from './ledger'
-import { Stats } from './Stats'
+import { Changes, Stats } from './Stats'
+import type { RobotBlueprint } from '../shared'
+import { takeReview } from '../ui/review'
+import { validate } from './graph'
 
-export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
+export function Garage({
+  vision,
+  xray,
+  reference,
+}: {
+  vision: boolean
+  xray: boolean
+  reference: RobotBlueprint
+}) {
   const { bp, profile, lang, stage, t, go, edit, run, onSound } = useBay()
+  const [review, setReview] = useState<ReturnType<typeof takeReview>>()
   const [focus, setFocus] = useState('')
+  useEffect(() => {
+    const value = takeReview(bp)
+    if (value) {
+      setReview(value)
+      setFocus(value.part)
+    }
+  }, [bp])
+  const before = useMemo(() => battleBlueprint(profile, reference), [profile, reference])
   const [working, setWorking] = useState(false)
   const live = useMemo(() => battleBlueprint(profile, bp), [bp, profile])
   const damaged = live.parts.filter((p) => p.wear)
   const order = missing(profile, bp),
     price = cost(order)
+  const servicing = price > 0 || damaged.length > 0
+  const valid = validate(bp, profile.demo).length === 0
+  const compare = bp !== reference
   useEffect(() => {
-    stage.garage(live, { selected: [focus], autoRotate: false, vision, xray })
-  }, [stage, live, focus, vision, xray])
+    stage.garage(live, {
+      selected: [focus],
+      autoRotate: false,
+      centerX: servicing || compare ? 0.5 : 0.58,
+      vision,
+      xray,
+    })
+  }, [stage, live, focus, vision, xray, servicing, compare])
   const factory = presets.findIndex((item) => item.id === bp.id)
   function cycle(sign: number) {
+    setReview(undefined)
     setFocus('')
     edit(presets[((factory < 0 ? 0 : factory) + presets.length + sign) % presets.length])
   }
@@ -33,7 +63,11 @@ export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
       },
       buy ? 'bought' : 'done',
     )
-    if (success) onSound?.('buy')
+    if (success) {
+      onSound?.('buy')
+      if (!buy && (!part || focus === part)) setFocus('')
+      if (!buy && (!part || review?.part === part)) setReview(undefined)
+    }
     setWorking(false)
   }
   return (
@@ -48,21 +82,38 @@ export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
         </h5>
         <h1>{bp.name}</h1>
         <div className="ovw-row">
-          <button title="−1" onClick={() => cycle(-1)}>
+          <button
+            title="−1"
+            aria-label={lang === 'ru' ? 'Предыдущая модель' : 'Previous machine'}
+            onClick={() => cycle(-1)}
+          >
             <ChevronLeft size={18} />
           </button>
           <button onClick={() => go('library')}>
             <Layers size={15} />
             {t('library')}
           </button>
-          <button title="+1" onClick={() => cycle(1)}>
+          <button
+            title="+1"
+            aria-label={lang === 'ru' ? 'Следующая модель' : 'Next machine'}
+            onClick={() => cycle(1)}
+          >
             <ChevronRight size={18} />
           </button>
         </div>
         <Stats robot={live} expanded={vision} />
       </aside>
-      {(price > 0 || damaged.length > 0) && (
-        <aside className="ovw-right ovw-panel">
+      {(servicing || compare) && (
+        <aside className={'ovw-right ' + (servicing ? 'ovw-panel' : 'ovw-adjusted')}>
+          {compare && <Changes from={before} to={live} />}
+          {review && damaged.some((d) => d.id === review.part) && (
+            <div className="ovw-review">
+              <h5>
+                {lang === 'ru' ? 'Последний бой' : 'Last fight'} · {review.part}
+              </h5>
+              <p>{review.note}</p>
+            </div>
+          )}
           {price > 0 && (
             <>
               <h3>{t('needed')}</h3>
@@ -78,7 +129,7 @@ export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
               </dl>
               <button
                 className="ovw-action ovw-wide"
-                disabled={working}
+                disabled={working || price > profile.credits}
                 onClick={() => action(undefined, false, true)}
               >
                 <ShoppingCart size={16} />
@@ -100,7 +151,10 @@ export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
                 {damaged.map((p) => (
                   <div key={p.id}>
                     <button onClick={() => setFocus(p.id)} aria-pressed={focus === p.id}>
-                      {parts[p.type][lang]}
+                      <span>
+                        {parts[p.type][lang]}
+                        <small>{p.id}</small>
+                      </span>
                       <small>
                         {p.wear!.detached
                           ? t('lost')
@@ -124,10 +178,10 @@ export function Garage({ vision, xray }: { vision: boolean; xray: boolean }) {
           )}
         </aside>
       )}
-      {!price && !damaged.length && (
-        <div className="ovw-ready">
+      {!servicing && (
+        <div className={'ovw-ready' + (!valid ? ' incomplete' : '')}>
           <span />
-          {t('pristine')}
+          {valid ? t('pristine') : lang === 'ru' ? 'Проверьте сборку' : 'Check build'}
         </div>
       )}
       <div className="ovw-hint">

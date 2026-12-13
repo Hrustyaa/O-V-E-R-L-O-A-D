@@ -1,8 +1,9 @@
 .ovw {
   --a: var(--accent, #ff5b16);
-  --blue: #98e9fd;
+  --blue: var(--cyan, #98e9fd);
+  --mint: #86efc6;
   --edge: clamp(16px, 2.05vw, 46px);
-  --rail: clamp(260px, 21vw, 372px);
+  --rail: clamp(268px, 22vw, 382px);
   --bar: clamp(58px, 7.5vh, 78px);
   --foot: clamp(64px, 8vh, 86px);
   --offset: calc(var(--bar) + var(--edge));
@@ -344,6 +345,20 @@
 .ovw-garage :is(.ovw-left, .ovw-right) {
   max-height: calc(100% - var(--offset) - var(--foot) - var(--edge));
 }
+.ovw .ovw-adjusted {
+  top: calc(var(--offset) + 45px);
+  max-height: calc(100% - var(--offset) - var(--foot) - var(--edge) - 45px);
+}
+.ovw .ovw-adjusted:empty {
+  display: none;
+}
+.ovw .ovw-adjusted .ovw-changes {
+  margin: 0;
+  padding: 14px;
+  background: #0d1922f2;
+  border: var(--rule);
+  border-top: 2px solid var(--blue);
+}
 .ovw-panel,
 .ovw-summary {
   padding: clamp(14px, 1.27vw, 24px);
@@ -473,10 +488,6 @@
   color: var(--blue);
   width: 33%;
   font-size: 0.83em;
-}
-.ovw-summary .ovw-data div:first-child dd {
-  font-size: 1.24em;
-  color: var(--blue);
 }
 .ovw-repairs > div {
   margin-top: 7px;
@@ -730,7 +741,7 @@
 @media (max-width: 1100px) {
   .ovw {
     --edge: 12px;
-    --rail: 230px;
+    --rail: 236px;
     font-size: 13px;
   }
   .ovw-head nav button svg,
@@ -747,7 +758,7 @@
 @media (max-width: 810px) {
   .ovw {
     --edge: 8px;
-    --rail: min(45vw, 235px);
+    --rail: min(46vw, 235px);
     --bar: 46px;
     --foot: 50px;
     font-size: 12px;
@@ -864,5 +875,460 @@
 @media (max-width: 1100px) {
   .ovw .ovw-thumb {
     width: 2.5em;
+  }
+}
+
+/* Keep the inspection surface in the centre free for orbit, placement and zoom. */
+.ovw .ovw-sync {
+  position: absolute;
+  z-index: 5;
+  top: var(--bar);
+  left: 50%;
+  padding: 3px 9px;
+  color: var(--blue);
+  background: #0a141c;
+  font: 0.86em var(--mono);
+  transform: translateX(-50%);
+  animation: ovw-saving 0.16s ease-out 0.15s backwards;
+}
+@keyframes ovw-saving {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ovw .ovw-test {
+  border-color: color-mix(in srgb, var(--blue) 65%, transparent);
+  color: var(--blue);
+}
+.ovw .ovw-summary h3 {
+  margin: 0 0 0.55em;
+  font-size: 1.65em;
+}
+.ovw .ovw-summary h1 {
+  margin: 7px 0 14px;
+}
+.ovw .ovw-ready.incomplete,
+.ovw .ovw-needed,
+.ovw .ovw-review h5 {
+  color: #ffa877;
+}
+.ovw-ready.incomplete span {
+  background: currentColor;
+}
+.ovw-review {
+  padding-bottom: 3px;
+  border-bottom: var(--rule);
+}
+.ovw-repairs button span {
+  min-width: 0;
+}
+.ovw-repairs button span small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
+}
+.ovw .ovw-telemetry {
+  margin-top: 1.1em;
+}
+.ovw .ovw-telemetry h5,
+.ovw .ovw-changes h5 {
+  color: #bdcfdb;
+  letter-spacing: 0.065em;
+  margin: 0 0 0.55em;
+}
+.ovw .ovw-main-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-block: 0.7em 0.85em;
+  border-block: var(--rule);
+}
+.ovw-main-values dt,
+.ovw-load span,
+.ovw-support span {
+  color: #b5c8d6;
+  font-size: 0.91em;
+}
+.ovw-main-values dd {
+  color: var(--blue);
+  font: 600 1.16em var(--display);
+  margin-top: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.ovw-main-values div:first-child dd {
+  color: #fff;
+}
+.ovw-load {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.48em;
+  margin: 0.9em 0;
+  color: var(--blue);
+}
+.ovw-load b {
+  font: 0.92em var(--mono);
+}
+.ovw-load > div {
+  grid-column: 1/-1;
+  background: #52647168;
+  height: 5px;
+}
+.ovw-load i {
+  display: block;
+  background: currentColor;
+  height: 100%;
+  transition: width 0.16s ease-out;
+}
+.ovw-load.limited {
+  color: #ff9663;
+}
+.ovw .ovw-telemetry .ovw-data dd {
+  font-size: 0.93em;
+  color: var(--ink, #fff);
+}
+.ovw .ovw-support {
+  grid-template-columns: 29% 1fr;
+  padding-top: 0.25em;
+  column-gap: 0.75em;
+}
+.ovw .ovw-footprint {
+  display: block;
+  width: 100%;
+  border: var(--rule);
+  background: #081118;
+}
+.ovw .ovw-support svg {
+  grid-row: 1/5;
+}
+.ovw .ovw-support b {
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.ovw .ovw-changes {
+  border-block: var(--rule);
+  background: #08131b9e;
+  padding: 9px 6px;
+  margin-top: 10px;
+}
+.ovw .ovw-changes > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 28% 1fr;
+  gap: 8px;
+}
+.ovw .ovw-changes dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.94em;
+  line-height: 1.55;
+  color: #c9dae3;
+}
+.ovw .ovw-changes dd {
+  font: 0.95em var(--mono);
+  color: #fff;
+}
+.ovw .ovw-changes small {
+  display: block;
+  margin-top: 0.55em;
+  font-size: 0.85em;
+  color: var(--blue);
+}
+.ovw .ovw-mount {
+  border-bottom: var(--rule);
+  padding: 0.2em 0 0.55em;
+  margin: 0 0 0.6em;
+}
+.ovw-mount > div,
+.ovw-mount > div > span,
+.ovw-choice,
+.ovw-compare-title,
+.ovw-stock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ovw-mount > div,
+.ovw-stock {
+  justify-content: space-between;
+}
+.ovw .ovw-mount > div > span {
+  color: var(--mint);
+  font-weight: 700;
+}
+.ovw .ovw-mount button {
+  min-height: 27px;
+  padding: 0.3em 0.45em;
+  gap: 3px;
+  font-size: 0.84em;
+  flex-shrink: 0;
+}
+.ovw .ovw-mount p.ovw-alert {
+  margin: 0;
+  font-size: 0.94em;
+  color: #ffa17b;
+}
+.ovw .ovw-mount .ovw-needed {
+  display: block;
+  font-size: 0.91em;
+  margin-top: 0.45em;
+}
+.ovw .ovw-current {
+  margin-top: 0;
+  text-align: left;
+  justify-content: flex-start;
+  color: #b2c5d0;
+  font-size: 0.91em;
+}
+.ovw-current strong {
+  display: block;
+  color: white;
+  font: 600 1.36em var(--display);
+  overflow-wrap: anywhere;
+}
+.ovw-supply {
+  text-align: right;
+}
+.ovw-supply span {
+  display: block;
+  margin-top: 4px;
+  color: #c3d1dc;
+  font-family: var(--body);
+}
+.ovw .ovw-list button[aria-pressed='true'] .ovw-supply span {
+  color: white;
+}
+.ovw .ovw-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.ovw-spec-scroll {
+  overflow: auto;
+  padding: 1em;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.ovw-spec-scroll > h5 {
+  flex-wrap: wrap;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+}
+.ovw-spec-scroll > h2 {
+  margin: 0.38em 0 0.5em;
+}
+.ovw .ovw-choice {
+  color: var(--blue);
+}
+.ovw .ovw-choice select {
+  height: 30px;
+  font-size: 0.97em;
+}
+.ovw .ovw-compare-title {
+  color: var(--blue);
+  gap: 0.6em;
+}
+.ovw .ovw-compare-title b {
+  display: block;
+}
+.ovw .ovw-specs dd {
+  font-size: 0.91em;
+  overflow-wrap: anywhere;
+}
+.ovw .ovw-specs dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ovw .ovw-specs div:has(.ovw-pinned) {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr 1fr;
+}
+.ovw .ovw-specs div:has(.ovw-pinned) dd {
+  width: auto;
+}
+.ovw .ovw-stock {
+  color: #d0e2ed;
+  font-size: 0.95em;
+}
+.ovw .ovw-checkout {
+  flex: none;
+  padding: 0.85em 1em;
+  border-top: var(--rule);
+  background: #0b141d;
+}
+.ovw .ovw-checkout button.ovw-wide {
+  margin-top: 0;
+}
+.ovw .ovw-quantity span {
+  flex: 1 1 auto;
+  color: #b9cad4;
+}
+.ovw .ovw-quantity button {
+  flex: 0 0 34px;
+  height: 34px;
+}
+.ovw .ovw-quantity input {
+  flex: 0 1 57px;
+  padding: 0 5px;
+}
+.ovw-inventory .ovw-hint,
+.ovw-shop .ovw-hint {
+  bottom: var(--edge);
+}
+@media (max-width: 1100px) {
+  .ovw .ovw-specs div:has(.ovw-pinned) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+  .ovw .ovw-specs div:has(.ovw-pinned) dt {
+    grid-column: 1/-1;
+  }
+  .ovw .ovw-specs div:has(.ovw-pinned) dd:first-of-type {
+    text-align: left;
+  }
+}
+@media (max-height: 640px) and (min-width: 811px) {
+  .ovw {
+    --bar: 45px;
+    --foot: 51px;
+    --edge: 10px;
+  }
+  .ovw-panel,
+  .ovw-summary,
+  .ovw-spec-scroll,
+  .ovw .ovw-checkout {
+    padding: 10px;
+  }
+  .ovw .ovw-summary h3 {
+    display: none;
+  }
+  .ovw .ovw-summary h5 {
+    margin: 0;
+  }
+  .ovw .ovw-summary h1 {
+    font-size: 2.1em;
+    margin: 6px 0 9px;
+  }
+  .ovw .ovw-main-values {
+    padding: 0.44em 0;
+  }
+  .ovw .ovw-load,
+  .ovw .ovw-telemetry,
+  .ovw .ovw-data {
+    margin: 0.55em 0;
+  }
+  .ovw .ovw-data div {
+    min-height: 23px;
+    padding: 0.24em 0;
+  }
+  .ovw .ovw-tools {
+    gap: 3px;
+    padding: 4px;
+  }
+  .ovw .ovw-tools button {
+    width: 31px;
+  }
+  .ovw .ovw-quantity button,
+  .ovw .ovw-quantity input,
+  .ovw .ovw-checkout > button {
+    height: 29px;
+    min-height: 29px;
+  }
+  .ovw .ovw-quantity {
+    margin: 5px 0;
+  }
+  .ovw .ovw-specs {
+    font-size: 0.98em;
+  }
+  .ovw .ovw-mount .ovw-needed {
+    margin-top: 3px;
+  }
+  .ovw .ovw-preview .ovw-row:first-child {
+    display: none;
+  }
+  .ovw .ovw-preview .ovw-changes small {
+    letter-spacing: -0.02em;
+  }
+  .ovw .ovw-preview h2 {
+    margin-top: 0;
+  }
+  .ovw .ovw-preview .ovw-row .ovw-action {
+    min-height: 34px;
+  }
+  .ovw .ovw-summary .ovw-alert {
+    margin: 3px 0;
+    font-size: 0.91em;
+  }
+  .ovw .ovw-summary .ovw-support {
+    column-gap: 5px;
+  }
+  .ovw .ovw-summary .ovw-support b {
+    font-size: 0.81em;
+  }
+  .ovw .ovw-summary .ovw-data {
+    margin: 4px 0;
+  }
+  .ovw .ovw-summary .ovw-row button {
+    min-height: 30px;
+  }
+  .ovw .ovw-summary .ovw-main-values {
+    padding: 0.32em 0;
+  }
+  .ovw .ovw-summary .ovw-telemetry h5 {
+    font-size: 0.85em;
+    margin-bottom: 0.24em;
+  }
+  .ovw .ovw-changes {
+    margin-top: 6px;
+    padding: 6px 4px;
+  }
+}
+@media (max-width: 810px) {
+  .ovw .ovw-main-values {
+    grid-template-columns: 1fr;
+  }
+  .ovw .ovw-main-values div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .ovw .ovw-main-values dd {
+    font-size: 1em;
+  }
+  .ovw .ovw-detail {
+    display: block;
+    overflow: auto;
+  }
+  .ovw .ovw-spec-scroll,
+  .ovw .ovw-checkout {
+    padding: 8px;
+  }
+  .ovw .ovw-stock,
+  .ovw .ovw-mount > div,
+  .ovw .ovw-current {
+    flex-wrap: wrap;
+  }
+  .ovw .ovw-mount .ovw-needed {
+    white-space: normal;
+  }
+  .ovw .ovw-footprint {
+    max-width: 74px;
+  }
+  .ovw .ovw-changes > div {
+    display: block;
+  }
+  .ovw-supply span {
+    white-space: normal;
+  }
+  .ovw .ovw-spec-scroll .ovw-choice select {
+    padding-left: 2px;
   }
 }

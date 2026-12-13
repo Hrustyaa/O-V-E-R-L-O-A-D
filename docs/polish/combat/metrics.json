@@ -1,0 +1,425 @@
+{
+  "browser": "158.0.8127.108",
+  "headless": true,
+  "observations": [
+    {
+      "k": "duel0",
+      "v": {
+        "frame": {
+          "n": 94,
+          "mean": 17.02127659574468,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 46,
+          "mean": 1.6400420652173913,
+          "p95": 2.228958
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 58.75,
+        "step": {
+          "n": 96,
+          "mean": 0.9739583355064193,
+          "p95": 1.699999988079071
+        },
+        "physics": {
+          "bodies": 16,
+          "colliders": 48,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 33,
+          "triangles": 65542,
+          "geometries": 54,
+          "textures": 7
+        },
+        "tick": 96,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "impulse": 1867.5601562499999,
+        "impactTick": 71,
+        "mode": "play",
+        "heap": 34975378
+      }
+    },
+    {
+      "k": "round0-0",
+      "v": {
+        "frame": {
+          "n": 101,
+          "mean": 16.665346534653462,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 48,
+          "mean": 2.1746018958333333,
+          "p95": 2.812374
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VAULT",
+          "RAMPART",
+          "BASTION"
+        ],
+        "fps": 60.00475285171104,
+        "step": {
+          "n": 102,
+          "mean": 1.2509803915140676,
+          "p95": 2.2999999821186066
+        },
+        "physics": {
+          "bodies": 19,
+          "colliders": 76,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 59,
+          "triangles": 117862,
+          "geometries": 84,
+          "textures": 7
+        },
+        "tick": 102,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "mode": "play",
+        "heap": 41896406
+      }
+    },
+    {
+      "k": "garage0-0",
+      "v": {
+        "calls": 23,
+        "triangles": 55974,
+        "geometries": 27,
+        "textures": 7
+      }
+    },
+    {
+      "k": "round0-1",
+      "v": {
+        "frame": {
+          "n": 114,
+          "mean": 17.835964912280712,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 51,
+          "mean": 2.1485876666666672,
+          "p95": 3.374291
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "KITE",
+          "RAMPART",
+          "CRAB"
+        ],
+        "fps": 56.066492893326085,
+        "step": {
+          "n": 119,
+          "mean": 1.3268907556012899,
+          "p95": 2.2999999821186066
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 78,
+          "contacts": 2,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 67,
+          "triangles": 121500,
+          "geometries": 88,
+          "textures": 7
+        },
+        "tick": 119,
+        "gripping": false,
+        "dents": 2,
+        "detached": 0,
+        "impulse": 459.52532552083335,
+        "impactTick": 110,
+        "mode": "play",
+        "heap": 64353007
+      }
+    },
+    {
+      "k": "garage0-1",
+      "v": {
+        "calls": 23,
+        "triangles": 55974,
+        "geometries": 28,
+        "textures": 7
+      }
+    },
+    {
+      "k": "round0-2",
+      "v": {
+        "frame": {
+          "n": 102,
+          "mean": 16.664705882352933,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 47,
+          "mean": 2.0349604680851052,
+          "p95": 2.790124
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VAULT",
+          "JACK",
+          "KITE"
+        ],
+        "fps": 60.007059654076976,
+        "step": {
+          "n": 102,
+          "mean": 1.7392156872094846,
+          "p95": 2.600000023841858
+        },
+        "physics": {
+          "bodies": 20,
+          "colliders": 77,
+          "contacts": 1,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 53,
+          "triangles": 102056,
+          "geometries": 87,
+          "textures": 7
+        },
+        "tick": 102,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "mode": "play",
+        "heap": 50914045
+      }
+    },
+    {
+      "k": "garage0-2",
+      "v": {
+        "calls": 23,
+        "triangles": 55974,
+        "geometries": 28,
+        "textures": 7
+      }
+    },
+    {
+      "k": "duel1",
+      "v": {
+        "frame": {
+          "n": 100,
+          "mean": 16.999000000000002,
+          "p95": 16.799999999999727
+        },
+        "gpu": {
+          "n": 48,
+          "mean": 3.6793945208333327,
+          "p95": 4.444249
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 58.826989822930756,
+        "step": {
+          "n": 97,
+          "mean": 1.0515463911380964,
+          "p95": 1.300000011920929
+        },
+        "physics": {
+          "bodies": 16,
+          "colliders": 48,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 98,
+          "triangles": 140452,
+          "geometries": 68,
+          "textures": 9
+        },
+        "tick": 97,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "impulse": 1781.6255208333332,
+        "impactTick": 71,
+        "mode": "play",
+        "heap": 44397682
+      }
+    },
+    {
+      "k": "round1-0",
+      "v": {
+        "frame": {
+          "n": 102,
+          "mean": 16.666666666666668,
+          "p95": 16.799999999999272
+        },
+        "gpu": {
+          "n": 48,
+          "mean": 4.024280812500001,
+          "p95": 4.9195
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "VAULT",
+          "CRAB",
+          "SPLIT"
+        ],
+        "fps": 59.99999999999999,
+        "step": {
+          "n": 103,
+          "mean": 1.4087378637304584,
+          "p95": 2.5
+        },
+        "physics": {
+          "bodies": 21,
+          "colliders": 79,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 156,
+          "triangles": 254422,
+          "geometries": 100,
+          "textures": 9
+        },
+        "tick": 103,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "mode": "play",
+        "heap": 48714325
+      }
+    },
+    {
+      "k": "garage1-0",
+      "v": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 37,
+        "textures": 9
+      }
+    },
+    {
+      "k": "round1-1",
+      "v": {
+        "frame": {
+          "n": 113,
+          "mean": 16.665486725663722,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 50,
+          "mean": 4.69089784,
+          "p95": 6.331874
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "CRAB",
+          "KITE",
+          "VAULT"
+        ],
+        "fps": 60.00424808836022,
+        "step": {
+          "n": 108,
+          "mean": 1.404629632278725,
+          "p95": 2.5
+        },
+        "physics": {
+          "bodies": 23,
+          "colliders": 78,
+          "contacts": 3,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 150,
+          "triangles": 240088,
+          "geometries": 102,
+          "textures": 9
+        },
+        "tick": 108,
+        "gripping": false,
+        "dents": 2,
+        "detached": 1,
+        "impulse": 785.14296875,
+        "impactTick": 103,
+        "mode": "play",
+        "heap": 55144184
+      }
+    },
+    {
+      "k": "garage1-1",
+      "v": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 39,
+        "textures": 9
+      }
+    },
+    {
+      "k": "round1-2",
+      "v": {
+        "frame": {
+          "n": 101,
+          "mean": 16.66633663366336,
+          "p95": 16.700000000000728
+        },
+        "gpu": {
+          "n": 48,
+          "mean": 4.504635749999999,
+          "p95": 5.875
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "RAMPART",
+          "ROLLBACK",
+          "VULCAN"
+        ],
+        "fps": 60.00118814233948,
+        "step": {
+          "n": 102,
+          "mean": 1.5833333339176925,
+          "p95": 2.4000000059604645
+        },
+        "physics": {
+          "bodies": 19,
+          "colliders": 81,
+          "contacts": 4,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 166,
+          "triangles": 265190,
+          "geometries": 106,
+          "textures": 9
+        },
+        "tick": 102,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "mode": "play",
+        "heap": 47797321
+      }
+    },
+    {
+      "k": "garage1-2",
+      "v": {
+        "calls": 55,
+        "triangles": 94748,
+        "geometries": 39,
+        "textures": 9
+      }
+    }
+  ],
+  "errors": []
+}

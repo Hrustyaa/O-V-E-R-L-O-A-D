@@ -9,6 +9,7 @@ export class Pilot {
   private next = 0
   private reverse = 0
   private stuck = 0
+  private circling = 0
   private target = -1
   private last = idle()
   constructor(
@@ -76,9 +77,15 @@ export class Pilot {
     if (range < 2.4 && spinner) drive *= 0.61
     if (velocity < 0.52 && this.last.drive > 0.3 && !holding) this.stuck += cadence
     else this.stuck = 0
-    if (this.stuck > 52) {
+    // At close range two pilots can follow the same turning circle forever.
+    // Reuse the existing reverse manoeuvre if neither is lining up a strike.
+    if (tick >= this.reverse && !holding && range < 3.8 && Math.abs(err) > 0.6 && velocity > 0.6)
+      this.circling += cadence
+    else this.circling = 0
+    if (this.stuck > 52 || this.circling > 150) {
       this.reverse = tick + 40
       this.stuck = 0
+      this.circling = 0
     }
     if (tick < this.reverse || me.heat > 104) {
       drive = -0.85

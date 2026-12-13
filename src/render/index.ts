@@ -3,6 +3,10 @@ import { GpuTiming } from './timing'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { MatchConfig, ReplayFrame, RobotBlueprint, V } from '../shared'
+import { analyze } from '../workshop/graph'
+import { staticBalance, type VisionMode } from '../vision'
+import type { ImpactEvent } from '../shared'
+import { classifyImpact } from '../impactPresentation'
 import { Effects } from './effects'
 import { Materials } from './materials'
 import { Foundry } from './foundry'
@@ -11,6 +15,7 @@ import { H, PI } from './fabrication'
 export type { GarageOptions } from './rig'
 
 export interface DrawOptions {
+  strike?: ImpactEvent
   quality?: number
   shake?: number
   flashes?: boolean
@@ -30,12 +35,39 @@ const tmp = new T.Vector3(),
 const quat = new T.Quaternion()
 const clamp = T.MathUtils.clamp
 const iso = PI * 0.833
+// Fit all eight projected corners at the initial oblique angle. Keep this distance
+// while the operator orbits, so a change of angle never cancels manual zoom.
+function catalogFit(size: T.Vector3, aspect: number, fov: number, width: number) {
+  const sx = Math.sin(iso),
+    cz = Math.cos(iso),
+    sp = Math.sin(0.31),
+    cp = Math.cos(0.31)
+  const tan = Math.tan((fov * PI) / 360)
+  const span = width <= 1050 ? 0.365 : 0.435
+  let d = 0.22
+  for (const i of [-0.5, 0.5])
+    for (const j of [-0.5, 0.5])
+      for (const k of [-0.5, 0.5]) {
+        const x = i * size.x,
+          y = j * size.y,
+          z = k * size.z
+        const right = x * cz - z * sx,
+          flat = x * sx + z * cz
+        const depth = flat * cp + y * sp,
+          up = y * cp - flat * sp
+        d = Math.max(d, depth + Math.max(Math.abs(right) / (aspect * span), Math.abs(up) / 0.515) / tan)
+      }
+  return d
+}
 export class Stage {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(37, 1, 0.024, 146)
   private gfx: T.WebGLRenderer
   gpu?: GpuTiming
   private highlights?: ReturnType<typeof highlightPass>
+  visionMode: VisionMode = 'balance'
+  visionSelection?: string
+  visionHit?: ImpactEvent
   vectors = { velocity: true, forces: true, impacts: true }
   private mats = new Materials()
   private env: T.WebGLRenderTarget
@@ -53,6 +85,7 @@ export class Stage {
   private focus = new T.Vector3()
   private pan = new T.Vector3()
   private aim = 0
+  private chaseDistance = 6.45
   private snap = true
   private ray = new T.Raycaster()
   private w = 0
@@ -60,7 +93,6 @@ export class Stage {
   private quality = -1
   private lost = false
   private disposed = false
-  private lastTick = -1
   private shake = 0
   private lastPlayer = 0
   private finished = false
@@ -89,7 +121,7 @@ export class Stage {
     pmrem.dispose()
     this.scene.environment = this.env.texture
     this.scene.environmentIntensity = 0.29
-    this.scene.add(this.lines.mesh, this.fx.root)
+    this.scene.add(this.lines.root, this.fx.root)
     this.bind()
   }
   private bind() {
@@ -171,6 +203,10 @@ export class Stage {
       { ...opts, passive: false },
     )
   }
+  resetImpacts() {
+    this.fx.reset()
+    this.shake = 0
+  }
   private clear() {
     this.gpu?.clear()
     this.fx.reset()
@@ -180,9 +216,10 @@ export class Stage {
     for (const rig of this.rigs) rig.dispose()
     this.rigs = []
     this.pointer = undefined
-    this.lastTick = -1
     this.finished = false
     this.shake = 0
+    this.visionSelection = undefined
+    this.visionHit = undefined
     this.lines.reset()
     this.lines.finish()
   }
@@ -209,6 +246,17 @@ export class Stage {
     const rig = this.rigs[0]
     rig.rebuild(bp, options)
     if (reset) this.view('iso')
+    // Reuse the garage's receiving turntable. Only scale its footprint in catalog
+    // views. Leave the floor, lights, grid, collision sizes and model at world scale.
+    const platform = this.place.terrain.children.find(
+      (o) => o instanceof T.Mesh && o.receiveShadow && o.material === this.mats.base,
+    )
+    if (platform) {
+      const scale = options.catalog
+        ? Math.min(1, Math.max(0.18, Math.hypot(rig.size.x, rig.size.z) * 0.28))
+        : 1
+      platform.scale.set(scale, 1, scale)
+    }
     this.place.terrain.position.set(rig.center.x, rig.floor - 0.109, rig.center.z)
     if (this.place.grid) this.place.grid.visible = !!options.grid
   }
@@ -349,7 +397,7 @@ export class Stage {
         this.finishCamera(frame, player, dt)
         return
       }
-    } else this.gfx.toneMappingExposure = 0.93
+    } else this.gfx.toneMappingExposure = rig.garage.catalog ? 1.05 : 0.93
     const changed = this.cameraMode !== mode || this.lastPlayer !== player || this.finished
     this.finished = false
     if (changed) {
@@ -381,7 +429,8 @@ export class Stage {
     if (garage) {
       const fit = Math.max(0.44, rig.size.x, rig.size.z, rig.size.y * 1.25)
       distance = fit * Math.max(1.88, 3.04 / c.aspect) * this.zoom
-      if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
+      if (rig.garage.catalog) distance = catalogFit(rig.size, c.aspect, c.fov, this.w) * this.zoom
+      else if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
       if (rig.garage.autoRotate && !this.pointer && !options.paused) this.yaw += dt * 0.21
       target.copy(rig.center).add(this.pan)
       if (rig.bp.id === 'box')
@@ -391,19 +440,27 @@ export class Stage {
       this.place!.dust.rotation.y += dt * 0.004
     } else if (bot) {
       tmp.set(0, 0, 1).applyQuaternion(quat.fromArray(bot.q))
-      if (tmp.x * tmp.x + tmp.z * tmp.z > 0.02) this.aim = Math.atan2(tmp.x, tmp.z)
-      const speed = Math.hypot(...bot.v)
+      if (tmp.x * tmp.x + tmp.z * tmp.z > 0.18) this.aim = Math.atan2(tmp.x, tmp.z)
+      const strike = mode === 'follow' ? options.strike : undefined
+      if (strike && Math.hypot(strike.n[0], strike.n[2]) > 0.35) {
+        this.aim = Math.atan2(strike.n[2], -strike.n[0]) + 0.22
+        if (strike.p[0] * Math.sin(this.aim) + strike.p[2] * Math.cos(this.aim) > 0) this.aim += PI
+      }
+      const speed = Math.hypot(bot.v[0], bot.v[2])
       if (mode === 'follow') {
         if (!this.pointer) {
           const delta = this.aim - this.yaw
           this.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * (this.snap ? 1 : 1 - Math.exp(-6.2 * dt))
         }
         target.fromArray(bot.p).add(tmp.set(-Math.sin(this.yaw) * 0.96, 0.38, -Math.cos(this.yaw) * 0.96))
+        if (strike) target.lerp(tmp.fromArray(strike.p), 0.78)
       } else if (this.snap) target.fromArray(bot.p)
       else target.copy(this.focus).sub(local)
       target.add(this.pan)
       local.copy(this.pan)
-      distance = (mode === 'follow' ? 6.6 + Math.min(speed * 0.11, 1.48) : 6.8) * this.zoom
+      const desired = strike ? 4.8 : 6.45 + Math.min(speed * 0.12, 1.5)
+      this.chaseDistance += (desired - this.chaseDistance) * (this.snap ? 1 : 1 - Math.exp(-5 * dt))
+      distance = (mode === 'follow' ? this.chaseDistance : 6.8) * this.zoom
     }
     this.focus.lerp(target, this.snap || garage || mode === 'free' ? 1 : 1 - Math.exp(-16 * dt))
     const cp = Math.cos(this.pitch)
@@ -420,7 +477,7 @@ export class Stage {
         eye.z = clamp(eye.z, -13.5, 13.5)
       }
       eye.y = clamp(eye.y, 0.24, 16)
-      const k = (options.shake ?? 0.5) * this.shake
+      const k = options.paused || mode !== 'follow' ? 0 : (options.shake ?? 0.5) * this.shake
       eye.y += k * Math.sin(this.now * 0.057)
       eye.x += k * Math.cos(this.now * 0.037)
     }
@@ -439,38 +496,58 @@ export class Stage {
     const rig = this.rigs[player],
       garage = !this.place.theme
     const vision = !!(options.vision || rig.garage.vision),
-      xray = !!(options.xray || rig.garage.xray)
+      mode = vision ? (garage ? 'balance' : this.visionMode) : undefined,
+      xray = !!(options.xray || rig.garage.xray || mode === 'damage')
     this.lines.reset()
     if (garage) {
       rig.style(xray)
-      this.lines.rig(rig, undefined, vision, xray)
+      if (vision && !rig.support) rig.support = staticBalance(analyze(rig.bp))
     } else if (frame) {
       const t = clamp(options.alpha ?? 1, 0, 1)
       this.place.update(frame.hazards, options.prev?.hazards, t, frame.tick)
       for (let i = 0; i < frame.robots.length; i++) {
         const bot = frame.robots[i],
           visible = i === player
-        this.rigs[i]?.update(bot, options.prev?.robots[i], t, xray && visible)
-        if (visible) this.lines.rig(this.rigs[i], bot, vision, xray, this.vectors)
+        this.rigs[i]?.update(
+          bot,
+          options.prev?.robots[i],
+          t,
+          xray && visible,
+          visible ? options.strike?.part : undefined,
+        )
       }
-      if (frame.tick !== this.lastTick) {
-        this.shake *= Math.exp(-Math.max(0, frame.tick - this.lastTick) * 0.22)
-        for (const ev of frame.events)
-          if (ev.robot === player && ev.tick > this.lastTick)
-            this.shake = Math.max(this.shake, Math.min(0.33, ev.impulse * 0.00053))
-        this.lastTick = frame.tick
+      if (!options.paused) {
+        this.shake *= Math.exp(-dt * 24)
+        for (const ev of frame.events) {
+          if (ev.robot !== player) continue
+          const { band, critical } = classifyImpact(ev)
+          const kick =
+            band === 'heavy'
+              ? 0.285
+              : critical
+                ? 0.16
+                : band === 'medium'
+                  ? 0.089
+                  : band === 'light'
+                    ? 0.012
+                    : 0
+          this.shake = Math.max(this.shake, kick)
+        }
       }
-      if (vision && this.vectors.impacts)
-        for (const ev of this.fx.contacts)
-          if (ev.robot === player)
-            this.lines.arrow(
-              point.fromArray(ev.p),
-              tmp.fromArray(ev.n).multiplyScalar(ev.impulse / 250),
-              0xff4b29,
-            )
     } else return
-    this.lines.finish()
     this.setCamera(frame, options, dt, player)
+    this.lines.rig(
+      rig,
+      garage ? undefined : frame?.robots[player],
+      mode,
+      xray,
+      this.camera,
+      this.h,
+      this.vectors,
+      garage ? undefined : this.visionSelection,
+      this.visionHit?.robot === player ? this.visionHit : undefined,
+    )
+    this.lines.finish()
     if (!garage && frame) {
       const tick = options.prev
         ? T.MathUtils.lerp(options.prev.tick, frame.tick, options.alpha ?? 1)

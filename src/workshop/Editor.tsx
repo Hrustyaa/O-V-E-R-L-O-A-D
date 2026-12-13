@@ -8,6 +8,8 @@ import {
   Layers,
   Link2,
   Redo2,
+  ChevronRight,
+  ShoppingCart,
   RotateCw,
   Save,
   Trash2,
@@ -18,7 +20,8 @@ import { parts } from '../content'
 import type { PartDefinition, PartInstance, RobotBlueprint, V } from '../shared'
 import { useBay } from './context'
 import { Catalog, requirement } from './Catalog'
-import { Stats } from './Stats'
+import { Changes, Stats } from './Stats'
+import { activeMounts, alternatives, samePosition } from './mounts'
 import { check } from './check'
 import { decals, finishes, GRID, islands, MAX_PARTS, SANDBOX_PARTS } from './graph'
 import {
@@ -35,32 +38,74 @@ import {
 } from './placement'
 import type { History } from './history'
 import { uid } from './ledger'
-import { battleBlueprint } from './economy'
+import { battleBlueprint, missing } from './economy'
 
-type Props = { history: History; publish: (bp: RobotBlueprint) => void; vision: boolean; xray: boolean }
+type Props = {
+  onPreview: (value: boolean) => void
+  history: History
+  publish: (bp: RobotBlueprint) => void
+  vision: boolean
+  xray: boolean
+}
 type Drag = { id: number; part: PartInstance; x: number; y: number; fromCatalog: boolean; started: boolean }
 const angles = ['iso', 'top', 'front', 'side', 'bottom', 'inside'] as const
 const colors = ['#ff5b16', '#ee252d', '#27bddc', '#efc244', '#e8e9e5', '#2b353e', '#81ae6a']
 const axes = ['X', 'Y', 'Z']
 
-export function Editor({ history, publish, vision, xray }: Props) {
-  const { profile, bp, stage, t, lang, run, edit, notice } = useBay()
+export function Editor({ history, publish, vision, xray, onPreview }: Props) {
+  const { profile, bp, stage, t, lang, run, edit, notice, partType, go } = useBay()
   const ru = lang === 'ru'
   const [selected, select] = useState<string[]>([])
   const [hidden, hide] = useState<string[]>([])
   const [reflect, mirror] = useState(false)
   const [grid, setGrid] = useState(true)
-  const [ghost, setGhost] = useState<Ghost>()
+  const [ghost, setGhost] = useState<Ghost | undefined>(() =>
+    partType && parts[partType]
+      ? {
+          moving: false,
+          part: initialPlacement(bp, component(partType), undefined, false, profile.demo),
+        }
+      : undefined,
+  )
+  const previewing = !!ghost
+  useEffect(() => {
+    onPreview(previewing)
+    return () => onPreview(false)
+  }, [previewing, onPreview])
   const [name, setName] = useState(bp.name)
   const [view, setView] = useState<(typeof angles)[number]>('iso')
   const drag = useRef<Drag | null>(null)
-  const current = useRef<Ghost | undefined>(undefined)
+  const current = useRef<Ghost | undefined>(ghost)
   const live = useMemo(() => battleBlueprint(profile, bp), [profile, bp])
   const active = bp.parts.find((p) => p.id === selected[0])
   const target = ghost?.part ?? active
   const info = target && parts[target.type]
-  const next = ghost ? proposed(bp, ghost, reflect) : bp
+  const next = useMemo(() => (ghost ? proposed(bp, ghost, reflect) : bp), [bp, ghost, reflect])
   const issue = ghost && placementError(next, ghost, reflect, profile.demo)
+  const shortage = target ? (missing(profile, next)[target.type] ?? 0) : 0
+  // Alternatives depend on rotation, the assembly and the preferred anchor.
+  // The snapped cursor position is only used for the current mark below.
+  const candidates = useMemo(
+    () => (ghost ? alternatives(bp, ghost, reflect, profile.demo, active?.id) : []),
+    [bp, ghost?.part.id, ghost?.part.rot, ghost?.moving, reflect, profile.demo, active?.id],
+  )
+  const mounts = useMemo(() => {
+    if (!ghost) return []
+    const primary = issue ? [] : activeMounts(next, previewParts(ghost, reflect))
+    return [
+      ...primary,
+      ...candidates
+        .filter(
+          (c) => !samePosition(c.position, ghost.part.p) && !primary.some((p) => samePosition(p.p, c.mark.p)),
+        )
+        .map((c) => c.mark),
+    ]
+  }, [next, ghost, reflect, issue, candidates])
+  const first = mounts.find((m) => m.active)
+  const axis = first?.axis.findIndex((n) => n !== 0)
+  const currentIndex = ghost ? candidates.findIndex((c) => samePosition(c.position, ghost.part.p)) : -1
+  const nextFit = candidates.length ? candidates[(currentIndex + 1) % candidates.length] : undefined
+  const canCycle = ghost && nextFit && !samePosition(nextFit.position, ghost.part.p)
 
   function preview(g?: Ghost) {
     current.current = g
@@ -122,7 +167,7 @@ export function Editor({ history, publish, vision, xray }: Props) {
     hide([])
   }
   async function save() {
-    if (ghost) return notice('apply')
+    if (ghost) return notice('pendingFit')
     const updated = {
       ...bp,
       id: profile.saved.some((p) => p.id === bp.id) ? bp.id : uid(),
@@ -149,8 +194,9 @@ export function Editor({ history, publish, vision, xray }: Props) {
       xray,
       preview: ghost ? previewParts(ghost, reflect) : [],
       invalid: !!issue,
+      mounts,
     })
-  }, [stage, selected, hidden, live, grid, ghost, reflect, issue, vision, xray])
+  }, [stage, selected, hidden, live, grid, ghost, reflect, issue, vision, xray, mounts])
 
   function fromCatalog(d: PartDefinition, e: ReactPointer<HTMLButtonElement>) {
     if (e.button !== 0) return
@@ -305,7 +351,7 @@ export function Editor({ history, publish, vision, xray }: Props) {
           {next.parts.length} / {profile.demo ? SANDBOX_PARTS : MAX_PARTS}
         </small>
       </div>
-      <aside className="ovw-right ovw-panel ovw-inspector">
+      <aside className={'ovw-right ovw-panel ovw-inspector' + (ghost ? ' ovw-preview' : '')}>
         <div className="ovw-row">
           <input
             value={name}
@@ -316,7 +362,7 @@ export function Editor({ history, publish, vision, xray }: Props) {
               if (name.trim() && name.trim() !== bp.name) edit({ ...bp, name: name.trim() })
             }}
           />
-          <button title={t('save')} onClick={save}>
+          <button title={t('save')} disabled={!!ghost} onClick={save}>
             <Save size={17} />
           </button>
         </div>
@@ -338,7 +384,50 @@ export function Editor({ history, publish, vision, xray }: Props) {
                 </button>
               </div>
             )}
-            {issue && <p className="ovw-alert">{t(issue)}</p>}
+            {ghost && (
+              <div className="ovw-mount">
+                <div>
+                  {issue ? (
+                    <p role="status" className="ovw-alert">
+                      {t(issue)}
+                    </p>
+                  ) : (
+                    <span role="status">
+                      <Link2 size={14} />
+                      {first && axis !== undefined && axis >= 0
+                        ? (ru ? 'Ось монтажа' : 'Mount axis') +
+                          ' ' +
+                          (first.axis[axis] > 0 ? '+' : '−') +
+                          axes[axis]
+                        : ru
+                          ? 'Установка доступна'
+                          : 'Ready to fit'}
+                    </span>
+                  )}
+                  {canCycle && (
+                    <button
+                      onClick={() => setGeometry({ ...ghost.part, p: nextFit.position })}
+                      title={ru ? 'Следующее подходящее крепление' : 'Next available mount'}
+                    >
+                      {ru ? 'Другое' : 'Next'}
+                      <ChevronRight size={14} />
+                    </button>
+                  )}
+                </div>
+                {!!shortage && (
+                  <span className="ovw-needed">
+                    {t('missing')} ×{shortage} · {shortage * info.price} CR ·{' '}
+                    {ru ? 'оплата в гараже' : 'buy in garage'}
+                  </span>
+                )}
+              </div>
+            )}
+            {!ghost && !!shortage && (
+              <button className="ovw-needed ovw-wide" onClick={() => go('shop', target.type)}>
+                <ShoppingCart size={15} />
+                {t('missing')} ×{shortage} · {t('shop')}
+              </button>
+            )}
             {!ghost && (
               <div className="ovw-row">
                 <button title={t('duplicate')} onClick={() => start(target)}>
@@ -361,6 +450,7 @@ export function Editor({ history, publish, vision, xray }: Props) {
                 </button>
               </div>
             )}
+            {ghost && !issue && <Changes from={bp} to={next} preview />}
             <h5>
               {t('shift')} / {t('rotate')}
               <em>0.25 {t('m')}</em>
@@ -370,12 +460,13 @@ export function Editor({ history, publish, vision, xray }: Props) {
                 <button onClick={() => setGeometry(axisStep(target, k, -1))}>−{axis}</button>
                 <b>{target.p[k]}</b>
                 <button onClick={() => setGeometry(axisStep(target, k, 1))}>+{axis}</button>
-                <button onClick={() => setGeometry(spin(target, k))}>
+                <button title={t('rotate') + ' ' + axis} onClick={() => setGeometry(spin(target, k))}>
                   <RotateCw size={13} />
                   {axis}
                 </button>
               </div>
             ))}
+
             <div className="ovw-colors">
               {colors.map((color) => (
                 <button
@@ -476,7 +567,7 @@ export function Editor({ history, publish, vision, xray }: Props) {
             </div>
           </>
         )}
-        <Stats robot={next} compact={!!target} expanded={vision} />
+        {(!ghost || vision) && <Stats robot={next} compact={!!target} expanded={vision} />}
       </aside>
       <div className="ovw-hint">{t(ghost ? 'placing' : 'movement')}</div>
     </>

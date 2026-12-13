@@ -22,7 +22,8 @@ export interface BayState extends WorkshopProps {
   profile: Profile
   t: Translate
   tab: Tab
-  go: (target: Tab) => void
+  go: (target: Tab, partType?: string) => void
+  partType?: string
   edit: (bp: RobotBlueprint) => void
   notice: (term: Term) => void
   run: (action: (p: Profile) => void, term?: Term) => Promise<boolean>

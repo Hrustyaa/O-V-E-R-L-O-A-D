@@ -1,3 +1,4 @@
+import { copyMeasurements } from './measurements'
 import R from '@dimforge/rapier3d-compat'
 import { parts } from '../content'
 import { connections, islands } from '../workshop/graph'
@@ -277,6 +278,7 @@ export class Component {
         state.q = state.jaws[0].q
       }
     }
+    if (this.live && (s.load || s.thrust)) copyMeasurements(s, state)
     return state
   }
 }

@@ -1,3 +1,7 @@
+import { FocusStrike } from './Strike'
+import { PhysicsVision } from './PhysicsVision'
+import { classifyImpact } from '../impactPresentation'
+import './combat.css'
 import { Target } from './Target'
 import { useEffect, useState } from 'react'
 import {
@@ -19,7 +23,7 @@ import { keyName } from '../input'
 import { challenges } from '../sim/challenges'
 import type { ReplayFrame, RobotBlueprint, RobotRuntime } from '../shared'
 import { useGame, useText, format, Go, Emblem } from './Common'
-import { speedOf, rpmOf, sample, exportData, type Recording } from '../replay'
+import { speedOf, sample, exportData, type Recording } from '../replay'
 import { extent } from '../workshop/graph'
 
 function weaponInfo(bp: RobotBlueprint, robot: RobotRuntime) {
@@ -64,22 +68,31 @@ export function DamageMap({ record }: { record: Recording }) {
 }
 function Graphs({ a, b, index }: { a: ReplayFrame[]; b?: ReplayFrame[]; index: number }) {
   const labels = ['m/s', 'RPM', 'kJ', '°C', 'N·s']
-  const points = a.slice(-120).map((f) => sample(f, index)),
-    other =
-      b
-        ?.slice(0, Math.min(a.length, b.length))
-        .slice(-120)
-        .map((f) => sample(f)) ?? []
+  // Align recorded time, since a detach inserts an extra key in just one run.
+  const end = a.at(-1)?.tick ?? 0,
+    start = Math.max(0, end - 720)
+  const points = a
+    .slice(-121)
+    .filter((f) => f.tick >= start)
+    .map((f) => sample(f, index))
+  const other = b?.filter((f) => f.tick >= start && f.tick <= end).map((f) => sample(f)) ?? []
+  const last = points.at(-1),
+    ref = other.at(-1)
   return (
     <div className="graphs">
       {labels.map((l, i) => {
         const chart = (p: number[][]) =>
-          p.map((v, j) => [(j / 119) * 160, 27 - (v[i + 1] * 25) / max].join(',')).join(' ')
+          p.map((v) => [((v[0] * 60 - start) / 720) * 160, 27 - (v[i + 1] * 25) / max].join(',')).join(' ')
         const max = Math.max(0.01, ...[...points, ...other].map((p) => p[i + 1]))
         return (
           <div key={l}>
             <div>
-              {l} <b>{points.at(-1)?.[i + 1].toFixed(1)}</b>
+              {l} <b>{last?.[i + 1].toFixed(1)}</b>
+              {b && (
+                <span>
+                  Δ {last && ref && last[0] === ref[0] ? (last[i + 1] - ref[i + 1]).toFixed(2) : '—'}
+                </span>
+              )}
             </div>
             <svg viewBox="0 0 160 29">
               <polyline points={chart(points)} stroke="#87e8ff" fill="none" strokeWidth="1.8" />
@@ -88,107 +101,6 @@ function Graphs({ a, b, index }: { a: ReplayFrame[]; b?: ReplayFrame[]; index: n
           </div>
         )
       })}
-    </div>
-  )
-}
-function Metrics() {
-  const g = useGame(),
-    t = useText(),
-    bot = g.frame.robots[g.focus],
-    bp = g.config.robots[g.focus]
-  const [selection, choose] = useState(0)
-  const module = bp.parts[selection] ?? bp.parts[0],
-    r = bot.parts.find((p) => p.id === module.id)!
-  const toggle = (k: keyof typeof g.stage.vectors) => {
-    g.stage.vectors[k] = !g.stage.vectors[k]
-    g.onUpdate()
-  }
-  const broken = bot.connections.filter((c) => (c.a === r.id || c.b === r.id) && c.health <= 0)
-  return (
-    <div className="metrics glass">
-      <h3>
-        {g.vision ? 'Physics Vision' : ''}
-        {g.vision && g.xray ? ' + ' : ''}
-        {g.xray ? 'X-Ray' : ''}
-      </h3>
-      <div>
-        {bot.mass.toFixed(1)} kg · g {g.frame.gravity.toFixed(2)} m/s²
-      </div>
-      <div>COM {bot.com.map((n) => n.toFixed(2)).join(' / ')} m</div>
-      {g.vision && (
-        <>
-          <button
-            className="layer blue"
-            aria-pressed={g.stage.vectors.velocity}
-            onClick={() => toggle('velocity')}
-          >
-            ↗ 1 m ↔ 5 m/s
-          </button>
-          <button
-            className="layer orange"
-            aria-pressed={g.stage.vectors.forces}
-            onClick={() => toggle('forces')}
-          >
-            ↗ 1 m ↔ 1 kN
-          </button>
-          <button
-            className="layer red"
-            aria-pressed={g.stage.vectors.impacts}
-            onClick={() => toggle('impacts')}
-          >
-            ↗ 1 m ↔ 250 N·s
-          </button>
-        </>
-      )}
-      <select
-        value={selection}
-        aria-label={t('Деталь', 'Part')}
-        onChange={(e) => {
-          choose(+e.target.value)
-          e.currentTarget.blur()
-        }}
-      >
-        {bp.parts.map((p, i) => (
-          <option key={p.id} value={i}>
-            {p.id} {parts[p.type][g.options.lang]}
-          </option>
-        ))}
-      </select>
-      <div>
-        {Math.round(100 * r.hp)}% · {r.temp.toFixed(0)}°C · {r.rpm.toFixed(0)} RPM
-      </div>
-      <div>
-        {t('Опора', 'Load')} {r.load.toFixed()} N · {t('Тяга', 'Thrust')} {r.thrust.toFixed()} N
-      </div>
-      <p>
-        {r.detached
-          ? t('Отрыв', 'Detached')
-          : !r.function
-            ? t('Отказ', 'Failed')
-            : !bot.energy
-              ? t('Нет питания', 'No power')
-              : r.active
-                ? t('Активна', 'Active')
-                : t('Ожидание', 'Idle')}{' '}
-        · {Math.round(100 * r.function)}%
-      </p>
-      {g.xray && (
-        <div className="blue">
-          {t('Питание', 'Power')} {(bot.power / 1000).toFixed(1)} kW ·{' '}
-          {bp.parts
-            .filter(
-              (part, i) =>
-                parts[part.type].cat === 'battery' && !bot.parts[i].detached && bot.parts[i].function > 0,
-            )
-            .map((p) => p.id)
-            .join(' ') || '—'}
-        </div>
-      )}
-      {broken.map((c) => (
-        <div key={c.id} className="red">
-          × {c.id}
-        </div>
-      ))}
     </div>
   )
 }
@@ -205,9 +117,18 @@ function ReplayControls({ back }: { back: () => void }) {
         max={a.at(-1)!.tick}
         step={1}
         value={g.tick}
+        onKeyDown={(e) => {
+          // The controller ignores input fields. Retain timeline navigation after seeking.
+          if (e.repeat || e.ctrlKey || e.metaKey) return
+          for (const action of ['vision', 'xray'] as const)
+            if (e.code === g.options.keys[action]) {
+              e.preventDefault()
+              g.act(action)
+              return
+            }
+        }}
         onChange={(e) => {
-          g.tick = +e.target.value
-          g.pause(true)
+          g.scrub(+e.target.value)
         }}
       />
       <div className="actions">
@@ -219,7 +140,7 @@ function ReplayControls({ back }: { back: () => void }) {
           className="btn hot"
           aria-label="Play / pause"
           onClick={() => {
-            if (g.tick >= a.at(-1)!.tick) g.tick = a[0].tick
+            if (g.tick >= a.at(-1)!.tick) g.scrub(a[0].tick)
             g.pause(!g.paused)
           }}
         >
@@ -233,7 +154,7 @@ function ReplayControls({ back }: { back: () => void }) {
             className={'btn ' + (g.rate === speed ? 'lit' : '')}
             key={speed}
             onClick={() => {
-              g.rate = speed
+              g.setRate(speed)
               g.onUpdate()
             }}
           >
@@ -307,17 +228,25 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
   const flyer = bp.parts.some((p) => parts[p.type].cat === 'thrust' && p.type !== 'booster')
   if (g.photo && (!paused || replay)) return null
   const hit = g.latestHit
-  const lost = g.recording?.recent
-    .flatMap((f) => f.events)
-    .reverse()
-    .find((e) => e.kind === 'detach' && e.robot === player && g.tick - e.tick < 112)
-  const lostPart = lost && c.robots[player].parts.find((p) => p.id === lost.part)
+  const notice = g.notice
+  const alert =
+    notice && notice.event.robot === focus && g.tick >= notice.event.tick && g.tick - notice.event.tick < 78
+      ? notice
+      : undefined
+  const lostPart = alert && bp.parts.find((p) => p.id === alert.event.part)
+  const rotor = bp.parts.find((p) => parts[p.type].cat === 'rotor')
+  const shaft = rotor && me.parts.find((p) => p.id === rotor.id)
   const affected = weaponInfo(bp, me)
   const weapon = bp.parts.find((x) => ['weapon', 'rotor'].includes(parts[x.type].cat))
   const spectate = !replay && !!f.robots[player].out
   return (
     <div className="match">
-      {choice !== undefined && !g.xray && !g.vision && !paused && <Target index={choice} />}
+      {replay && g.highlight && !g.vision && !g.xray && g.highlight.event.robot === focus && (
+        <FocusStrike info={g.highlight} />
+      )}
+      {choice !== undefined && !(replay && g.highlight) && !g.xray && !g.vision && !paused && (
+        <Target index={choice} />
+      )}
       <div className="hud-head">
         <div className="minilogo">
           {replay ? 'Engineering Replay' : task ? task[g.options.lang] : a.variant} <em>//</em>{' '}
@@ -368,7 +297,15 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
           </div>
           {charts && (
             <div className="glass">
-              {compare && <small className="orange">B · {compare.config.robots[0].name}</small>}
+              {compare && (
+                <div className="lab-runs">
+                  <span>A · {bp.name}</span>
+                  <span>B · {compare.config.robots[0].name}</span>
+                  <small>
+                    Δ A − B · {((allFrames.at(-1)?.tick ?? 0) / 60).toFixed(2)} {t('с', 's')}
+                  </small>
+                </div>
+              )}
               <Graphs a={allFrames} b={compare?.frames} index={player} />
             </div>
           )}
@@ -381,7 +318,7 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
           {task.id === 13 && <kbd>{keyName(keys.gravity)}</kbd>}
         </div>
       )}
-      {(g.vision || g.xray) && <Metrics />}
+      {(g.vision || g.xray) && <PhysicsVision key={focus} />}
       <div className={'vitals glass ' + (replay ? 'raised' : '')}>
         <Layout bp={bp} bot={me} />
         <div>
@@ -391,7 +328,9 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
             <i>
               <s style={{ width: Math.min(100, (100 * me.energy) / (me.capacity || 1)) + '%' }} />
             </i>
-            {Math.round(me.energy / 1000)} kJ
+            <span className={me.energy < me.capacity * 0.15 ? 'red' : ''}>
+              {Math.round(me.energy / 1000)} kJ
+            </span>
           </div>
           <div className="meter heat">
             <Thermometer />
@@ -405,12 +344,32 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
       <div className={'speed ' + (replay ? 'raised' : '')}>
         <b>{Math.round(speedOf(f, focus) * 3.6)}</b> KM/H
         <div>
-          {rpmOf(f, focus).toFixed(0)} RPM {flyer && ' · ' + me.p[1].toFixed(1) + ' m'}
+          {shaft && !shaft.detached
+            ? Math.round(Math.abs(shaft.rpm)) + ' RPM'
+            : shaft
+              ? t('РОТОР ОТДЕЛЁН', 'ROTOR LOST')
+              : flyer
+                ? 'ALT'
+                : t('ХОД', 'DRIVE')}{' '}
+          {flyer && ' · ' + me.p[1].toFixed(1) + ' m'}
         </div>
       </div>
-      {lostPart && !replay && (
-        <div className="lost">
-          {t('Отрыв', 'Detached')} · {parts[lostPart.type][g.options.lang]}
+      {alert && lostPart && !replay && !g.vision && !g.xray && (
+        <div key={alert.event.id} className="lost combat-alert">
+          <b>
+            {alert.kind === 'weapon'
+              ? t('Оружие потеряно', 'Weapon lost')
+              : alert.kind === 'drive'
+                ? t('Привод повреждён', 'Drive damaged')
+                : alert.kind === 'heat'
+                  ? t('Перегрев', 'Overheating')
+                  : alert.kind === 'core'
+                    ? t('Нокаут', 'Knockout')
+                    : alert.event.kind === 'detach'
+                      ? t('Отрыв', 'Detached')
+                      : t('Отказ', 'Failure')}
+          </b>
+          {lostPart.id} · {parts[lostPart.type][g.options.lang]}
         </div>
       )}
       {g.tick > 55 && affected && (
@@ -420,15 +379,37 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
         </div>
       )}
       {network && <div className="toast">{network}</div>}
-      {hit && g.tick - hit.tick < 55 && g.tick >= hit.tick && hit.impulse > 30 && (
-        <div className="impact">
-          {Math.round(hit.impulse)} N·s {hit.kind === 'detach' ? '// ' + hit.part : ''}
-        </div>
+      {hit &&
+        !(replay && g.highlight) &&
+        hit.robot === focus &&
+        !g.vision &&
+        !g.xray &&
+        g.tick - hit.tick < 44 &&
+        g.tick >= hit.tick &&
+        classifyImpact(hit).band === 'heavy' && (
+          <div key={hit.id} className="impact combat-hit">
+            <strong>{t('Сильный удар', 'Heavy impact')}</strong>
+            {Math.round(hit.impulse)} N·s {hit.kind === 'detach' ? '// ' + hit.part : ''}
+          </div>
+        )}
+      {g.delay > 0 && (
+        <>
+          <div className="countdown">{Math.ceil(g.delay)}</div>
+          <div className="entry-line">
+            <b>{bp.name}</b> · {me.mass.toFixed(0)} kg {weapon && ' / ' + parts[weapon.type][g.options.lang]}
+            <span>
+              {t(
+                'Выведите соперника из строя или победите по очкам',
+                'Disable your opponent or win on points',
+              )}
+            </span>
+          </div>
+        </>
       )}
-      {g.delay > 0 && <div className="countdown">{Math.ceil(g.delay)}</div>}
       {me.immobilized > 1 && !me.out && (
         <div className="danger">
-          {t('Нет тяги', 'Drive lost')} · {Math.ceil(10 - me.immobilized)} s
+          {me.energy <= 0 ? t('Нет энергии', 'No energy') : t('Нет движения', 'Immobile')} ·{' '}
+          {Math.ceil(10 - me.immobilized)} s
         </div>
       )}
       {spectate && (
