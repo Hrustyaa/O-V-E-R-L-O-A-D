@@ -4,17 +4,20 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Dent, PartInstance, PartState, RobotBlueprint, RobotRuntime, V, Wear } from '../shared'
 import { parts } from '../content'
+import type { PosePart } from '../replay'
 import { analyze, extent } from '../workshop/graph'
 import type { Foot } from '../workshop/stability'
 import { balance, staticBalance, stateOf, vectorScale, type VisionMode } from '../vision'
 import { measurements } from '../sim/measurements'
 import type { ImpactEvent } from '../shared'
 import { H, TAU } from './fabrication'
-import { machinePart, sides, bearing } from './machines'
+import { machinePart, sides, bearing, paintFor } from './machines'
 import { Materials } from './materials'
 import { interpolate } from './foundry'
+import { TrackMotion } from './track'
 
 export interface GarageOptions {
+  diagnostics?: ReadonlyMap<string, T.Material>
   catalog?: boolean
   mounts?: { p: V; axis: V; active: boolean }[]
   selected?: string[]
@@ -30,6 +33,24 @@ export interface GarageOptions {
   vision?: boolean
 }
 const localQ = new T.Quaternion()
+const axleX = new T.Vector3(1, 0, 0),
+  axleY = new T.Vector3(0, 1, 0)
+
+// The six-tick recorder can sample more than half a turn apart. Infer only
+// the missing *whole turns* from measured angular velocity; the actual angles
+// and world-space poses of both endpoints stay authoritative.
+function travel(p: PosePart, old: PartState, span: number) {
+  const delta = p.angle - old.angle
+  const expected = ((old.rpm + (p.nextRpm ?? p.rpm)) * span * Math.PI) / 60
+  return delta + TAU * Math.round((expected - delta) / TAU)
+}
+// A linear change of measured RPM is a quadratic change of phase. Bound
+// the slope so a sparse sample around a hit cannot invent an extra reversal.
+function phase(p: PosePart, old: PartState, span: number, advance: number, t: number) {
+  const limit = Math.abs(advance)
+  const slope = ((old.rpm - (p.nextRpm ?? p.rpm)) * span * Math.PI) / 60
+  return t * (advance + (1 - t) * T.MathUtils.clamp(slope, -limit, limit))
+}
 const p3 = (v: V) => new T.Vector3(...v)
 const tmp = new T.Vector3(),
   impact = new T.Vector3(),
@@ -105,15 +126,19 @@ function sameDents(a: Dent[], b: Dent[]) {
 class Piece {
   root = new T.Group()
   meshes: T.Mesh[] = []
+  track?: TrackMotion
+  detached = false
   private dents = pristine
   mount?: T.Mesh
   contour?: T.LineSegments<T.EdgesGeometry, T.LineBasicMaterial>
+  private secondJaw?: Piece['contour']
   constructor(
     public key: string,
     public data: PartInstance,
     color: string,
     private mats: Materials,
     detail: boolean,
+    animated: boolean,
   ) {
     const jaw = data.type === 'arm' || data.type === 'claw'
     if (parts[data.type].cat === 'rotor') {
@@ -124,7 +149,7 @@ class Piece {
     this.root.name = data.id
     this.root.userData.part = data.id
     for (const hand of jaw ? sides : [0]) {
-      const mesh = new T.Mesh(machinePart(data, color, detail, hand), mats.base)
+      const mesh = new T.Mesh(machinePart(data, color, detail, hand, animated), mats.base)
       mesh.receiveShadow = mesh.castShadow = true
       mesh.userData.part = data.id
       mesh.userData.hand = hand
@@ -132,6 +157,15 @@ class Piece {
       if (jaw) mesh.position.set(hand * size[0] * 0.42, 0, size[2] * 0.45)
       this.root.add(mesh)
       this.meshes.push(mesh)
+    }
+    if (animated && parts[data.type].cat === 'track') {
+      this.track = new TrackMotion(data, paintFor(data, color), detail, mats.base)
+      for (const mesh of [this.track.rollers, this.track.shoes]) {
+        mesh.userData.part = data.id
+        mesh.receiveShadow = true
+        this.root.add(mesh)
+        this.meshes.push(mesh)
+      }
     }
   }
   edit(p: PartInstance) {
@@ -146,6 +180,19 @@ class Piece {
   // Keep manufactured seams stable through deformations and reverse replay.
   // Rebuilding EdgesGeometry hashes every triangle, even for a single local dent.
   prepareContour() {
+    if (this.meshes[0].userData.hand) {
+      // The two gripper meshes have independent Rapier poses and pivots.
+      const lineFor = (mesh: T.Mesh) => {
+        const line = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 37), this.mats.outline)
+        line.renderOrder = 3
+        line.visible = false
+        mesh.add(line)
+        return line
+      }
+      this.contour = lineFor(this.meshes[0])
+      this.secondJaw = lineFor(this.meshes[1])
+      return
+    }
     const g = this.meshes[0].geometry
     const original = g.userData.pos
     const source = original
@@ -158,6 +205,42 @@ class Piece {
     this.root.add(line)
     this.contour = line
   }
+  private surface(
+    wear: Wear | undefined,
+    xray: boolean,
+    selected: boolean,
+    hot: boolean,
+    ghost?: boolean,
+    garage = false,
+  ) {
+    const m = this.mats
+    if (ghost !== undefined) return ghost ? m.error : m.ghost
+    if (garage && wear?.detached) return m.error
+    const failed = wear && (wear.hp < 0.15 || wear.function <= 0)
+    if (xray && !wear?.detached) {
+      if (selected) return m.xraySelection
+      if (failed) return m.xrayFault
+      switch (parts[this.data.type].cat) {
+        case 'armor':
+        case 'frame':
+        case 'wheel':
+        case 'track':
+          return m.xray
+        case 'core':
+          return m.xrayCore
+        case 'battery':
+          return m.xrayCell
+        case 'motor':
+        case 'thrust':
+        case 'joint':
+          return m.xrayDrive
+        default:
+          return m.xrayTool
+      }
+    }
+    if (selected && !wear?.detached) return m.selected
+    return failed ? m.worn : hot ? m.hot : m.base
+  }
   skin(
     wear: Wear | undefined,
     xray: boolean,
@@ -166,54 +249,57 @@ class Piece {
     ghost?: boolean,
     garage = false,
     angle = 0,
+    diagnostic?: T.Material,
   ) {
-    const { cat, size } = parts[this.data.type]
+    const { size } = parts[this.data.type]
     const m = this.mats
-    const mat =
-      ghost !== undefined
-        ? ghost
-          ? m.error
-          : m.ghost
-        : selected
-          ? m.selected
-          : garage && wear?.detached
-            ? m.error
-            : xray && ['armor', 'frame', 'wheel', 'track'].includes(cat)
-              ? m.xray
-              : wear && (wear.hp < 0.15 || wear.function <= 0)
-                ? m.worn
-                : xray
-                  ? cat === 'battery'
-                    ? m.glow
-                    : cat === 'core'
-                      ? m.selected
-                      : m.base
-                  : hot
-                    ? m.hot
-                    : m.base
+    this.detached = !!wear?.detached
+    if (diagnostic instanceof T.MeshStandardMaterial && !diagnostic.map) {
+      diagnostic.map = diagnostic.emissiveMap = m.base.map
+      diagnostic.normalMap = m.base.normalMap
+      diagnostic.normalScale.copy(m.base.normalScale)
+    }
+    const mat = diagnostic ?? this.surface(wear, xray, selected, hot, ghost, garage)
     const dents = wear?.dents ?? pristine
     const changed = !sameDents(this.dents, dents)
     for (const mesh of this.meshes) {
-      if (changed && !mesh.userData.hand) indent(mesh.geometry, dents, Math.min(...size))
+      if (changed && !mesh.userData.hand && !(mesh instanceof T.InstancedMesh))
+        indent(mesh.geometry, dents, Math.min(...size))
       mesh.material = mat
       mesh.castShadow = !mat.transparent
+      mesh.renderOrder =
+        mat === m.xray ? 1 : mat === m.xrayCore || mat === m.xrayCell ? 3 : mat.transparent ? 2 : 0
       if (mesh.userData.hand) mesh.rotation.y = mesh.userData.hand * angle
     }
     if (changed) {
       this.dents = dents.length ? dents.slice() : pristine
-      if (this.contour) indent(this.contour.geometry, dents, Math.min(...size))
+      if (this.contour && !this.secondJaw) indent(this.contour.geometry, dents, Math.min(...size))
     }
-    const outlined = mat === m.xray || mat === m.ghost || mat === m.error || selected
-    if (outlined && !this.contour && this.meshes.length === 1) this.prepareContour()
+    const outlined =
+      mat === m.xray ||
+      mat === m.xrayTool ||
+      mat === m.ghost ||
+      mat === m.error ||
+      (selected && !this.detached)
+    if (outlined && !this.contour) this.prepareContour()
     if (this.contour) this.contour.visible = outlined
-    if (this.mount) this.mount.material = mat
+    if (this.secondJaw) this.secondJaw.visible = outlined
+    if (this.mount) {
+      this.mount.material = mat
+      this.mount.castShadow = !mat.transparent
+      this.mount.renderOrder = this.meshes[0].renderOrder
+    }
   }
   dispose() {
     this.contour?.geometry.dispose()
+    this.secondJaw?.geometry.dispose()
     this.mount?.removeFromParent()
     this.mount?.geometry.dispose()
     this.root.removeFromParent()
-    for (const mesh of this.meshes) mesh.geometry.dispose()
+    for (const mesh of this.meshes) {
+      if (mesh instanceof T.InstancedMesh) mesh.dispose()
+      mesh.geometry.dispose()
+    }
   }
 }
 
@@ -232,6 +318,7 @@ export class Rig {
     public bp: RobotBlueprint,
     private mats: Materials,
     detail: boolean,
+    private animated = false,
   ) {
     const shadow = new T.MeshBasicMaterial({
       map: mats.shadow,
@@ -263,7 +350,7 @@ export class Rig {
       let obj = map.get(p.id)
       if (!obj || obj.key !== k) {
         obj?.dispose()
-        obj = new Piece(k, p, this.bp.color, this.mats, detail)
+        obj = new Piece(k, p, this.bp.color, this.mats, detail, this.animated)
         map.set(p.id, obj)
         this.root.add(obj.root)
         if (obj.mount && map === this.pieces) this.root.add(obj.mount)
@@ -315,26 +402,67 @@ export class Rig {
   }
   style(xray: boolean) {
     for (const [id, obj] of this.pieces) {
-      obj.skin(obj.data.wear, xray, !!this.garage.selected?.includes(id), false, undefined, true)
+      obj.skin(
+        obj.data.wear,
+        xray,
+        !!this.garage.selected?.includes(id),
+        false,
+        undefined,
+        true,
+        0,
+        this.garage.diagnostics?.get(id),
+      )
       if (id === 'pack' && this.bp.id === 'box' && (this.garage.opening ?? 0) > 0.32)
         obj.meshes[0].material = this.mats.hot
     }
   }
   prepareNextContour() {
     for (const piece of this.pieces.values()) {
-      if (piece.contour || !['armor', 'frame', 'wheel', 'track'].includes(parts[piece.data.type].cat))
+      if (
+        piece.contour ||
+        !['armor', 'frame', 'wheel', 'track', 'rotor', 'weapon', 'special'].includes(
+          parts[piece.data.type].cat,
+        )
+      )
         continue
       piece.prepareContour()
       return
     }
   }
-  update(robot: RobotRuntime, prev: RobotRuntime | undefined, t: number, xray: boolean, selected?: string) {
+  update(
+    robot: RobotRuntime,
+    prev: RobotRuntime | undefined,
+    t: number,
+    xray: boolean,
+    selected?: string,
+    span = 0,
+  ) {
     for (let i = 0; i < robot.parts.length; i++) {
-      const p = robot.parts[i],
+      const p: PosePart = robot.parts[i],
         piece = this.pieces.get(p.id)
       if (!piece) continue
-      const old = prev?.parts[i]
-      interpolate(piece.root, p, old && old.detached === p.detached ? old : undefined, t)
+      const previous = prev?.parts[i]
+      const old = previous?.id === p.id && previous.detached === p.detached ? previous : undefined
+      interpolate(piece.root, p, old, t)
+      // Component.frame includes virtual wheel spin even once the hub belongs
+      // to a free fragment. Remove that frozen local offset, never spin twice.
+      const kind = parts[piece.data.type].cat
+      const blending = !p.detached && old && old !== p && t < 1
+      if (p.detached && kind === 'wheel') piece.root.rotateX(-p.angle)
+      if (piece.track) {
+        const angle = blending ? old.angle + phase(p, old, span, travel(p, old, span), t) : p.angle
+        piece.track.pose(angle)
+      } else if (blending && span > 1 / 60 && (kind === 'wheel' || kind === 'rotor')) {
+        // Remove local spin before interpolating the mount to avoid shortest-
+        // path slerp reversing a fast wheel/rotor on sparse replay or network keys.
+        const axis = piece.data.type === 'horizontal' ? axleY : axleX
+        const advance = travel(p, old, span)
+        piece.root.quaternion
+          .fromArray(p.q)
+          .multiply(localQ.setFromAxisAngle(axis, -advance))
+          .slerp(localQ.fromArray(old.q), 1 - t)
+          .multiply(localQ.setFromAxisAngle(axis, phase(p, old, span, advance, t)))
+      }
       if (piece.mount) {
         piece.mount.visible = !p.detached
         interpolate(piece.mount, robot, prev, t)
@@ -352,7 +480,7 @@ export class Rig {
         localQ.copy(piece.root.quaternion).invert()
         for (let j = 0; j < 2; j++) {
           const jaw = piece.meshes[j]
-          interpolate(jaw, p.jaws[j], old?.detached === p.detached ? old.jaws?.[j] : undefined, t)
+          interpolate(jaw, p.jaws[j], old?.jaws?.[j], t)
           jaw.position.sub(piece.root.position).applyQuaternion(localQ)
           jaw.quaternion.premultiply(localQ)
         }
@@ -621,7 +749,8 @@ export class Vision {
           const location = this.from.fromArray(link.p)
           if (state) location.applyQuaternion(localQ.fromArray(state.q)).add(tmp.fromArray(state.p))
           this.cross(location, 0.069, 0xff4536)
-        } else this.line(a.root.position, b.root.position, link.health > 0.6 ? 0x55e9b7 : 0xffb333)
+        } else if (!a.detached && !b.detached)
+          this.line(a.root.position, b.root.position, link.health > 0.6 ? 0x55e9b7 : 0xffb333)
       }
     }
     if (mode === 'balance') {

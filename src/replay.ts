@@ -1,10 +1,12 @@
 import { arenas, parts } from './content'
 import { copyMeasurements } from './sim/measurements'
-import type { ImpactEvent, MatchConfig, ReplayFrame } from './shared'
+import type { ImpactEvent, MatchConfig, PartState, ReplayFrame } from './shared'
 export interface Recording {
   version: 1
   config: MatchConfig
   frames: ReplayFrame[]
+  /** Actual opening condition for diagnostics when rolling storage trims the first keys. */
+  initial?: ReplayFrame
   player: number
   date: number
 }
@@ -57,9 +59,15 @@ export class Recorder {
     this.pending = []
     frames.push(saved)
     // Bounded even during un-timed testing. Preserve the latest six minutes.
-    if (frames.length > 3600) frames.splice(0, 120)
+    if (frames.length > 3600) {
+      this.record.initial ??= frames[0]
+      frames.splice(0, 120)
+    }
   }
 }
+// A render-only endpoint. Keep the earlier telemetry (including audio RPM)
+// until its tick, but let the renderer reconstruct fast motion between keys.
+export type PosePart = PartState & { nextRpm?: number }
 export function seek(record: Recording, tick: number) {
   const a = record.frames
   let l = 0,
@@ -87,7 +95,14 @@ export function seek(record: Recording, tick: number) {
           const dest = target.parts[j]
           if (dest.detached !== part.detached) return part
           // Retain the last measured forces only for in-memory keys. Serialized v1 frames stay unchanged.
-          const sampled = { ...part, p: dest.p, q: dest.q, jaws: dest.jaws }
+          const sampled: PosePart = {
+            ...part,
+            p: dest.p,
+            q: dest.q,
+            jaws: dest.jaws,
+            angle: dest.angle,
+            nextRpm: dest.rpm,
+          }
           copyMeasurements(part, sampled)
           return sampled
         }),

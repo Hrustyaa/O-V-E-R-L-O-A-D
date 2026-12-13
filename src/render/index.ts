@@ -15,6 +15,7 @@ import { H, PI } from './fabrication'
 export type { GarageOptions } from './rig'
 
 export interface DrawOptions {
+  intro?: number
   strike?: ImpactEvent
   quality?: number
   shake?: number
@@ -99,6 +100,43 @@ export class Stage {
   private lost = false
   private disposed = false
   private shake = 0
+  private recoil = new T.Vector3()
+  private display?: { time: number; pointer: T.Vector2; filtered: T.Vector2; light?: T.PointLight }
+  get showing() {
+    return !!this.display
+  }
+  displayRobot(bp: RobotBlueprint) {
+    this.garage(bp, {
+      centerX: 0.696,
+      reset: true,
+      hidden: bp.parts.filter((p) => p.wear?.detached).map((p) => p.id),
+    })
+    const light = this.place!.root.children.find(
+      (o): o is T.PointLight => o instanceof T.PointLight && o.position.x < 0,
+    )
+    this.display = { time: 0, pointer: new T.Vector2(), filtered: new T.Vector2(), light }
+    const fill = this.place!.root.children.find(
+      (o): o is T.PointLight => o instanceof T.PointLight && o.position.x > 0,
+    )
+    if (fill) {
+      fill.position.set(1.75, 1.68, -1.94)
+      fill.intensity = 13.8
+    }
+    this.scene.environmentIntensity = 0.54
+    // Only the non-shadow-casting work light moves. Cache the stationary shadow.
+    this.gfx.shadowMap.autoUpdate = false
+    this.gfx.shadowMap.needsUpdate = true
+  }
+  displayPointer(x: number, y: number) {
+    this.display?.pointer.set(clamp(x, -1, 1), clamp(y, -1, 1))
+  }
+  endDisplay() {
+    if (!this.display) return
+    this.display = undefined
+    this.gfx.shadowMap.autoUpdate = true
+    this.scene.environmentIntensity = 0.29
+    this.clear()
+  }
   private lastPlayer = 0
   private finished = false
   private orbit = 0
@@ -211,6 +249,7 @@ export class Stage {
   resetImpacts() {
     this.fx.reset()
     this.shake = 0
+    this.recoil.setScalar(0)
   }
   private clear() {
     this.gpu?.clear()
@@ -223,6 +262,7 @@ export class Stage {
     this.pointer = undefined
     this.finished = false
     this.shake = 0
+    this.recoil.setScalar(0)
     this.visionSelection = undefined
     this.visionHit = undefined
     this.lines.reset()
@@ -265,26 +305,6 @@ export class Stage {
     this.place.terrain.position.set(rig.center.x, rig.floor - 0.109, rig.center.z)
     if (this.place.grid) this.place.grid.visible = !!options.grid
   }
-  inspect(
-    bp: RobotBlueprint,
-    state: ReplayFrame['robots'][number]['parts'][number],
-    pristine: boolean,
-    reset: boolean,
-  ) {
-    const spec = bp.parts.find((x) => x.id === state.id)!
-    const wear = pristine ? undefined : { ...state, detached: false }
-    this.garage(
-      { ...bp, id: 'inspection', connections: [], parts: [{ ...spec, p: [0, 0, 0], rot: [0, 0, 0], wear }] },
-      { centerX: 0.68, reset },
-    )
-    if (!reset) return
-    this.zoom = 1.26
-    const dent = state.dents.slice().sort((a, b) => b.depth - a.depth)[0]
-    if (dent) {
-      this.yaw = Math.atan2(-dent.n[0], -dent.n[2]) + 0.42
-      this.pitch = clamp(0.45 - dent.n[1] * 0.6, 0.21, 1.2)
-    }
-  }
   match(config: MatchConfig) {
     this.clear()
     this.prepareIndex = 0
@@ -293,7 +313,7 @@ export class Stage {
     this.fog = (this.scene.fog as T.FogExp2).density
     this.place.quality(Math.max(0, this.quality))
     this.rigs = config.robots.map((bp, i) => {
-      const rig = new Rig(bp, this.mats, i === 0 || this.quality >= 3)
+      const rig = new Rig(bp, this.mats, i === 0 || this.quality >= 3, true)
       this.scene.add(rig.root)
       return rig
     })
@@ -417,7 +437,7 @@ export class Stage {
     }
     const c = this.camera
     c.fov = garage ? 35 : mode === 'tactical' ? 40 : 53
-    const center = garage ? (rig.garage.centerX ?? 0.5) : 0.5
+    const center = this.display ? (this.w < 950 ? 0.73 : 0.695) : garage ? (rig.garage.centerX ?? 0.5) : 0.5
     c.setViewOffset(this.w, this.h, (0.5 - center) * this.w, 0, this.w, this.h)
     c.updateProjectionMatrix()
     if (mode === 'tactical') {
@@ -439,6 +459,27 @@ export class Stage {
       else if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
       if (rig.garage.autoRotate && !this.pointer && !options.paused) this.yaw += dt * 0.21
       target.copy(rig.center).add(this.pan)
+      const show = this.display
+      if (show) {
+        const t = (show.time += dt)
+        show.filtered.lerp(show.pointer, 1 - Math.exp(-dt * 2.4))
+        this.yaw = PI + 0.59 + 0.24 * Math.sin(t * 0.176 - 0.6) + show.filtered.x * 0.073
+        this.pitch = 0.249 + 0.052 * Math.cos(0.205 * t) + show.filtered.y * 0.034
+        const width = this.w < 950 ? 0.48 : 0.54
+        distance = Math.max(
+          fit * 1.16,
+          (Math.hypot(rig.size.x, rig.size.z) * 0.85) / (width * c.aspect * 2 * Math.tan((c.fov * PI) / 360)),
+          rig.size.y * 3.06,
+        )
+        distance *= 1 + 0.035 * Math.sin(0.21 * t)
+        target.y += rig.size.y * 0.08
+        this.gfx.toneMappingExposure = 1.08
+        if (show.light) {
+          show.light.position.x = -2.1 + Math.sin(0.48 * t) * 0.96
+          show.light.position.z = 1.82 + 0.61 * Math.cos(0.33 * t)
+          show.light.intensity = 10.8 + 2.1 * Math.sin(0.48 * t)
+        }
+      }
       if (rig.bp.id === 'box')
         target.y += T.MathUtils.smootherstep(rig.garage.opening ?? 0, 0.14, 0.79) * 0.241
       this.place!.terrain.visible = this.pitch >= -0.017
@@ -469,9 +510,23 @@ export class Stage {
       distance = (mode === 'follow' ? this.chaseDistance : 6.8) * this.zoom
     }
     this.focus.lerp(target, this.snap || garage || mode === 'free' ? 1 : 1 - Math.exp(-16 * dt))
-    const cp = Math.cos(this.pitch)
+    // Offset only the rendered viewpoint during the existing countdown.
+    // The chase camera remains aligned, including the first controllable frame.
+    const intro =
+      bot && mode === 'follow' && !options.vision && !options.xray ? clamp(options.intro ?? 0, 0, 1) : 0
+    const ramp = T.MathUtils.smootherstep(intro, 0, 0.81)
+    if (bot && intro > 0) {
+      this.focus.lerp(
+        target.fromArray(bot.p).add(point.set(-Math.sin(this.aim) * 0.29, 0.12, -Math.cos(this.aim) * 0.29)),
+        ramp,
+      )
+      distance = T.MathUtils.lerp(distance, Math.max(3.5, rig.size.length() * 0.99), ramp)
+    }
+    const yaw = this.yaw + ramp * (1.83 + 0.64 * intro),
+      pitch = this.pitch + (0.154 - this.pitch) * ramp
+    const cp = Math.cos(pitch)
     const eye = tmp
-      .set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp)
+      .set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp)
       .multiplyScalar(distance)
       .add(this.focus)
     if (!garage) {
@@ -484,8 +539,9 @@ export class Stage {
       }
       eye.y = clamp(eye.y, 0.24, 16)
       const k = options.paused || mode !== 'follow' ? 0 : (options.shake ?? 0.5) * this.shake
-      eye.y += k * Math.sin(this.now * 0.057)
-      eye.x += k * Math.cos(this.now * 0.037)
+      eye.addScaledVector(this.recoil, k * 0.69)
+      eye.y += k * 0.53 * Math.sin(this.now * 0.057)
+      eye.x += k * 0.36 * Math.cos(this.now * 0.037)
     }
     c.position.copy(eye)
     c.lookAt(this.focus)
@@ -506,7 +562,7 @@ export class Stage {
       xray = !!(options.xray || rig.garage.xray || mode === 'damage')
     this.lines.reset()
     if (garage) {
-      rig.style(xray)
+      if (!this.display) rig.style(xray)
       if (vision && !rig.support) rig.support = staticBalance(analyze(rig.bp))
     } else if (frame) {
       const t = clamp(options.alpha ?? 1, 0, 1)
@@ -520,16 +576,17 @@ export class Stage {
           t,
           xray && visible,
           visible ? options.strike?.part : undefined,
+          options.prev ? (frame.tick - options.prev.tick) / 60 : 0,
         )
       }
       if (!options.paused) {
-        this.shake *= Math.exp(-dt * 24)
+        this.shake *= Math.exp(-dt * 19)
         for (const ev of frame.events) {
           if (ev.robot !== player) continue
           const { band, critical } = classifyImpact(ev)
           const kick =
             band === 'heavy'
-              ? 0.285
+              ? 0.18 + 0.115 * clamp((ev.impulse - 300) / 1600, 0, 1)
               : critical
                 ? 0.16
                 : band === 'medium'
@@ -537,7 +594,10 @@ export class Stage {
                   : band === 'light'
                     ? 0.012
                     : 0
-          this.shake = Math.max(this.shake, kick)
+          if (kick > this.shake) {
+            this.shake = kick
+            this.recoil.fromArray(ev.n).normalize()
+          }
         }
       }
     } else return
