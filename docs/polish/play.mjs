@@ -229,8 +229,54 @@ async function A3() {
     await p.close()
   }
 }
+async function A4() {
+  for (const width of [960, 1280]) {
+    const p = await fresh(width)
+    await duel(p)
+    await hold(p, ['w', 'Space'], 143)
+    await leave(p)
+    await p.locator('#root > .pause').waitFor({ state: 'hidden' })
+    await shot(p, 'result' + width, 380)
+    const summary = await p.locator('.results .stack').innerText()
+    const persisted = async () =>
+      JSON.stringify((await p.context().storageState({ indexedDB: true })).origins.map((o) => o.indexedDB))
+    const state = await persisted()
+    await click(p, 'Урон')
+    await p.locator('button.inspect').first().click()
+    await shot(p, 'after' + width, 330)
+    await click(p, 'До удара')
+    await shot(p, 'before' + width)
+    await click(p, 'После удара')
+    await click(p, 'Вся машина')
+    await click(p, 'Kill Cam')
+    await p.locator('.strike-focus').waitFor()
+    assert.equal(await p.locator('.replay .lit').innerText(), '0.25×')
+    await p.locator('.strike-focus footer button').nth(1).click()
+    await shot(p, 'kill' + width, 340)
+    log('kill' + width, await p.locator('.strike-focus').innerText())
+    await p.locator('.strike-focus footer button').first().click()
+    await p.locator('.strike-focus footer button').last().click()
+    await p.locator('.replay input').press('End')
+    await p.locator('.replay input').press('Home')
+    await click(p, 'Назад')
+    assert.equal(await p.locator('.results .stack').innerText(), summary)
+    assert.equal(await persisted(), state)
+    if (width === 1280) {
+      await click(p, 'Гараж')
+      await p.locator('.ovw').waitFor()
+      await shot(p, 'garage', 500)
+    } else {
+      await click(p, 'Реванш')
+      const repair = p.locator('#root>.pause .hot').first()
+      if (await repair.count()) await repair.click()
+      await p.locator('.vitals').waitFor()
+      await until(p, 5)
+    }
+    await p.close()
+  }
+}
 try {
-  const run = { A1, A2, profile, A3 }[phase]
+  const run = { A1, A2, profile, A3, A4 }[phase]
   assert.ok(run)
   await run()
   assert.deepEqual(errors, [])

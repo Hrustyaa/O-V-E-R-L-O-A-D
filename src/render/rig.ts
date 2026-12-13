@@ -293,7 +293,7 @@ export class Rig {
         obj.meshes[0].material = this.mats.hot
     }
   }
-  update(robot: RobotRuntime, prev: RobotRuntime | undefined, t: number, xray: boolean) {
+  update(robot: RobotRuntime, prev: RobotRuntime | undefined, t: number, xray: boolean, selected?: string) {
     for (let i = 0; i < robot.parts.length; i++) {
       const p = robot.parts[i],
         piece = this.pieces.get(p.id)
@@ -310,7 +310,7 @@ export class Rig {
           .rotateY(y * H)
           .rotateZ(z * H)
       }
-      piece.skin(p, xray, false, p.temp > 88, undefined, false, p.angle)
+      piece.skin(p, xray, p.id === selected, p.temp > 88, undefined, false, p.angle)
       if (p.jaws) {
         // The visual pivots are local to a virtual base. Convert both independent
         // world-space joint poses, including free fragments, back to that frame.

@@ -15,6 +15,7 @@ import { H, PI } from './fabrication'
 export type { GarageOptions } from './rig'
 
 export interface DrawOptions {
+  strike?: ImpactEvent
   quality?: number
   shake?: number
   flashes?: boolean
@@ -404,6 +405,11 @@ export class Stage {
     } else if (bot) {
       tmp.set(0, 0, 1).applyQuaternion(quat.fromArray(bot.q))
       if (tmp.x * tmp.x + tmp.z * tmp.z > 0.18) this.aim = Math.atan2(tmp.x, tmp.z)
+      const strike = mode === 'follow' ? options.strike : undefined
+      if (strike && Math.hypot(strike.n[0], strike.n[2]) > 0.35) {
+        this.aim = Math.atan2(strike.n[2], -strike.n[0]) + 0.22
+        if (strike.p[0] * Math.sin(this.aim) + strike.p[2] * Math.cos(this.aim) > 0) this.aim += PI
+      }
       const speed = Math.hypot(bot.v[0], bot.v[2])
       if (mode === 'follow') {
         if (!this.pointer) {
@@ -411,11 +417,12 @@ export class Stage {
           this.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * (this.snap ? 1 : 1 - Math.exp(-6.2 * dt))
         }
         target.fromArray(bot.p).add(tmp.set(-Math.sin(this.yaw) * 0.96, 0.38, -Math.cos(this.yaw) * 0.96))
+        if (strike) target.lerp(tmp.fromArray(strike.p), 0.78)
       } else if (this.snap) target.fromArray(bot.p)
       else target.copy(this.focus).sub(local)
       target.add(this.pan)
       local.copy(this.pan)
-      const desired = 6.45 + Math.min(speed * 0.12, 1.5)
+      const desired = strike ? 4.8 : 6.45 + Math.min(speed * 0.12, 1.5)
       this.chaseDistance += (desired - this.chaseDistance) * (this.snap ? 1 : 1 - Math.exp(-5 * dt))
       distance = (mode === 'follow' ? this.chaseDistance : 6.8) * this.zoom
     }
@@ -465,7 +472,13 @@ export class Stage {
       for (let i = 0; i < frame.robots.length; i++) {
         const bot = frame.robots[i],
           visible = i === player
-        this.rigs[i]?.update(bot, options.prev?.robots[i], t, xray && visible)
+        this.rigs[i]?.update(
+          bot,
+          options.prev?.robots[i],
+          t,
+          xray && visible,
+          visible ? options.strike?.part : undefined,
+        )
       }
       if (!options.paused) {
         this.shake *= Math.exp(-dt * 24)

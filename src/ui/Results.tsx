@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { Strike } from './Strike'
+import { analyzeStrike, offerReview, percentage } from './review'
+import { useState, useMemo } from 'react'
 import { Wrench, RotateCcw, Clapperboard, Play, Activity, ChevronsRight } from 'lucide-react'
 import type { Recording } from '../replay'
 import { arenas, parts } from '../content'
@@ -40,14 +42,26 @@ export function Results({ record, reward, back, again, garage, watch, next, care
   const [selection, select] = useState<string>(),
     [pristine, setPristine] = useState(false)
   const part = me.parts.find((x) => x.id === selection)
+  const own = useMemo(() => analyzeStrike(record, player), [record, player])
+  const report = useMemo(
+    () => (selection ? analyzeStrike(record, player, selection) : own),
+    [record, player, selection, own],
+  )
+  const sample = pristine ? report?.before : report?.after
   function inspect(id?: string, clean = false) {
     const piece = me.parts.find((x) => x.id === id)
-    if (piece) g.stage.inspect(bp, piece, clean, id !== selection)
-    else if (selection) g.stage.match(c)
+    if (piece) {
+      const analysis = analyzeStrike(record, player, piece.id)
+      const key = clean ? analysis?.before : analysis?.after
+      g.stage.inspect(bp, key?.state ?? piece, clean && !key, id !== selection)
+    } else if (selection) g.stage.match(c)
     select(id)
     setPristine(clean)
   }
-  const events = frames.flatMap((f) => f.events).filter((e) => e.robot === player)
+  const events = useMemo(
+    () => frames.flatMap((f) => f.events).filter((e) => e.robot === player),
+    [frames, player],
+  )
   const cost = repairCost(p, bp)
   const training = ['lab', 'sandbox'].includes(c.mode)
   const task = c.challenge && challenges[c.challenge - 1]
@@ -68,8 +82,19 @@ export function Results({ record, reward, back, again, garage, watch, next, care
         <small>
           {arenas[c.arena].variant} · {format(f.tick / 60)}
         </small>
-        <h1>{damage ? t('Повреждения', 'Damage') : title}</h1>
-        {me.out && <p>{t(...reasons[me.out])}</p>}
+        <h1>
+          {!damage && reward > 0 && <b className="orange">+{reward} CR</b>}
+          {damage ? t('Повреждения', 'Damage') : title}
+        </h1>
+        {me.out ? (
+          <p>{reasons[me.out] ? t(...reasons[me.out]) : me.out}</p>
+        ) : !training && !task && f.tick >= c.duration * 60 && c.duration > 0 ? (
+          <p>{t('Время вышло', 'Time expired')}</p>
+        ) : null}
+        {report && <Strike info={report} advice={!damage} />}
+        {selection && !report && (
+          <p>{t('Есть итоговое состояние. Причина не записана.', 'Final state only. No recorded cause.')}</p>
+        )}
         {damage ? (
           <>
             <DamageMap record={record} />
@@ -132,15 +157,11 @@ export function Results({ record, reward, back, again, garage, watch, next, care
               {t('Потеряно деталей', 'Parts lost')}
               <b>{me.parts.filter((x) => x.detached).length}</b>
             </div>
-            {career && p.matches === 1 && (
-              <p>
-                {t(
-                  'В гараже попробуйте заменить колёса и сравните разгон на полигоне.',
-                  'Swap wheels in the garage and compare acceleration in the lab.',
-                )}
-              </p>
+            {!next && !training && (
+              <small>
+                {t('Реванш · новый старт, состав может измениться', 'Rematch · new start, roster may change')}
+              </small>
             )}
-            {reward > 0 && <h2 className="orange">+{reward} CR</h2>}
           </>
         )}
         {career && cost > 0 && (
@@ -156,16 +177,32 @@ export function Results({ record, reward, back, again, garage, watch, next, care
             {part.id} · {parts[bp.parts.find((m) => m.id === part.id)!.type][g.options.lang]}
           </b>
           <span>
-            {t('После удара · функция', 'After impact · function')} {Math.round(part.function * 100)}% ·{' '}
-            {t('Глубина вмятины', 'Dent depth')}{' '}
-            {Math.round(1000 * Math.max(0, ...part.dents.map((d) => d.depth)))} mm
+            {sample
+              ? (sample.tick / 60).toFixed(2) + ' ' + t('с', 's')
+              : pristine
+                ? t('Чертёж', 'Blueprint')
+                : t('Итог', 'Final')}{' '}
+            · {t('Функция', 'Function')}{' '}
+            {pristine && !sample ? '—' : percentage((sample?.state ?? part).function)} ·{' '}
+            {t('Вмятина', 'Dent')}{' '}
+            {pristine && !sample
+              ? '—'
+              : Math.round(1000 * Math.max(0, ...(sample?.state ?? part).dents.map((d) => d.depth))) + ' mm'}
           </span>
           <div className="actions">
-            <button className={'btn ' + (pristine ? 'hot' : '')} onClick={() => inspect(part.id, true)}>
-              {t('До удара', 'Original')}
+            <button
+              className={'btn ' + (pristine ? 'hot' : '')}
+              aria-label={t('До удара', 'Original')}
+              onClick={() => inspect(part.id, true)}
+            >
+              {report?.before ? t('До удара', 'Before') : t('Чертёж', 'Blueprint')}
             </button>
-            <button className={'btn ' + (!pristine ? 'hot' : '')} onClick={() => inspect(part.id)}>
-              {t('После удара', 'Damaged')}
+            <button
+              className={'btn ' + (!pristine ? 'hot' : '')}
+              aria-label={t('После удара', 'Damaged')}
+              onClick={() => inspect(part.id)}
+            >
+              {report?.after ? t('После удара', 'After') : t('Итог', 'Final')}
             </button>
             <button className="btn" onClick={() => inspect()}>
               {t('Вся машина', 'Full robot')}
@@ -177,18 +214,25 @@ export function Results({ record, reward, back, again, garage, watch, next, care
         <button className="btn" onClick={back}>
           {t('Меню', 'Menu')}
         </button>
-        <button className="btn" onClick={garage}>
+        <button
+          className="btn"
+          onClick={() => {
+            offerReview(bp, report, g.options.lang)
+            garage()
+          }}
+        >
           {t('Гараж', 'Garage')}
         </button>
         <button
           className="btn"
+          aria-label={damage ? t('Итоги', 'Results') : t('Урон', 'Damage')}
           onClick={() => {
             inspect()
             details(!damage)
           }}
         >
           <Activity />
-          {damage ? t('Итоги', 'Results') : t('Урон', 'Damage')}
+          {damage ? t('Итоги', 'Results') : t('Разобрать удар', 'Inspect damage')}
         </button>
         <button className="btn" onClick={() => watch(false)}>
           <Clapperboard />
@@ -210,7 +254,7 @@ export function Results({ record, reward, back, again, garage, watch, next, care
         ) : (
           <button className="btn hot" onClick={again}>
             <RotateCcw />
-            {t('Ещё раз', 'Rematch')}
+            {training ? t('Ещё раз', 'Retry') : t('Реванш', 'Rematch')}
           </button>
         )}
       </div>

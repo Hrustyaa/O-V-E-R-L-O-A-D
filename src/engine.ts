@@ -1,3 +1,4 @@
+import { analyzeStrike, type Analysis } from './ui/review'
 import { classifyImpact, EventWindow, consequence, type Notice } from './impactPresentation'
 import { Simulation } from './sim'
 import { Experiment } from './sim/challenges'
@@ -34,6 +35,12 @@ export class Game {
   lastSnapshot = 0
   recording!: Recorder
   clip?: Recording
+  highlight?: Analysis
+  private autoRate = false
+  setRate(rate: number) {
+    this.autoRate = false
+    this.rate = rate
+  }
   experiment?: Experiment
   mode: 'off' | 'garage' | 'play' | 'replay' | 'finish' = 'off'
   onUpdate = () => {}
@@ -123,6 +130,8 @@ export class Game {
     this.vision = this.xray = this.photo = this.paused = false
     this.canvas.style.visibility = 'hidden'
     this.clip = undefined
+    this.highlight = undefined
+    this.autoRate = false
     this.events = []
     this.snapshots = []
     this.prev = undefined
@@ -185,14 +194,14 @@ export class Game {
     this.player = this.focus = record.player
     this.mode = 'replay'
     this.camera = 'follow'
-    this.rate = kill ? 0.5 : 1
+    this.highlight = kill ? analyzeStrike(record) : undefined
+    this.autoRate = !!this.highlight
+    this.rate = this.highlight ? 0.25 : 1
     this.delay = 0
     this.tick = record.frames[0].tick
-    if (kill) {
-      const events = record.frames.flatMap((f) => f.events)
-      const decisive =
-        events.filter((e) => e.kind === 'detach').at(-1) ?? events.sort((a, b) => b.impulse - a.impulse)[0]
-      this.tick = Math.max(this.tick, (decisive?.tick ?? record.frames.at(-1)!.tick) - 90)
+    if (this.highlight) {
+      this.focus = this.highlight.event.robot
+      this.tick = Math.max(this.tick, this.highlight.event.tick - 28)
     }
     this.frame = seek(record, this.tick).frame
     this.stage.match(record.config)
@@ -307,6 +316,8 @@ export class Game {
       } else if (this.mode === 'replay' && this.clip) {
         this.input.sample()
         const end = this.clip.frames.at(-1)!.tick
+        if (this.autoRate && this.highlight)
+          this.rate = Math.abs(this.tick - this.highlight.event.tick) <= 40 ? 0.25 : 1
         const advancing = !this.paused
         if (advancing) this.tick = Math.min(end, this.tick + 60 * dt * this.rate)
         if (this.tick >= end) this.paused = true
@@ -353,6 +364,15 @@ export class Game {
             ? this.network.prediction.project(rendered, this.player, now - this.lastSnapshot)
             : rendered,
           {
+            strike:
+              this.mode === 'replay' &&
+              this.highlight &&
+              this.highlight.event.robot === this.focus &&
+              !this.vision &&
+              !this.xray &&
+              Math.abs(this.tick - this.highlight.event.tick) <= 42
+                ? (this.highlight.contact ?? this.highlight.event)
+                : undefined,
             finish: this.mode === 'finish',
             quality: this.options.quality,
             shake: this.options.shake,

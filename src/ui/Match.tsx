@@ -1,3 +1,4 @@
+import { FocusStrike } from './Strike'
 import { PhysicsVision } from './PhysicsVision'
 import { classifyImpact } from '../impactPresentation'
 import './combat.css'
@@ -144,7 +145,7 @@ function ReplayControls({ back }: { back: () => void }) {
             className={'btn ' + (g.rate === speed ? 'lit' : '')}
             key={speed}
             onClick={() => {
-              g.rate = speed
+              g.setRate(speed)
               g.onUpdate()
             }}
           >
@@ -231,7 +232,12 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
   const spectate = !replay && !!f.robots[player].out
   return (
     <div className="match">
-      {choice !== undefined && !g.xray && !g.vision && !paused && <Target index={choice} />}
+      {replay && g.highlight && !g.vision && !g.xray && g.highlight.event.robot === focus && (
+        <FocusStrike info={g.highlight} />
+      )}
+      {choice !== undefined && !(replay && g.highlight) && !g.xray && !g.vision && !paused && (
+        <Target index={choice} />
+      )}
       <div className="hud-head">
         <div className="minilogo">
           {replay ? 'Engineering Replay' : task ? task[g.options.lang] : a.variant} <em>//</em>{' '}
@@ -357,6 +363,7 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
       )}
       {network && <div className="toast">{network}</div>}
       {hit &&
+        !(replay && g.highlight) &&
         hit.robot === focus &&
         !g.vision &&
         !g.xray &&
