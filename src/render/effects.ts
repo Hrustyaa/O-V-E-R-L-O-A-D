@@ -130,7 +130,18 @@ export class Effects {
   private intensity = 0
   contacts: ImpactEvent[] = []
   constructor() {
+    // The very first colour changes Three's shader variant. Allocate it before
+    // rendering an empty batch so the first actual spark uses the same program.
+    for (const b of [this.sparks, this.smoke, this.lights]) {
+      b.setColorAt(0, color)
+      b.instanceColor!.setUsage(T.DynamicDrawUsage)
+    }
     this.root.add(...this.all, this.marks, this.flash)
+  }
+  prepare(index: number) {
+    const b = this.all[index]
+    if (b) b.visible = true
+    return this.all.length
   }
   private mark(x: number, z: number, w: number, d: number, yaw: number) {
     obj.position.set(x, 0.006, z)
@@ -365,8 +376,14 @@ export class Effects {
     for (const batch of this.all) {
       batch.visible = !!batch.count
       if (!batch.count) continue
+      batch.instanceMatrix.clearUpdateRanges()
+      batch.instanceMatrix.addUpdateRange(0, batch.count * 16)
       batch.instanceMatrix.needsUpdate = true
-      if (batch.instanceColor) batch.instanceColor.needsUpdate = true
+      if (batch.instanceColor) {
+        batch.instanceColor.clearUpdateRanges()
+        batch.instanceColor.addUpdateRange(0, batch.count * 3)
+        batch.instanceColor.needsUpdate = true
+      }
     }
   }
   reset() {

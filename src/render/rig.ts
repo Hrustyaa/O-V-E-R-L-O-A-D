@@ -43,12 +43,12 @@ export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number)
   const orig = geometry.userData
   if (!orig.pos) {
     orig.pos = position.array.slice()
-    orig.col = color.array.slice()
-    orig.norm = normal.array.slice()
+    orig.col = color?.array.slice()
+    orig.norm = normal?.array.slice()
   }
   position.array.set(orig.pos)
-  color.array.set(orig.col)
-  normal.array.set(orig.norm)
+  color?.array.set(orig.col)
+  normal?.array.set(orig.norm)
   for (const { p, n, depth, radius } of dents) {
     impact.fromArray(p)
     direction.fromArray(n).normalize()
@@ -69,6 +69,7 @@ export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number)
         .clampLength(0, scale * 0.36)
         .add(offset)
       position.setXYZ(i, tmp.x, tmp.y, tmp.z)
+      if (!color) continue // X-Ray creases use the same displacement as their panel.
       const grey = 0.032 + 0.28 * Math.abs(Math.sin(tmp.z * 147 + tmp.x * 71))
       const intensity = Math.min(1, (depth / 0.09) * w * 1.65)
       for (let ch = 0; ch < 3; ch++) {
@@ -77,16 +78,34 @@ export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number)
       }
     }
   }
-  position.needsUpdate = color.needsUpdate = normal.needsUpdate = true
-  if (dents.length) geometry.computeVertexNormals()
+  position.needsUpdate = true
+  if (color) color.needsUpdate = true
+  if (normal) {
+    if (dents.length) geometry.computeVertexNormals()
+    else normal.needsUpdate = true
+  }
   geometry.computeBoundingSphere()
   geometry.computeBoundingBox()
+}
+
+const pristine: Dent[] = []
+// Snapshots may reuse individual dents or deserialize equivalent values.
+function sameDents(a: Dent[], b: Dent[]) {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i],
+      y = b[i]
+    if (x === y) continue
+    if (x.depth !== y.depth || x.radius !== y.radius) return false
+    for (let j = 0; j < 3; j++) if (x.p[j] !== y.p[j] || x.n[j] !== y.n[j]) return false
+  }
+  return true
 }
 
 class Piece {
   root = new T.Group()
   meshes: T.Mesh[] = []
-  wearKey = ''
+  private dents = pristine
   mount?: T.Mesh
   contour?: T.LineSegments<T.EdgesGeometry, T.LineBasicMaterial>
   constructor(
@@ -124,6 +143,21 @@ class Piece {
       this.mount.quaternion.copy(this.root.quaternion)
     }
   }
+  // Keep manufactured seams stable through deformations and reverse replay.
+  // Rebuilding EdgesGeometry hashes every triangle, even for a single local dent.
+  prepareContour() {
+    const g = this.meshes[0].geometry
+    const original = g.userData.pos
+    const source = original
+      ? new T.BufferGeometry().setIndex(g.index).setAttribute('position', new T.BufferAttribute(original, 3))
+      : g
+    const line = new T.LineSegments(new T.EdgesGeometry(source, 37), this.mats.outline)
+    if (this.dents.length) indent(line.geometry, this.dents, Math.min(...parts[this.data.type].size))
+    line.renderOrder = 3
+    line.visible = false
+    this.root.add(line)
+    this.contour = line
+  }
   skin(
     wear: Wear | undefined,
     xray: boolean,
@@ -157,31 +191,22 @@ class Piece {
                   : hot
                     ? m.hot
                     : m.base
-    const key = wear?.dents.length ? JSON.stringify(wear.dents) : ''
+    const dents = wear?.dents ?? pristine
+    const changed = !sameDents(this.dents, dents)
     for (const mesh of this.meshes) {
-      if (this.wearKey !== key && !mesh.userData.hand)
-        indent(mesh.geometry, wear?.dents ?? [], Math.min(...size))
+      if (changed && !mesh.userData.hand) indent(mesh.geometry, dents, Math.min(...size))
       mesh.material = mat
       mesh.castShadow = !mat.transparent
       if (mesh.userData.hand) mesh.rotation.y = mesh.userData.hand * angle
     }
-    if (this.contour && this.wearKey !== key) {
-      this.contour.removeFromParent()
-      this.contour.geometry.dispose()
-      this.contour = undefined
+    if (changed) {
+      this.dents = dents.length ? dents.slice() : pristine
+      if (this.contour) indent(this.contour.geometry, dents, Math.min(...size))
     }
-    if (
-      (mat === m.xray || mat === m.ghost || mat === m.error || selected) &&
-      !this.contour &&
-      this.meshes.length === 1
-    ) {
-      this.contour = new T.LineSegments(new T.EdgesGeometry(this.meshes[0].geometry, 37), m.outline)
-      this.contour.renderOrder = 3
-      this.root.add(this.contour)
-    }
-    if (this.contour) this.contour.visible = mat === m.xray || mat === m.ghost || mat === m.error || selected
+    const outlined = mat === m.xray || mat === m.ghost || mat === m.error || selected
+    if (outlined && !this.contour && this.meshes.length === 1) this.prepareContour()
+    if (this.contour) this.contour.visible = outlined
     if (this.mount) this.mount.material = mat
-    this.wearKey = key
   }
   dispose() {
     this.contour?.geometry.dispose()
@@ -295,6 +320,14 @@ export class Rig {
         obj.meshes[0].material = this.mats.hot
     }
   }
+  prepareNextContour() {
+    for (const piece of this.pieces.values()) {
+      if (piece.contour || !['armor', 'frame', 'wheel', 'track'].includes(parts[piece.data.type].cat))
+        continue
+      piece.prepareContour()
+      return
+    }
+  }
   update(robot: RobotRuntime, prev: RobotRuntime | undefined, t: number, xray: boolean, selected?: string) {
     for (let i = 0; i < robot.parts.length; i++) {
       const p = robot.parts[i],
@@ -399,6 +432,19 @@ export class Vision {
     this.root.add(this.surface, this.mesh, this.badge)
     this.reset()
     this.finish()
+  }
+  // Exercise the real renderer with empty draw ranges during countdown.
+  prepare(index: number) {
+    if (index === 0) this.mesh.visible = true
+    else if (index === 1) {
+      this.surface.geometry.setDrawRange(0, 0)
+      this.surface.visible = true
+    } else if (index === 2) {
+      this.badge.scale.set(0, 0, 1)
+      this.marker(tmp.setScalar(0))
+    } else return false
+    this.root.visible = true
+    return true
   }
   private marker(p: T.Vector3) {
     const label = document.documentElement.lang === 'ru' ? 'ЦМ' : 'COM'

@@ -62,6 +62,10 @@ function catalogFit(size: T.Vector3, aspect: number, fov: number, width: number)
 export class Stage {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(37, 1, 0.024, 146)
+  // The sound listener follows the rendered view, including orbital cameras.
+  get listenerAxes() {
+    return this.camera.matrixWorld.elements
+  }
   private gfx: T.WebGLRenderer
   gpu?: GpuTiming
   private highlights?: ReturnType<typeof highlightPass>
@@ -75,6 +79,7 @@ export class Stage {
   private rigs: Rig[] = []
   private fx = new Effects()
   private lines = new Vision()
+  private prepareIndex = 0
   private now = 0
   private cameraMode: DrawOptions['camera'] = 'free'
   private controls = new AbortController()
@@ -282,6 +287,7 @@ export class Stage {
   }
   match(config: MatchConfig) {
     this.clear()
+    this.prepareIndex = 0
     this.fx.root.visible = true
     this.place = new Foundry(this.scene, this.mats, config.arena)
     this.fog = (this.scene.fog as T.FogExp2).density
@@ -553,6 +559,13 @@ export class Stage {
         ? T.MathUtils.lerp(options.prev.tick, frame.tick, options.alpha ?? 1)
         : frame.tick
       this.fx.update(frame, this.rigs, this.camera, this.quality, options.flashes !== false, tick)
+      // Spread first-use shader, buffer and seam preparation over the countdown.
+      // No simulated events, timers or extra rendering passes are required.
+      if (frame.tick === 0 && !vision && !xray && !options.paused) {
+        const index = this.prepareIndex++
+        const count = this.fx.prepare(index)
+        if (index >= count && !this.lines.prepare(index - count)) rig.prepareNextContour()
+      }
     }
     this.place.cull(this.camera, this.focus, garage)
     this.gpu?.begin()

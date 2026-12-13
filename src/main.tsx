@@ -1,3 +1,4 @@
+import { presets } from './content'
 import { diagnostics } from './diagnostics'
 import { createRoot } from 'react-dom/client'
 import { loadOptions } from './input'
@@ -24,7 +25,27 @@ async function boot() {
       return m
     }),
     initProfile().then(step),
-    import('./sim').then((m) => m.initPhysics()).then(step),
+    import('./sim').then(async ({ initPhysics, Simulation }) => {
+      await initPhysics()
+      // First WASM solver step can cost several frames. Do it behind the
+      // splash in an isolated world, with no player state, recorder or mixer.
+      const probe = new Simulation({
+        id: 'boot',
+        mode: 'duel',
+        robots: structuredClone([presets[1], presets[3]]),
+        arena: 1,
+        duration: 30,
+        seed: 1,
+        difficulty: 1,
+      })
+      try {
+        probe.step()
+        probe.step()
+      } finally {
+        probe.dispose()
+      }
+      step()
+    }),
     document.fonts.ready.then(step),
   ])
   const game = new Game(document.querySelector('#scene')!, options)
