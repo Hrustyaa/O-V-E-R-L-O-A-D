@@ -1,0 +1,112 @@
+{ arena: 1, tick: 2160, winner: 0, hits: 158, p95: 1.4222910000000013 }
+{ arena: 2, tick: 2160, winner: 0, hits: 176, p95: 0.8274999999998727 }
+{ arena: 3, tick: 2160, winner: 2, hits: 101, p95: 0.4889589999997952 }
+{
+  arena: 4,
+  tick: 2160,
+  winner: 0,
+  hits: 184,
+  p95: 0.35412499999983993
+}
+{ arena: 5, tick: 2160, winner: 0, hits: 111, p95: 1.3549579999998969 }
+{ arena: 6, tick: 2160, winner: 3, hits: 33, p95: 0.2595000000001164 }
+{ arena: 7, tick: 2160, winner: 3, hits: 74, p95: 0.2707909999999174 }
+{ arena: 8, tick: 2160, winner: 0, hits: 71, p95: 0.24887499999931606 }
+{ arena: 9, tick: 2160, winner: 1, hits: 35, p95: 0.20766600000024482 }
+{
+  arena: 10,
+  tick: 2160,
+  winner: 0,
+  hits: 63,
+  p95: 0.32533299999977316
+}
+{ arena: 11, tick: 2160, winner: 2, hits: 55, p95: 0.2701250000000073 }
+{
+  arena: 12,
+  tick: 1622,
+  winner: 0,
+  hits: 32,
+  p95: 0.35333300000002055
+}
+{ arena: 13, tick: 2160, winner: 0, hits: 66, p95: 0.3084999999991851 }
+{
+  arena: 14,
+  tick: 2160,
+  winner: 3,
+  hits: 102,
+  p95: 0.3277090000010503
+}
+{ arena: 15, tick: 1761, winner: 0, hits: 21, p95: 0.3840830000008282 }
+{
+  arena: 16,
+  tick: 2160,
+  winner: 0,
+  hits: 166,
+  p95: 0.41216700000040873
+}
+{
+  arena: 17,
+  tick: 2160,
+  winner: 0,
+  hits: 133,
+  p95: 0.2538330000006681
+}
+{
+  arena: 18,
+  tick: 2160,
+  winner: 1,
+  hits: 134,
+  p95: 0.9404169999997976
+}
+{
+  arena: 19,
+  tick: 2160,
+  winner: 0,
+  hits: 164,
+  p95: 0.7503329999999551
+}
+{
+  arena: 20,
+  tick: 2160,
+  winner: 0,
+  hits: 140,
+  p95: 0.49424999999973807
+}
+{
+  arena: 21,
+  tick: 2160,
+  winner: 3,
+  hits: 157,
+  p95: 0.7759169999990263
+}
+{
+  arena: 22,
+  tick: 2160,
+  winner: 0,
+  hits: 203,
+  p95: 0.6272079999998823
+}
+{
+  arena: 23,
+  tick: 2160,
+  winner: 1,
+  hits: 184,
+  p95: 1.1723329999986163
+}
+{
+  arena: 24,
+  tick: 2160,
+  winner: 3,
+  hits: 104,
+  p95: 0.3707079999985581
+}
+{
+  node: 'v26.13.0',
+  ticks: 50903,
+  meanMs: 0.3016134019016594,
+  worstP95: 1.4222910000000013,
+  peakBodies: 42,
+  peakColliders: 90,
+  maxContacts: 70,
+  clamps: 0
+}
