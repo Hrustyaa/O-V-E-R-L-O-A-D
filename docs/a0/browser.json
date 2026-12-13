@@ -1,0 +1,405 @@
+{
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "errors": [],
+  "sessions": [
+    {
+      "quality": 1,
+      "label": "Medium",
+      "stats": {
+        "frame": {
+          "n": 183,
+          "mean": 33.331693989071034,
+          "p95": 33.400000000000546
+        },
+        "gpu": {
+          "n": 57,
+          "mean": 3.2903934912280697,
+          "p95": 4.551458
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 30.001475482400778,
+        "step": {
+          "n": 339,
+          "mean": 1.1076696170466487,
+          "p95": 1.800000011920929
+        },
+        "physics": {
+          "bodies": 20,
+          "colliders": 48,
+          "contacts": 7,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 89,
+          "triangles": 156438,
+          "geometries": 70,
+          "textures": 9
+        },
+        "tick": 339,
+        "gripping": false,
+        "dents": 2,
+        "detached": 4,
+        "impulse": 872.9099609374999,
+        "impactTick": 275,
+        "mode": "play",
+        "heap": 57465700
+      }
+    },
+    {
+      "quality": 2,
+      "label": "High",
+      "stats": {
+        "frame": {
+          "n": 183,
+          "mean": 33.33224043715847,
+          "p95": 33.400000000000546
+        },
+        "gpu": {
+          "n": 57,
+          "mean": 3.8936463684210536,
+          "p95": 4.633416
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 30.00098363880783,
+        "step": {
+          "n": 353,
+          "mean": 1.069971670087944,
+          "p95": 1.800000011920929
+        },
+        "physics": {
+          "bodies": 17,
+          "colliders": 48,
+          "contacts": 8,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 99,
+          "triangles": 164224,
+          "geometries": 70,
+          "textures": 9
+        },
+        "tick": 353,
+        "gripping": false,
+        "dents": 1,
+        "detached": 2,
+        "impulse": 303.0104560852051,
+        "impactTick": 348,
+        "mode": "play",
+        "heap": 53200666
+      }
+    }
+  ],
+  "pause": {
+    "start": 154,
+    "after600ms": 154
+  },
+  "clip": {
+    "mime": "video/webm;codecs=vp8,opus",
+    "width": 1280,
+    "height": 720,
+    "bytes": 1597309,
+    "audioSeconds": 4.74,
+    "decodedSampleRate": 48000,
+    "channels": 2,
+    "peakLeft": 0.507943868637085,
+    "rmsLeft": 0.03665605282153358
+  },
+  "trace": {
+    "off": {
+      "mode": "off",
+      "paused": false,
+      "network": false,
+      "clock": 0,
+      "args": [
+        null,
+        0,
+        1
+      ]
+    },
+    "play-count": {
+      "mode": "play",
+      "paused": false,
+      "network": false,
+      "clock": 0,
+      "args": [
+        {
+          "tick": 0,
+          "events": [],
+          "done": false,
+          "winner": -1
+        },
+        0,
+        1
+      ]
+    },
+    "play": {
+      "mode": "play",
+      "paused": false,
+      "network": false,
+      "clock": 1,
+      "args": [
+        {
+          "tick": 1,
+          "events": [],
+          "done": false,
+          "winner": -1
+        },
+        0,
+        1
+      ]
+    },
+    "play-event": {
+      "mode": "play",
+      "paused": false,
+      "network": false,
+      "clock": 71,
+      "args": [
+        {
+          "tick": 71,
+          "events": [
+            {
+              "kind": "impact",
+              "robot": 0,
+              "part": "P15",
+              "p": [
+                0.47627606987953186,
+                0.4879536032676697,
+                0.10874588787555695
+              ],
+              "n": [
+                0.029331818222999573,
+                -0.09977073222398758,
+                0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.0",
+              "impulse": 2386.4640625,
+              "attacker": 1,
+              "damage": 1
+            },
+            {
+              "kind": "impact",
+              "robot": 1,
+              "part": "P15",
+              "p": [
+                0.47627606987953186,
+                0.4879536032676697,
+                0.10874588787555695
+              ],
+              "n": [
+                -0.029331818222999573,
+                0.09977073222398758,
+                -0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.1",
+              "impulse": 2386.4640625,
+              "attacker": 0,
+              "damage": 1
+            },
+            {
+              "kind": "detach",
+              "robot": 0,
+              "part": "P15",
+              "p": [
+                0.78130476796639,
+                0.5485012284612854,
+                0.5623688430357823
+              ],
+              "n": [
+                0.029331818222999573,
+                -0.09977073222398758,
+                0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.2",
+              "impulse": 2386.4640625,
+              "attacker": 1,
+              "damage": 0
+            },
+            {
+              "kind": "detach",
+              "robot": 1,
+              "part": "P15",
+              "p": [
+                0.20197082077322587,
+                0.5142450673030792,
+                -0.20998435090512269
+              ],
+              "n": [
+                -0.029331818222999573,
+                0.09977073222398758,
+                -0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.3",
+              "impulse": 2386.4640625,
+              "attacker": 0,
+              "damage": 0
+            }
+          ],
+          "done": false,
+          "winner": -1
+        },
+        0,
+        0.4
+      ]
+    },
+    "play-paused": {
+      "mode": "play",
+      "paused": true,
+      "network": false,
+      "clock": 154,
+      "args": [
+        null,
+        0,
+        1
+      ]
+    },
+    "finish": {
+      "mode": "finish",
+      "paused": false,
+      "network": false,
+      "clock": 154,
+      "args": [
+        null,
+        0,
+        1
+      ]
+    },
+    "replay": {
+      "mode": "replay",
+      "paused": false,
+      "network": false,
+      "clock": 1.9979999999999565,
+      "args": [
+        {
+          "tick": 6,
+          "events": [],
+          "done": false,
+          "winner": -1
+        },
+        0,
+        1
+      ]
+    },
+    "replay-event": {
+      "mode": "replay",
+      "paused": false,
+      "network": false,
+      "clock": 71.99399999999999,
+      "args": [
+        {
+          "tick": 77,
+          "events": [
+            {
+              "kind": "impact",
+              "robot": 0,
+              "part": "P15",
+              "p": [
+                0.47627606987953186,
+                0.4879536032676697,
+                0.10874588787555695
+              ],
+              "n": [
+                0.029331818222999573,
+                -0.09977073222398758,
+                0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.0",
+              "impulse": 2386.4640625,
+              "attacker": 1,
+              "damage": 1
+            },
+            {
+              "kind": "impact",
+              "robot": 1,
+              "part": "P15",
+              "p": [
+                0.47627606987953186,
+                0.4879536032676697,
+                0.10874588787555695
+              ],
+              "n": [
+                -0.029331818222999573,
+                0.09977073222398758,
+                -0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.1",
+              "impulse": 2386.4640625,
+              "attacker": 0,
+              "damage": 1
+            },
+            {
+              "kind": "detach",
+              "robot": 0,
+              "part": "P15",
+              "p": [
+                0.78130476796639,
+                0.5485012284612854,
+                0.5623688430357823
+              ],
+              "n": [
+                0.029331818222999573,
+                -0.09977073222398758,
+                0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.2",
+              "impulse": 2386.4640625,
+              "attacker": 1,
+              "damage": 0
+            },
+            {
+              "kind": "detach",
+              "robot": 1,
+              "part": "P15",
+              "p": [
+                0.20197082077322587,
+                0.5142450673030792,
+                -0.20998435090512269
+              ],
+              "n": [
+                -0.029331818222999573,
+                0.09977073222398758,
+                -0.9945780038833618
+              ],
+              "tick": 71,
+              "id": "71.3",
+              "impulse": 2386.4640625,
+              "attacker": 0,
+              "damage": 0
+            }
+          ],
+          "done": false,
+          "winner": -1
+        },
+        0,
+        1
+      ]
+    },
+    "replay-paused": {
+      "mode": "replay",
+      "paused": true,
+      "network": false,
+      "clock": 0,
+      "args": [
+        null,
+        0,
+        1
+      ]
+    }
+  }
+}
