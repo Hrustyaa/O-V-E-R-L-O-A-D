@@ -97,7 +97,10 @@ function Flow() {
   })
   function go(v: Screen) {
     if (v === 'online' && !onlineEnabled) v = 'modes'
-    if (v !== 'result') g.stop()
+    if (v !== 'result') {
+      g.stop()
+      g.sound.session(null)
+    }
     fix(undefined)
     setScreen(v)
   }
@@ -151,6 +154,7 @@ function Flow() {
               : '',
         )
     g.start(config, i, link, last)
+    g.sound.session(link ? 'net' : 'play', config)
     g.onFinish = async (record) => {
       const { config: c, frames } = record,
         final = frames.at(-1)!
@@ -188,6 +192,7 @@ function Flow() {
   function watch(r: Recording, to: Screen, kill = false) {
     returnTo.current = to
     g.replay(r, kill)
+    g.sound.session('replay', r.config)
     setScreen('replay')
   }
   function garageFromMatch() {
