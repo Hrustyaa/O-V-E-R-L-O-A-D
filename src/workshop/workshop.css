@@ -1,0 +1,868 @@
+.ovw {
+  --a: var(--accent, #ff5b16);
+  --blue: #98e9fd;
+  --edge: clamp(16px, 2.05vw, 46px);
+  --rail: clamp(260px, 21vw, 372px);
+  --bar: clamp(58px, 7.5vh, 78px);
+  --foot: clamp(64px, 8vh, 86px);
+  --offset: calc(var(--bar) + var(--edge));
+  --rule: 1px solid #afc6cf35;
+  --glass: linear-gradient(116deg, #111b22e8, #0a1119e8);
+  font-family: var(--body, 'Roboto Condensed', sans-serif);
+  font-size: clamp(14px, 1.04vw, 18px);
+  line-height: 1.25;
+  font-weight: 500;
+  color: #f6f7f7;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #04080c57, transparent 31% 69%, #05090b65),
+    linear-gradient(0deg, #03060985, transparent 24% 78%, #080c0f66);
+  user-select: none;
+}
+.ovw *,
+.ovw ::before,
+.ovw ::after {
+  box-sizing: border-box;
+}
+.ovw :is(button, input, select) {
+  border: var(--rule);
+  background-color: #15222dc9;
+  color: inherit;
+  font: inherit;
+  border-radius: 0;
+  cursor: pointer;
+  margin: 0;
+  min-width: 0;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+.ovw :is(input, select) {
+  width: 100%;
+  padding: 0 10px;
+  height: 36px;
+  font-size: 1em;
+  background: #091219dc;
+}
+.ovw input {
+  cursor: text;
+  user-select: text;
+}
+.ovw input[type='range'] {
+  width: 60%;
+  vertical-align: middle;
+  accent-color: var(--a);
+  cursor: pointer;
+  height: 18px;
+}
+.ovw input[type='number'] {
+  width: 62px;
+  text-align: center;
+}
+.ovw input::placeholder {
+  color: #a5b4bf;
+}
+.ovw :is(input, select, button):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.ovw button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-weight: 700;
+  padding: 0.5em 0.7em;
+  min-height: 34px;
+  text-transform: uppercase;
+  font-size: 0.95em;
+  line-height: 1.15;
+  transition:
+    color 0.12s,
+    background-color 0.12s,
+    border-color 0.12s,
+    transform 0.12s;
+}
+.ovw button svg {
+  flex: none;
+}
+.ovw button:not(:disabled):hover {
+  background-color: #30475a;
+  border-color: #d8e6ec80;
+  color: white;
+}
+.ovw button:not(:disabled):active {
+  transform: translateY(1px);
+}
+.ovw button:disabled {
+  color: #94a2ae;
+  cursor: default;
+  opacity: 0.6;
+}
+.ovw button[aria-pressed='true'] {
+  background-color: #243d4d;
+  border-color: #91d7e5;
+  color: var(--blue);
+}
+.ovw button.ovw-action {
+  border: none;
+  background-color: var(--a);
+  color: #fff;
+  font-family: var(--display, 'Oswald', sans-serif);
+  font-weight: 700;
+  font-size: 1.18em;
+  min-height: 42px;
+  letter-spacing: 0.025em;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 8px);
+}
+.ovw button.ovw-action:hover:not(:disabled) {
+  background-color: #ff7831;
+}
+.ovw .ovw-wide {
+  width: 100%;
+  margin-top: 9px;
+}
+.ovw .ovw-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 8px 0;
+}
+.ovw .ovw-row > * {
+  flex: 1 1 auto;
+}
+.ovw .ovw-row select {
+  width: auto;
+  max-width: 100%;
+  padding: 0 5px;
+}
+.ovw .ovw-row button {
+  padding: 0.46em 0.45em;
+}
+.ovw :is(h1, h2, h3, h5, p, dl, dt, dd) {
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+.ovw :is(h1, h2, h3) {
+  color: #fff;
+  font-family: var(--display, 'Oswald', sans-serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-shadow: 0 2px 9px #0005;
+  overflow-wrap: anywhere;
+}
+.ovw h1 {
+  font-size: clamp(35px, 3.25vw, 62px);
+  margin: 9px 0 18px;
+  transform: skew(-7deg);
+  transform-origin: left;
+}
+.ovw h2 {
+  font-size: 1.55em;
+  margin: 14px 0 7px;
+}
+.ovw h3 {
+  font-size: 1.85em;
+  margin: 2px 0 15px;
+  transform: skew(-7deg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ovw h3::before {
+  content: '';
+  width: 6px;
+  height: 1em;
+  background: var(--a);
+  transform: skew(-11deg);
+}
+.ovw :is(h5, label) {
+  font-size: 0.89em;
+  color: #bccbd3;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.ovw h5 {
+  margin: 17px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.ovw h5:first-child {
+  margin-top: 0;
+}
+.ovw :is(em, small, .ovw-data dd, .ovw-dims, .ovw-tools small, .ovw-axis b, .ovw-support b) {
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0;
+  font-size: 0.89em;
+}
+.ovw em {
+  color: var(--blue);
+  margin-left: auto;
+  text-transform: uppercase;
+}
+.ovw .ovw-panel h3 em {
+  font-size: 0.46em;
+  transform: skew(7deg);
+}
+.ovw p {
+  line-height: 1.42;
+  margin: 8px 0;
+}
+.ovw p.ovw-note {
+  font-size: 0.94em;
+  color: #bbccd5;
+  margin: 12px 0;
+}
+.ovw p.ovw-alert {
+  color: #ff9862;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.ovw p.ovw-dims {
+  color: var(--blue);
+  margin: 5px 0 10px;
+  font-size: 0.86em;
+}
+.ovw-head,
+.ovw-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--edge);
+  background: linear-gradient(90deg, #080f15f7, #0d171ff2, #0b1119f7);
+  pointer-events: auto;
+}
+.ovw-head {
+  top: 0;
+  height: var(--bar);
+  border-bottom: var(--rule);
+  gap: clamp(10px, 1.3vw, 28px);
+}
+.ovw-head > button {
+  width: 37px;
+  padding: 0;
+}
+.ovw-word {
+  width: clamp(116px, 10vw, 210px);
+  display: block;
+}
+
+.ovw-head nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.ovw-head nav button {
+  padding: 0.6em 0.92em;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  font-family: var(--display, 'Oswald', sans-serif);
+  font-size: 1.07em;
+  color: #ccd5dd;
+  letter-spacing: 0.022em;
+}
+.ovw-head nav button[aria-pressed='true'],
+.ovw-head nav button[aria-pressed='true']:hover {
+  color: white;
+  background: var(--a);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.ovw-head nav small {
+  color: var(--blue);
+  font-weight: 700;
+}
+.ovw-head nav button[aria-pressed='true'] small {
+  color: white;
+}
+.ovw-credit {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--blue);
+  white-space: nowrap;
+  font: 600 0.98em var(--mono, monospace);
+}
+.ovw-foot {
+  bottom: 0;
+  height: var(--foot);
+  border-top: var(--rule);
+  gap: 9px;
+}
+.ovw-foot button {
+  min-height: 40px;
+  font-size: 1.05em;
+  padding: 0 18px;
+  background-color: #1b2833;
+}
+.ovw-foot button.ovw-action {
+  min-width: 14vw;
+  min-height: calc(var(--foot) - 16px);
+  font-size: 1.38em;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.ovw-spacer {
+  flex: 1;
+}
+.ovw-left,
+.ovw-right {
+  position: absolute;
+  top: var(--offset);
+  width: var(--rail);
+  max-height: calc(100% - var(--offset) - var(--edge));
+  overflow: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8297a38c transparent;
+  animation: ovw-in 0.22s ease-out;
+}
+.ovw-left {
+  left: var(--edge);
+}
+.ovw-right {
+  right: var(--edge);
+  width: calc(var(--rail) + 12px);
+}
+.ovw-editor :is(.ovw-left, .ovw-right),
+.ovw-garage :is(.ovw-left, .ovw-right) {
+  max-height: calc(100% - var(--offset) - var(--foot) - var(--edge));
+}
+.ovw-panel,
+.ovw-summary {
+  padding: clamp(14px, 1.27vw, 24px);
+  background: var(--glass);
+  border: var(--rule);
+  border-top: 2px solid #d1e4ee68;
+  box-shadow: 0 16px 35px #05080940;
+  backdrop-filter: blur(9px);
+}
+.ovw-summary {
+  border-top-color: var(--a);
+}
+.ovw-summary h3 {
+  font-size: 2.3em;
+  margin-bottom: 1em;
+}
+.ovw-list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #899faa75 transparent;
+  overscroll-behavior: contain;
+}
+.ovw :is(.ovw-list, .ovw-repairs) > button,
+.ovw .ovw-repairs > div > button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 0.72em;
+  padding: 0.78em 0.57em;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.18;
+  text-transform: none;
+  background: transparent;
+  border: 0;
+  border-bottom: var(--rule);
+}
+.ovw .ovw-list button[aria-pressed='true'] {
+  color: #fff;
+  background-color: #e95315;
+  border-color: #ff8149;
+  box-shadow: inset 3px 0 #ffd6b7;
+}
+.ovw-list button > span {
+  overflow-wrap: anywhere;
+}
+.ovw-list button small,
+.ovw-repairs button small {
+  color: var(--blue);
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 0.84em;
+}
+.ovw-list button > span small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.78em;
+  color: #99afbf;
+  font-family: inherit;
+  font-weight: 400;
+}
+.ovw .ovw-list button[aria-pressed='true'] small {
+  color: #fff;
+}
+.ovw-list .ovw-unowned > small {
+  color: #ffad7f;
+}
+.ovw-list button i {
+  width: 4px;
+  height: 1.3em;
+  flex: none;
+}
+.ovw-catalog,
+.ovw-blueprints {
+  display: flex;
+  flex-direction: column;
+  bottom: var(--edge);
+}
+.ovw-editor .ovw-catalog {
+  bottom: calc(var(--foot) + var(--edge));
+}
+.ovw-blueprints .ovw-list {
+  flex: 1;
+}
+.ovw-blueprints .ovw-list button {
+  overflow-wrap: anywhere;
+}
+.ovw-search {
+  position: relative;
+}
+.ovw-search svg {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  color: #b2c1cb;
+}
+.ovw .ovw-search input {
+  padding-left: 34px;
+}
+.ovw dl.ovw-data {
+  margin: 10px 0;
+  border-top: var(--rule);
+}
+.ovw-data div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: var(--rule);
+  padding: 0.53em 0;
+  min-height: 30px;
+}
+.ovw-data dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c3d0d9;
+  font-size: 0.98em;
+  flex: 1;
+}
+.ovw-data dd {
+  color: white;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ovw-data dd.ovw-pinned {
+  color: var(--blue);
+  width: 33%;
+  font-size: 0.83em;
+}
+.ovw-summary .ovw-data div:first-child dd {
+  font-size: 1.24em;
+  color: var(--blue);
+}
+.ovw-repairs > div {
+  margin-top: 7px;
+  border-left: 2px solid var(--a);
+  padding-left: 6px;
+}
+.ovw-repairs .ovw-row {
+  margin: 0;
+}
+.ovw-repairs button {
+  font-size: 0.89em;
+}
+.ovw-ready,
+.ovw-hint,
+.ovw-toast,
+.ovw-tools,
+.ovw-warning {
+  position: absolute;
+  background: #0c161eee;
+  padding: 9px 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.98em;
+  border: var(--rule);
+  line-height: 1.2;
+  color: #d8e4ed;
+  text-align: center;
+}
+.ovw-ready {
+  right: var(--edge);
+  top: var(--offset);
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.ovw-ready span {
+  width: 7px;
+  height: 7px;
+  background: var(--blue);
+  transform: skew(-12deg);
+}
+.ovw-hint,
+.ovw-toast,
+.ovw-tools,
+.ovw-warning {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ovw-hint {
+  bottom: calc(var(--foot) + 14px);
+}
+.ovw-toast {
+  bottom: calc(var(--foot) + 64px);
+  font-weight: 700;
+  color: white;
+  border-left: 4px solid var(--a);
+  padding: 14px 20px;
+  z-index: 4;
+}
+.ovw-warning {
+  top: var(--bar);
+  color: #ffb88d;
+  font-size: 0.9em;
+  padding: 6px 14px;
+  z-index: 3;
+}
+.ovw-tools {
+  top: var(--offset);
+  pointer-events: auto;
+  gap: 4px;
+  padding: 6px;
+}
+.ovw-tools button {
+  width: 35px;
+  padding: 0;
+}
+.ovw-tools select {
+  width: auto;
+  height: 34px;
+}
+.ovw-tools small {
+  padding: 0 8px;
+  color: var(--blue);
+}
+.ovw-inspector .ovw-row:first-child {
+  margin-top: 0;
+}
+.ovw .ovw-axis {
+  gap: 5px;
+  margin: 4px 0;
+}
+.ovw-axis b {
+  min-width: 54px;
+  text-align: center;
+  color: var(--blue);
+}
+.ovw .ovw-axis button {
+  min-height: 28px;
+  font-family: var(--mono, monospace);
+  font-size: 0.86em;
+  padding: 0.35em;
+  width: 25%;
+}
+.ovw-colors {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0;
+}
+.ovw .ovw-colors button {
+  height: 24px;
+  min-height: 24px;
+  flex: 1;
+  padding: 0;
+}
+.ovw .ovw-colors button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px white inset;
+}
+.ovw-support {
+  display: grid;
+  grid-template-columns: 33% 1fr;
+  column-gap: 12px;
+  align-items: center;
+  row-gap: 3px;
+}
+.ovw-support svg {
+  width: 100%;
+  grid-row: 1/7;
+}
+.ovw-support b {
+  color: var(--blue);
+  font-size: 0.81em;
+}
+.ovw-support label {
+  font-size: 0.75em;
+}
+.ovw-drop {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 34px;
+  background: #0d171feb;
+  border-top: 3px solid var(--a);
+  box-shadow: 0 14px 30px #04070b52;
+}
+.ovw-drop h1,
+.ovw-drop h5 {
+  justify-content: center;
+  text-align: center;
+  margin: 0 0 4px;
+}
+.ovw-drop h5 {
+  color: #ffac69;
+}
+.ovw-burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: ovw-glow 1.45s ease-in both;
+  background: radial-gradient(ellipse 24% 26% at 50% 44%, #ffc457a8, transparent);
+}
+.ovw-burst i {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  height: 2px;
+  width: 14px;
+  border-radius: 100%;
+  background: #ffdc81;
+  box-shadow: 0 0 5px #ff8117;
+  transform-origin: center;
+  animation: ovw-flare 0.6s ease-out both;
+}
+@keyframes ovw-glow {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  45%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ovw-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ovw-flare {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--dir)) translateX(2vmin) scaleX(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12vh) rotate(var(--dir)) translateX(var(--dist)) scaleX(1.8);
+  }
+}
+@media (max-width: 1350px) {
+  .ovw-head nav button {
+    padding-inline: 0.68em;
+    font-size: 1em;
+  }
+  .ovw-head nav button svg {
+    width: 16px;
+  }
+  .ovw {
+    --edge: 18px;
+  }
+}
+@media (max-height: 800px) {
+  .ovw {
+    --edge: 16px;
+    --bar: 53px;
+    --foot: 59px;
+  }
+  .ovw-panel,
+  .ovw-summary {
+    padding: 13px;
+  }
+  .ovw-data div {
+    padding: 0.4em 0;
+    min-height: 28px;
+  }
+  .ovw h3 {
+    margin-bottom: 11px;
+  }
+  .ovw-inspector :is(h2, h5) {
+    margin: 9px 0 5px;
+  }
+  .ovw-inspector .ovw-row {
+    margin-block: 5px;
+  }
+  .ovw p.ovw-note {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 1100px) {
+  .ovw {
+    --edge: 12px;
+    --rail: 230px;
+    font-size: 13px;
+  }
+  .ovw-head nav button svg,
+  .ovw-head .ovw-word {
+    display: none;
+  }
+  .ovw-head nav button {
+    padding-inline: 0.6em;
+  }
+  .ovw-foot button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 810px) {
+  .ovw {
+    --edge: 8px;
+    --rail: min(45vw, 235px);
+    --bar: 46px;
+    --foot: 50px;
+    font-size: 12px;
+  }
+  .ovw-head {
+    gap: 4px;
+  }
+  .ovw-head nav button {
+    padding-inline: 0.8em;
+  }
+  .ovw-credit svg,
+  .ovw-head nav small,
+  .ovw-hint,
+  .ovw-tools small {
+    display: none;
+  }
+  .ovw-foot {
+    overflow: auto;
+    gap: 3px;
+  }
+  .ovw-foot button {
+    white-space: nowrap;
+    padding-inline: 6px;
+    min-height: 35px;
+    font-size: 0.94em;
+  }
+  .ovw-foot button svg {
+    width: 14px;
+  }
+  .ovw-tools {
+    top: var(--bar);
+    padding: 3px;
+  }
+  .ovw-editor {
+    --offset: calc(var(--bar) + 48px);
+  }
+  .ovw-panel,
+  .ovw-summary {
+    padding: 9px;
+  }
+  .ovw :is(h1, h3) {
+    font-size: 1.55em;
+  }
+  .ovw .ovw-row {
+    flex-wrap: wrap;
+  }
+  .ovw-editor .ovw-inspector .ovw-axis {
+    flex-wrap: nowrap;
+  }
+  .ovw-left,
+  .ovw-right,
+  .ovw-editor :is(.ovw-left, .ovw-right),
+  .ovw-garage :is(.ovw-left, .ovw-right) {
+    top: auto;
+    bottom: calc(var(--foot) + var(--edge));
+    max-height: 40vh;
+    height: 40vh;
+  }
+  .ovw-support {
+    display: block;
+  }
+  .ovw-left.ovw-summary {
+    height: auto;
+  }
+  .ovw-list button > span small {
+    white-space: normal;
+  }
+  .ovw-drop {
+    bottom: 52%;
+    width: max-content;
+    max-width: 95%;
+  }
+  .ovw-toast,
+  .ovw-warning {
+    max-width: 95%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovw * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.ovw .ovw-thumb {
+  display: inline-block;
+  flex: none;
+  width: 3.15em;
+  aspect-ratio: 120/92;
+  background-image: url('./modules.webp');
+  background-size: 1000% 500%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 2px #04080e82);
+}
+.ovw .ovw-data .ovw-thumb {
+  width: 2.2em;
+}
+.ovw .ovw-catalog .ovw-list button {
+  gap: 0.54em;
+  padding-inline: 0.38em;
+}
+.ovw .ovw-catalog .ovw-list button > span:not(.ovw-thumb) {
+  min-width: 0;
+}
+.ovw .ovw-catalog .ovw-list button > span small {
+  white-space: normal;
+}
+.ovw .ovw-summary h1::before {
+  display: none;
+}
+.ovw .ovw-drop h1 {
+  width: auto;
+}
+@media (max-width: 1100px) {
+  .ovw .ovw-thumb {
+    width: 2.5em;
+  }
+}
