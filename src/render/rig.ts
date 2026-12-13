@@ -4,8 +4,11 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Dent, PartInstance, PartState, RobotBlueprint, RobotRuntime, V, Wear } from '../shared'
 import { parts } from '../content'
-import { extent } from '../workshop/graph'
-import { hull } from '../workshop/stability'
+import { analyze, extent } from '../workshop/graph'
+import type { Foot } from '../workshop/stability'
+import { balance, staticBalance, stateOf, vectorScale, type VisionMode } from '../vision'
+import { measurements } from '../sim/measurements'
+import type { ImpactEvent } from '../shared'
 import { H, TAU } from './fabrication'
 import { machinePart, sides, bearing } from './machines'
 import { Materials } from './materials'
@@ -29,8 +32,7 @@ const p3 = (v: V) => new T.Vector3(...v)
 const tmp = new T.Vector3(),
   impact = new T.Vector3(),
   direction = new T.Vector3(),
-  offset = new T.Vector3(),
-  axis = new T.Vector3()
+  offset = new T.Vector3()
 
 // The pristine positions and colours are retained so seeking a replay backward
 // rebuilds the exact geometry at that tick without accumulating rounding drift.
@@ -197,6 +199,7 @@ export class Rig {
   size = new T.Vector3()
   com = new T.Vector3()
   floor = 0
+  support?: ReturnType<typeof staticBalance>
   garage: GarageOptions = {}
   constructor(
     public bp: RobotBlueprint,
@@ -244,6 +247,7 @@ export class Rig {
   rebuild(bp: RobotBlueprint, options: GarageOptions, detail = true) {
     this.bp = bp
     this.garage = options
+    this.support = options.vision ? staticBalance(analyze(bp)) : undefined
     this.sync(bp.parts, this.pieces, detail)
     this.sync(options.preview ?? [], this.ghost, detail)
     this.com.setScalar(0)
@@ -335,6 +339,7 @@ export class Rig {
 }
 
 export class Vision {
+  root = new T.Group()
   private pos = new T.BufferAttribute(new Float32Array(8192 * 3), 3).setUsage(T.DynamicDrawUsage)
   private colors = new T.BufferAttribute(new Float32Array(8192 * 3), 3).setUsage(T.DynamicDrawUsage)
   mesh = new LineSegments2(
@@ -343,104 +348,277 @@ export class Vision {
       .setColors(this.colors.array as Float32Array),
     new LineMaterial({
       vertexColors: true,
-      linewidth: 1.85,
+      linewidth: 2.7,
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      opacity: 0.91,
+      opacity: 0.98,
       toneMapped: false,
     }),
   )
+  private fillPoints = new T.BufferAttribute(new Float32Array(1536 * 3), 3).setUsage(T.DynamicDrawUsage)
+  private surface = new T.Mesh(
+    new T.BufferGeometry().setAttribute('position', this.fillPoints),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.16,
+      depthTest: false,
+      depthWrite: false,
+      side: T.DoubleSide,
+      toneMapped: false,
+    }),
+  )
+  private badge = new T.Sprite(
+    new T.SpriteMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      sizeAttenuation: false,
+    }),
+  )
+  private label = ''
   private cursor = 0
+  private color = new T.Color()
+  private right = new T.Vector3()
+  private up = new T.Vector3()
+  private facing = new T.Vector3()
+  private a = new T.Vector3()
+  private b = new T.Vector3()
+  private cap = new T.Vector3()
+  private from = new T.Vector3()
+  private to = new T.Vector3()
+  private normal = new T.Vector3()
   constructor() {
+    this.surface.renderOrder = 9
     this.mesh.renderOrder = 10
-    this.mesh.frustumCulled = false
+    this.badge.renderOrder = 11
+    this.surface.frustumCulled = this.mesh.frustumCulled = this.badge.frustumCulled = false
+    this.root.add(this.surface, this.mesh, this.badge)
+    this.reset()
+    this.finish()
   }
-  line(a: T.Vector3, b: T.Vector3, col: number) {
-    if (this.cursor + 2 > this.pos.count) return
-    const c = new T.Color(col)
-    for (const p of [a, b]) {
-      this.pos.setXYZ(this.cursor, p.x, p.y, p.z)
-      this.colors.setXYZ(this.cursor++, c.r, c.g, c.b)
+  private marker(p: T.Vector3) {
+    const label = document.documentElement.lang === 'ru' ? 'ЦМ' : 'COM'
+    if (label !== this.label) {
+      const canvas = document.createElement('canvas')
+      canvas.width = 240
+      canvas.height = 156
+      const ctx = canvas.getContext('2d')!
+      ctx.beginPath()
+      ctx.arc(50, 105, 31, 0, TAU)
+      ctx.fillStyle = '#0a1421e6'
+      ctx.fill()
+      ctx.lineWidth = 7
+      ctx.strokeStyle = '#ffe36b'
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(50, 105, 10, 0, TAU)
+      ctx.fillStyle = '#fff8b7'
+      ctx.fill()
+      ctx.beginPath()
+      ctx.moveTo(74, 83)
+      ctx.lineTo(105, 52)
+      ctx.lineTo(221, 52)
+      ctx.lineWidth = 5
+      ctx.stroke()
+      ctx.fillStyle = '#ffe36b'
+      ctx.fillRect(101, 6, 126, 50)
+      ctx.fillStyle = '#0b1319'
+      ctx.font = '900 39px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(label, 164, 45)
+      const map = new T.CanvasTexture(canvas)
+      map.colorSpace = T.SRGBColorSpace
+      this.badge.material.map?.dispose()
+      this.badge.material.map = map
+      this.badge.material.needsUpdate = true
+      this.badge.center.set(50 / 240, 1 - 105 / 156)
+      this.label = label
+    }
+    this.badge.position.copy(p)
+    this.badge.visible = true
+  }
+  private line(a: T.Vector3, b: T.Vector3, col: number) {
+    if (this.cursor + 2 > this.pos.count || a.distanceToSquared(b) < 1e-10) return
+    const c = this.color.setHex(col)
+    this.pos.setXYZ(this.cursor, a.x, a.y, a.z)
+    this.colors.setXYZ(this.cursor++, c.r, c.g, c.b)
+    this.pos.setXYZ(this.cursor, b.x, b.y, b.z)
+    this.colors.setXYZ(this.cursor++, c.r, c.g, c.b)
+  }
+  // Keep arrowheads in a plane facing the camera. Shafts remain in world axes.
+  private arrow(origin: V, force: V, component: number, col: number) {
+    const v = direction.fromArray(force).multiplyScalar(component)
+    const length = Math.min(vectorScale.max, v.length())
+    if (length < 0.012) return
+    v.normalize()
+    const start = this.from.fromArray(origin),
+      end = this.to.copy(start).addScaledVector(v, length)
+    this.line(start, end, col)
+    const head = Math.min(0.19, length * 0.37)
+    this.normal
+      .crossVectors(this.facing, v)
+      .normalize()
+      .multiplyScalar(head * 0.55)
+    this.cap.copy(end).addScaledVector(v, -head)
+    this.line(end, this.a.copy(this.cap).add(this.normal), col)
+    this.line(end, this.b.copy(this.cap).sub(this.normal), col)
+  }
+  private ring(p: T.Vector3, r: number, col: number, segments = 14) {
+    for (let i = 0; i < segments; i++) {
+      const a = (i * TAU) / segments,
+        b = ((i + 1) * TAU) / segments
+      this.line(
+        this.a
+          .copy(p)
+          .addScaledVector(this.right, r * Math.cos(a))
+          .addScaledVector(this.up, r * Math.sin(a)),
+        this.b
+          .copy(p)
+          .addScaledVector(this.right, r * Math.cos(b))
+          .addScaledVector(this.up, r * Math.sin(b)),
+        col,
+      )
     }
   }
-  arrow(a: T.Vector3, v: T.Vector3, col: number) {
-    const b = a.clone().add(v)
-    if (v.lengthSq() < 0.0001) return
-    this.line(a, b, col)
-    const normal = new T.Vector3(0.5, 1, 0.5).cross(v).normalize().multiplyScalar(0.074)
-    const end = b.clone().addScaledVector(v.normalize(), -0.15)
-    this.line(b, end.clone().add(normal), col)
-    this.line(b, end.sub(normal), col)
+  private cross(p: T.Vector3, r: number, col: number) {
+    for (const k of sides)
+      this.line(
+        this.a
+          .copy(p)
+          .addScaledVector(this.right, r)
+          .addScaledVector(this.up, k * r),
+        this.b
+          .copy(p)
+          .addScaledVector(this.right, -r)
+          .addScaledVector(this.up, -k * r),
+        col,
+      )
+  }
+  private support(poly: Foot[], plane: number, com: T.Vector3, col: number) {
+    const y = plane + 0.01
+    if (poly.length >= 3) {
+      let cursor = 0
+      for (let i = 1; i < poly.length - 1 && cursor + 3 <= this.fillPoints.count; i++) {
+        for (const p of [poly[0], poly[i], poly[i + 1]]) this.fillPoints.setXYZ(cursor++, p.x, y, p.z)
+      }
+      this.fillPoints.needsUpdate = true
+      this.surface.geometry.setDrawRange(0, cursor)
+      this.surface.material.color.setHex(col)
+      this.surface.visible = true
+    }
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i],
+        b = poly[(i + 1) % poly.length]
+      this.line(this.a.set(a.x, y, a.z), this.b.set(b.x, y, b.z), col)
+    }
+    if (!poly.length) return
+    const h = com.y - y,
+      n = Math.min(32, Math.max(3, Math.round(Math.abs(h) / 0.09)))
+    for (let i = 0; i < n; i++) {
+      this.line(
+        this.a.set(com.x, y + (h * i) / n, com.z),
+        this.b.set(com.x, y + (h * (i + 0.55)) / n, com.z),
+        0xffee9b,
+      )
+    }
+    this.line(this.a.set(com.x - 0.09, y, com.z), this.b.set(com.x + 0.09, y, com.z), 0xffe36b)
+    this.line(this.a.set(com.x, y, com.z - 0.09), this.b.set(com.x, y, com.z + 0.09), 0xffe36b)
   }
   reset() {
     this.cursor = 0
+    this.surface.visible = this.badge.visible = false
   }
   rig(
     rig: Rig,
     state: RobotRuntime | undefined,
-    vision: boolean,
+    mode: VisionMode | undefined,
     xray: boolean,
-    layers = { velocity: true, forces: true },
+    camera: T.PerspectiveCamera,
+    height: number,
+    layers: { velocity: boolean; forces: boolean; impacts: boolean },
+    selected?: string,
+    hit?: ImpactEvent,
   ) {
-    const com = rig.com
-    const floor = state?.parts ? 0 : rig.floor
-    const points = [] as { x: number; z: number }[]
-    if (xray) {
-      for (const link of state?.connections ?? rig.bp.connections) {
+    if (!xray && !mode) return
+    this.right.setFromMatrixColumn(camera.matrixWorld, 0)
+    this.up.setFromMatrixColumn(camera.matrixWorld, 1)
+    this.facing.setFromMatrixColumn(camera.matrixWorld, 2)
+    const { com } = rig
+    if (xray || mode === 'damage') {
+      const links = state ? state.connections : rig.bp.connections
+      for (const link of links) {
         const a = rig.pieces.get(link.a),
           b = rig.pieces.get(link.b)
-        if (a && b && a.root.visible && b.root.visible)
-          this.line(a.root.position, b.root.position, link.health > 0.6 ? 0x38f597 : 0xff3620)
+        if (!a?.root.visible || !b?.root.visible || !Number.isFinite(link.health)) continue
+        if (link.health <= 0) {
+          // A failed link no longer joins parts that can be metres apart.
+          const location = this.from.fromArray(link.p)
+          if (state) location.applyQuaternion(localQ.fromArray(state.q)).add(tmp.fromArray(state.p))
+          this.cross(location, 0.069, 0xff4536)
+        } else this.line(a.root.position, b.root.position, link.health > 0.6 ? 0x55e9b7 : 0xffb333)
       }
     }
-    if (!vision) return
-    if (state && layers.velocity) this.arrow(com, p3(state.v).multiplyScalar(0.2), 0x40f6ff)
-    const foot = new T.Vector3(com.x, floor + 0.026, com.z)
-    this.line(com, foot, 0xffffff)
-    for (const d of [new T.Vector3(0.16, 0, 0), new T.Vector3(0, 0.16, 0), new T.Vector3(0, 0, 0.16)]) {
-      this.line(com.clone().add(d), com.clone().sub(d), 0xffffff)
+    if (mode === 'balance') {
+      if (state) {
+        const read = balance(rig.bp, state)
+        if (read.plane !== undefined)
+          this.support(read.hull, read.plane, com, read.estimated ? 0xbdcfde : 0x55f0bd)
+        for (const { p, load } of read.points) {
+          const ratio = load / read.total
+          this.ring(
+            this.from.fromArray(p),
+            0.055 + 0.11 * Math.sqrt(ratio),
+            ratio > 0.33 ? 0xf7edff : 0xc790ff,
+          )
+        }
+      } else if (rig.support) {
+        this.support(rig.support.hull, rig.floor, com, 0xa1deda)
+      }
+      if (state ? state.mass > 0 : rig.support?.mass) {
+        const size = 2 * Math.tan((camera.fov * Math.PI) / 360) * T.MathUtils.clamp(86 / height, 0.08, 0.15)
+        this.badge.scale.set(size, size * 0.65, 1)
+        this.marker(com)
+      }
     }
-    for (let i = 0; i < 24; i++) {
-      const a = (i * TAU) / 24,
-        b = ((i + 1) * TAU) / 24
-      this.line(
-        com.clone().add(new T.Vector3(Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0)),
-        com.clone().add(new T.Vector3(Math.cos(b) * 0.13, Math.sin(b) * 0.13, 0)),
-        0xffffff,
-      )
-    }
-    let idx = 0
-    for (const obj of rig.pieces.values()) {
-      const s: PartState | undefined = state?.parts[idx++]
-      if (!obj.root.visible || s?.detached || obj.data.wear?.detached) continue
-      const { position: p, quaternion: q } = obj.root
-      const def = parts[obj.data.type]
-      if (def.cat === 'wheel' || def.cat === 'track') {
-        if (!s || s.load > 0) {
-          const half = def.cat === 'track' ? def.size[2] * 0.4 : 0
-          for (const a of half ? sides : [0]) {
-            const v = new T.Vector3(0, 0, a * half).applyQuaternion(q).add(p)
-            points.push({ x: v.x, z: v.z })
+    if (mode === 'forces' && state) {
+      if (layers.velocity) this.arrow(state.com, state.v, 1 / vectorScale.velocity, 0x47eaff)
+      if (layers.forces) {
+        for (const s of state.parts) {
+          for (const sample of measurements(s) ?? []) {
+            if (sample.reaction) {
+              this.arrow(sample.p, sample.reaction, 1 / vectorScale.forces, 0xffbf46)
+              const tangent = tmp.fromArray(sample.force).sub(offset.fromArray(sample.reaction))
+              this.arrow(sample.p, tangent.toArray(), 1 / vectorScale.forces, 0xff8a36)
+            } else this.arrow(sample.p, sample.force, 1 / vectorScale.forces, 0xffbf46)
           }
         }
-        if (s && layers.forces)
-          this.arrow(new T.Vector3(p.x, floor, p.z), new T.Vector3(0, s.load * 0.001, 0), 0xff9e33)
       }
-      if (def.cat === 'thrust' && layers.forces) {
-        axis.set(0, 1, 0)
-        if (def.id === 'booster') axis.set(0, 0, -1)
-        this.arrow(p, axis.applyQuaternion(q).multiplyScalar((s ? s.thrust : def.force) * 0.001), 0xff9e33)
+      if (hit && layers.impacts) {
+        this.ring(this.from.fromArray(hit.p), 0.125, 0xff5731)
+        // The raw pair normal of a contact is not oriented to the recipient.
+        if (hit.kind === 'impact') this.arrow(hit.p, hit.n, hit.impulse / vectorScale.impacts, 0xff5731)
       }
     }
-    const outline = hull(points)
-    outline.forEach((a, i) => {
-      const b = outline[(i + 1) % outline.length]
-      this.line(new T.Vector3(a.x, floor + 0.02, a.z), new T.Vector3(b.x, floor + 0.02, b.z), 0xffffff)
-    })
+    if (state) {
+      for (const s of state.parts) {
+        if (mode !== 'damage' && s.id !== selected) continue
+        const obj = rig.pieces.get(s.id)
+        if (!obj?.root.visible) continue
+        const p = obj.root.position
+        if (s.id === selected) this.ring(p, 0.19, 0xffffff, 4)
+        if (mode !== 'damage') continue
+        const health = stateOf(s)
+        if (health === 'detached' || health === 'failed') this.cross(p, 0.122, 0xff4230)
+        else if (health === 'critical' || health === 'worn')
+          this.ring(p, 0.105, health === 'critical' ? 0xff4a20 : 0xffb544, 6)
+      }
+    }
   }
   finish() {
     this.mesh.visible = this.cursor > 0
+    this.root.visible = this.mesh.visible || this.surface.visible || this.badge.visible
     this.mesh.geometry.instanceCount = this.cursor / 2
     if (this.cursor) {
       this.mesh.geometry.attributes.instanceStart.needsUpdate = true
@@ -450,6 +628,11 @@ export class Vision {
   dispose() {
     this.mesh.geometry.dispose()
     this.mesh.material.dispose()
-    this.mesh.removeFromParent()
+    this.surface.geometry.dispose()
+    this.surface.material.dispose()
+    this.badge.material.map?.dispose()
+    this.badge.material.dispose()
+    this.root.clear()
+    this.root.removeFromParent()
   }
 }

@@ -3,6 +3,9 @@ import { GpuTiming } from './timing'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { MatchConfig, ReplayFrame, RobotBlueprint, V } from '../shared'
+import { analyze } from '../workshop/graph'
+import { staticBalance, type VisionMode } from '../vision'
+import type { ImpactEvent } from '../shared'
 import { Effects } from './effects'
 import { Materials } from './materials'
 import { Foundry } from './foundry'
@@ -36,6 +39,9 @@ export class Stage {
   private gfx: T.WebGLRenderer
   gpu?: GpuTiming
   private highlights?: ReturnType<typeof highlightPass>
+  visionMode: VisionMode = 'balance'
+  visionSelection?: string
+  visionHit?: ImpactEvent
   vectors = { velocity: true, forces: true, impacts: true }
   private mats = new Materials()
   private env: T.WebGLRenderTarget
@@ -89,7 +95,7 @@ export class Stage {
     pmrem.dispose()
     this.scene.environment = this.env.texture
     this.scene.environmentIntensity = 0.29
-    this.scene.add(this.lines.mesh, this.fx.root)
+    this.scene.add(this.lines.root, this.fx.root)
     this.bind()
   }
   private bind() {
@@ -183,6 +189,8 @@ export class Stage {
     this.lastTick = -1
     this.finished = false
     this.shake = 0
+    this.visionSelection = undefined
+    this.visionHit = undefined
     this.lines.reset()
     this.lines.finish()
   }
@@ -439,11 +447,12 @@ export class Stage {
     const rig = this.rigs[player],
       garage = !this.place.theme
     const vision = !!(options.vision || rig.garage.vision),
-      xray = !!(options.xray || rig.garage.xray)
+      mode = vision ? (garage ? 'balance' : this.visionMode) : undefined,
+      xray = !!(options.xray || rig.garage.xray || mode === 'damage')
     this.lines.reset()
     if (garage) {
       rig.style(xray)
-      this.lines.rig(rig, undefined, vision, xray)
+      if (vision && !rig.support) rig.support = staticBalance(analyze(rig.bp))
     } else if (frame) {
       const t = clamp(options.alpha ?? 1, 0, 1)
       this.place.update(frame.hazards, options.prev?.hazards, t, frame.tick)
@@ -451,7 +460,6 @@ export class Stage {
         const bot = frame.robots[i],
           visible = i === player
         this.rigs[i]?.update(bot, options.prev?.robots[i], t, xray && visible)
-        if (visible) this.lines.rig(this.rigs[i], bot, vision, xray, this.vectors)
       }
       if (frame.tick !== this.lastTick) {
         this.shake *= Math.exp(-Math.max(0, frame.tick - this.lastTick) * 0.22)
@@ -460,17 +468,20 @@ export class Stage {
             this.shake = Math.max(this.shake, Math.min(0.33, ev.impulse * 0.00053))
         this.lastTick = frame.tick
       }
-      if (vision && this.vectors.impacts)
-        for (const ev of this.fx.contacts)
-          if (ev.robot === player)
-            this.lines.arrow(
-              point.fromArray(ev.p),
-              tmp.fromArray(ev.n).multiplyScalar(ev.impulse / 250),
-              0xff4b29,
-            )
     } else return
-    this.lines.finish()
     this.setCamera(frame, options, dt, player)
+    this.lines.rig(
+      rig,
+      garage ? undefined : frame?.robots[player],
+      mode,
+      xray,
+      this.camera,
+      this.h,
+      this.vectors,
+      garage ? undefined : this.visionSelection,
+      this.visionHit?.robot === player ? this.visionHit : undefined,
+    )
+    this.lines.finish()
     if (!garage && frame) {
       const tick = options.prev
         ? T.MathUtils.lerp(options.prev.tick, frame.tick, options.alpha ?? 1)

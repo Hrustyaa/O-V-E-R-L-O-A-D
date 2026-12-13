@@ -28,6 +28,8 @@ try {
     await p.keyboard.up('Space')
     await capture('quality-' + i)
     await p.keyboard.press('v')
+    await click('Силы')
+    await click('Подробнее')
     const toggler = p.locator('button.layer').first()
     await toggler.click()
     assert.equal(await toggler.getAttribute('aria-pressed'), 'false')

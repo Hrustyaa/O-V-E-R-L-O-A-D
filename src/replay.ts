@@ -1,3 +1,4 @@
+import { copyMeasurements } from './sim/measurements'
 import type { ImpactEvent, MatchConfig, ReplayFrame } from './shared'
 export interface Recording {
   version: 1
@@ -56,7 +57,11 @@ export function seek(record: Recording, tick: number) {
         q: target.q,
         parts: bot.parts.map((part, j) => {
           const dest = target.parts[j]
-          return dest.detached !== part.detached ? part : { ...part, p: dest.p, q: dest.q, jaws: dest.jaws }
+          if (dest.detached !== part.detached) return part
+          // Retain the last measured forces only for in-memory keys. Serialized v1 frames stay unchanged.
+          const sampled = { ...part, p: dest.p, q: dest.q, jaws: dest.jaws }
+          copyMeasurements(part, sampled)
+          return sampled
         }),
       }
     }),

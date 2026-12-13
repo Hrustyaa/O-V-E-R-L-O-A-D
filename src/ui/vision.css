@@ -1,0 +1,301 @@
+.match .pv.metrics {
+  --pv-gold: #ffe578;
+  --pv-cyan: #7deaff;
+  --pv-orange: #ffbe4d;
+  --pv-danger: #ff835e;
+  --pv-safe: #73ebc3;
+  --pv-load: #d9b4ff;
+  --pv-ink: #f6f9fb;
+  --pv-muted: #b1c6d4;
+  --pv-rule: #c2e4ff2c;
+  --pv-gap: clamp(10px, 0.95vw, 16px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(82vh - 133px);
+  width: clamp(232px, 20.5vw, 316px);
+  max-width: calc(100vw - 4vw);
+  top: max(64px, 11.5vh);
+  left: 2vw;
+  font: 500 clamp(14px, 1.08vw, 18px)/1.2 var(--body);
+  color: var(--pv-ink);
+  border: 1px solid var(--pv-rule);
+  border-top: 2px solid var(--pv-gold);
+  background: #08121bf2;
+  box-shadow: 0 6px 28px #02081244;
+  pointer-events: auto;
+  overflow: hidden;
+  text-shadow: none;
+  transition: border-color 0.15s;
+}
+.match:has(.replay) .pv.metrics {
+  max-height: calc(70vh - 124px);
+}
+.match .pv[data-mode='forces'] {
+  border-top-color: var(--pv-cyan);
+}
+.match .pv[data-mode='damage'] {
+  border-top-color: var(--pv-danger);
+}
+.pv header,
+.pv-expand,
+.pv-reading,
+.pv-primary,
+.pv-tabs {
+  display: flex;
+  align-items: center;
+}
+.pv header {
+  min-height: 2.55em;
+  padding: 0 var(--pv-gap);
+  gap: 6px;
+  text-transform: uppercase;
+  font: 600 1.1em var(--display);
+  letter-spacing: 0.055em;
+}
+.pv header svg {
+  height: 1.1em;
+  width: 1.1em;
+  color: var(--pv-gold);
+}
+.pv header em {
+  font: 500 0.76em var(--mono);
+  color: var(--pv-cyan);
+}
+.pv header span {
+  font: 500 0.8em var(--mono);
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pv-muted);
+}
+.pv-tabs {
+  background: #172734;
+  padding-inline: 4px;
+  flex: none;
+}
+.pv-tabs button {
+  font-weight: 700;
+  flex: 1 0 auto;
+  min-height: 2.38em;
+  padding: 4px;
+  font-size: 0.98em;
+  color: #c2d4df;
+}
+.pv-tabs button[aria-pressed='true'] {
+  background: #284052;
+  color: white;
+  box-shadow: inset 0 -2px var(--pv-gold);
+}
+.pv[data-mode='forces'] .pv-tabs button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--pv-cyan);
+}
+.pv[data-mode='damage'] .pv-tabs button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--pv-danger);
+}
+.pv-tabs button:hover,
+.pv-expand:hover,
+.pv-loads button:hover {
+  background: #42627a;
+  color: white;
+}
+.pv-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 var(--pv-gap) 0.65em;
+  min-height: 0;
+}
+.pv-primary {
+  padding: 0.62em 0 0.55em;
+  margin-bottom: 0.3em;
+  border-bottom: 1px solid var(--pv-rule);
+}
+.pv-primary > div {
+  width: 50%;
+  color: #b4cedd;
+  font: 500 0.91em var(--mono);
+}
+.pv-primary > div + div {
+  border-left: 1px solid var(--pv-rule);
+  padding-left: 0.9em;
+}
+.pv-primary small {
+  display: block;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font: 700 0.95em var(--body);
+  margin-bottom: 2px;
+}
+.pv-primary b {
+  font: 600 1.82em/1.14 var(--display);
+  color: var(--pv-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pv-body .pv-reading {
+  min-height: 1.84em;
+  gap: 0.34em;
+  color: var(--pv-ink);
+}
+.pv-reading svg {
+  height: 1.16em;
+  width: 1.16em;
+  stroke-width: 2.7;
+  flex: none;
+}
+.pv-reading b,
+.pv-loads b {
+  margin-left: auto;
+  font: 500 0.92em var(--mono);
+  text-align: right;
+}
+.pv [data-status='ok'],
+.pv .pv-support[data-loaded='true'] svg {
+  color: var(--pv-safe);
+}
+.pv [data-status='worn'],
+.pv [data-channel='forces'] {
+  color: var(--pv-orange);
+}
+.pv
+  :is([data-status='critical'], [data-status='detached'], [data-status='failed'], [data-channel='impacts']) {
+  color: var(--pv-danger);
+}
+.pv [data-channel='velocity'] {
+  color: var(--pv-cyan);
+}
+.pv .pv-load {
+  color: var(--pv-load);
+}
+.pv [data-disabled='true'] {
+  opacity: 0.48;
+}
+.pv .pv-loads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0.3em 0;
+}
+.pv-loads button {
+  position: relative;
+  gap: 3px;
+  padding: 0.42em 0.47em;
+  font: 500 0.85em var(--mono);
+  color: var(--pv-muted);
+  background: #1c2b38;
+}
+.pv-loads button i {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 2px;
+  background: var(--pv-load);
+}
+.pv-loads b {
+  font-size: 1em;
+  color: var(--pv-ink);
+  white-space: nowrap;
+}
+.pv .pv-caption {
+  font-size: 0.94em;
+  color: var(--pv-muted);
+  margin-top: 0.41em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.pv .pv-block {
+  border-top: 1px solid var(--pv-rule);
+  margin-top: 0.4em;
+  padding: 0.5em 0 0.12em;
+  color: var(--pv-cyan);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.pv .pv-expand {
+  flex: none;
+  justify-content: flex-start;
+  min-height: 2.4em;
+  border-top: 1px solid var(--pv-rule);
+  padding: 0 var(--pv-gap);
+  font-weight: 700;
+  gap: 0.44em;
+  background: #172734;
+}
+.pv .pv-expand span {
+  margin-left: auto;
+  font: 500 0.85em var(--body);
+  color: var(--pv-muted);
+}
+.pv .pv-expand[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.pv.metrics .layer {
+  font-size: 0.97em;
+  min-height: 2.1em;
+}
+.pv.metrics .layer::before {
+  font-family: var(--body);
+}
+.match .pv.metrics select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font: 500 1em var(--body);
+  min-height: 2.15em;
+  background: #1f3444;
+  color: white;
+  border: 1px solid var(--pv-rule);
+  padding: 0.3em 0.55em;
+  margin: 0.42em 0 0.14em;
+}
+.match:has(.pv) .lost {
+  display: none;
+}
+@media (max-height: 610px) {
+  .match .pv.metrics {
+    max-height: calc(100vh - 185px);
+  }
+  .match:has(.replay) .pv.metrics {
+    max-height: calc(100vh - 260px);
+  }
+  .pv header {
+    min-height: 2.1em;
+  }
+  .pv-tabs button,
+  .pv .pv-expand {
+    min-height: 2em;
+  }
+  .pv-primary {
+    padding: 0.4em 0;
+  }
+  .pv-primary b {
+    font-size: 1.57em;
+  }
+  .pv-body .pv-reading {
+    min-height: 1.52em;
+  }
+}
+@media (max-width: 750px) {
+  .match .pv.metrics {
+    width: 210px;
+    font-size: 13px;
+    left: 6px;
+  }
+  .pv header span {
+    font-size: 0.7em;
+  }
+}
+
+.match .pv[data-expanded='true'] .pv-body {
+  scrollbar-color: var(--pv-muted) #08121b;
+}
+@media (min-width: 900px) and (max-width: 1120px) {
+  .match:has(.pv) .hints {
+    left: 57%;
+    font-size: 11px;
+    gap: 0.54em;
+  }
+  .match:has(.pv) .hints button {
+    gap: 0.4em;
+  }
+}

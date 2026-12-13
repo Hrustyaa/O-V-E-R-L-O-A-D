@@ -1,3 +1,4 @@
+import { PhysicsVision } from './PhysicsVision'
 import { Target } from './Target'
 import { useEffect, useState } from 'react'
 import {
@@ -91,107 +92,6 @@ function Graphs({ a, b, index }: { a: ReplayFrame[]; b?: ReplayFrame[]; index: n
     </div>
   )
 }
-function Metrics() {
-  const g = useGame(),
-    t = useText(),
-    bot = g.frame.robots[g.focus],
-    bp = g.config.robots[g.focus]
-  const [selection, choose] = useState(0)
-  const module = bp.parts[selection] ?? bp.parts[0],
-    r = bot.parts.find((p) => p.id === module.id)!
-  const toggle = (k: keyof typeof g.stage.vectors) => {
-    g.stage.vectors[k] = !g.stage.vectors[k]
-    g.onUpdate()
-  }
-  const broken = bot.connections.filter((c) => (c.a === r.id || c.b === r.id) && c.health <= 0)
-  return (
-    <div className="metrics glass">
-      <h3>
-        {g.vision ? 'Physics Vision' : ''}
-        {g.vision && g.xray ? ' + ' : ''}
-        {g.xray ? 'X-Ray' : ''}
-      </h3>
-      <div>
-        {bot.mass.toFixed(1)} kg · g {g.frame.gravity.toFixed(2)} m/s²
-      </div>
-      <div>COM {bot.com.map((n) => n.toFixed(2)).join(' / ')} m</div>
-      {g.vision && (
-        <>
-          <button
-            className="layer blue"
-            aria-pressed={g.stage.vectors.velocity}
-            onClick={() => toggle('velocity')}
-          >
-            ↗ 1 m ↔ 5 m/s
-          </button>
-          <button
-            className="layer orange"
-            aria-pressed={g.stage.vectors.forces}
-            onClick={() => toggle('forces')}
-          >
-            ↗ 1 m ↔ 1 kN
-          </button>
-          <button
-            className="layer red"
-            aria-pressed={g.stage.vectors.impacts}
-            onClick={() => toggle('impacts')}
-          >
-            ↗ 1 m ↔ 250 N·s
-          </button>
-        </>
-      )}
-      <select
-        value={selection}
-        aria-label={t('Деталь', 'Part')}
-        onChange={(e) => {
-          choose(+e.target.value)
-          e.currentTarget.blur()
-        }}
-      >
-        {bp.parts.map((p, i) => (
-          <option key={p.id} value={i}>
-            {p.id} {parts[p.type][g.options.lang]}
-          </option>
-        ))}
-      </select>
-      <div>
-        {Math.round(100 * r.hp)}% · {r.temp.toFixed(0)}°C · {r.rpm.toFixed(0)} RPM
-      </div>
-      <div>
-        {t('Опора', 'Load')} {r.load.toFixed()} N · {t('Тяга', 'Thrust')} {r.thrust.toFixed()} N
-      </div>
-      <p>
-        {r.detached
-          ? t('Отрыв', 'Detached')
-          : !r.function
-            ? t('Отказ', 'Failed')
-            : !bot.energy
-              ? t('Нет питания', 'No power')
-              : r.active
-                ? t('Активна', 'Active')
-                : t('Ожидание', 'Idle')}{' '}
-        · {Math.round(100 * r.function)}%
-      </p>
-      {g.xray && (
-        <div className="blue">
-          {t('Питание', 'Power')} {(bot.power / 1000).toFixed(1)} kW ·{' '}
-          {bp.parts
-            .filter(
-              (part, i) =>
-                parts[part.type].cat === 'battery' && !bot.parts[i].detached && bot.parts[i].function > 0,
-            )
-            .map((p) => p.id)
-            .join(' ') || '—'}
-        </div>
-      )}
-      {broken.map((c) => (
-        <div key={c.id} className="red">
-          × {c.id}
-        </div>
-      ))}
-    </div>
-  )
-}
 function ReplayControls({ back }: { back: () => void }) {
   const g = useGame(),
     t = useText(),
@@ -205,6 +105,16 @@ function ReplayControls({ back }: { back: () => void }) {
         max={a.at(-1)!.tick}
         step={1}
         value={g.tick}
+        onKeyDown={(e) => {
+          // The controller ignores input fields. Retain timeline navigation after seeking.
+          if (e.repeat || e.ctrlKey || e.metaKey) return
+          for (const action of ['vision', 'xray'] as const)
+            if (e.code === g.options.keys[action]) {
+              e.preventDefault()
+              g.act(action)
+              return
+            }
+        }}
         onChange={(e) => {
           g.tick = +e.target.value
           g.pause(true)
@@ -381,7 +291,7 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
           {task.id === 13 && <kbd>{keyName(keys.gravity)}</kbd>}
         </div>
       )}
-      {(g.vision || g.xray) && <Metrics />}
+      {(g.vision || g.xray) && <PhysicsVision key={focus} />}
       <div className={'vitals glass ' + (replay ? 'raised' : '')}>
         <Layout bp={bp} bot={me} />
         <div>

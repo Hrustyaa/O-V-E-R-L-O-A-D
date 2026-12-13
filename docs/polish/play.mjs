@@ -89,8 +89,99 @@ async function A1() {
     await p.close()
   }
 }
+const mode = async (p, name) => {
+  await p.locator('.pv-tabs button').filter({ hasText: name }).click()
+  await p.waitForTimeout(80)
+}
+const details = async (p) => p.locator('.pv button').filter({ hasText: 'Подробнее' }).click()
+async function A2() {
+  for (const width of [1280, 960]) {
+    const p = await fresh(width)
+    await duel(p)
+    await hold(p, ['w', 'Space'], 74)
+    await p.keyboard.press('v')
+    const panel = p.locator('.pv')
+    await panel.waitFor()
+    assert.equal(await panel.getAttribute('data-mode'), 'balance')
+    await shot(p, 'balance' + width)
+    await mode(p, 'Силы')
+    await shot(p, 'forces' + width)
+    await details(p)
+    const toggle = panel.locator('button.layer').first()
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
+    await toggle.click()
+    await shot(p, 'details' + width)
+    await mode(p, 'Повреждения')
+    await p.keyboard.press('x')
+    if (!(await panel.locator('select').isVisible())) await details(p)
+    await panel.locator('select').first().selectOption('P15')
+    await shot(p, 'damage' + width)
+    log('damage' + width, (await panel.innerText()).slice(-310))
+    assert.ok(await panel.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight))
+    await p.keyboard.press('x')
+    await p.keyboard.press('v')
+    await leave(p)
+    await click(p, 'Повтор')
+    await p.locator('.replay input').press('Home')
+    await p.keyboard.press('v')
+    await panel.waitFor()
+    assert.equal(await panel.getAttribute('data-mode'), 'damage')
+    await shot(p, 'rewind' + width)
+    await p.close()
+  }
+  const p = await fresh()
+  await click(p, 'Режимы игры')
+  await click(p, 'Полигон')
+  await p.locator('section select').first().selectOption({ label: 'KITE' })
+  await click(p, 'Старт')
+  await p.locator('.vitals').waitFor()
+  await hold(p, ['r'], 56)
+  await p.keyboard.press('v')
+  await shot(p, 'flight')
+  log('flight', await p.locator('.pv').innerText())
+  await p.close()
+  const ice = await fresh(960)
+  await click(ice, 'Режимы игры')
+  await click(ice, 'Дуэль')
+  await ice.locator('.locations button').nth(1).click()
+  await click(ice, 'Старт')
+  await ice.locator('.vitals').waitFor()
+  await hold(ice, ['w', 'd'], 42)
+  await ice.keyboard.press('v')
+  await shot(ice, 'ice')
+  log('ice', await ice.locator('.minilogo').innerText())
+  await ice.close()
+}
+async function profile() {
+  const p = await fresh()
+  await click(p, 'Режимы игры')
+  await click(p, 'Полигон')
+  await click(p, 'Старт')
+  await p.locator('.vitals').waitFor()
+  await until(p, 65)
+  for (const active of [false, true, false]) {
+    if (active !== !!(await p.locator('.pv').count())) await p.keyboard.press('v')
+    await p.waitForTimeout(300)
+    const a = await stats(p)
+    await p.waitForTimeout(2300)
+    const b = await stats(p)
+    const mean = ({ n, mean }, end) => (end.n * end.mean - n * mean) / (end.n - n)
+    const frameMs = mean(a.frame, b.frame)
+    assert.ok(b.tick > a.tick && frameMs > 0)
+    log('profile', {
+      active,
+      fps: 1000 / frameMs,
+      frameMs,
+      stepMs: mean(a.step, b.step),
+      frames: b.frame.n - a.frame.n,
+      renderer: b.renderer,
+    })
+  }
+  await p.close()
+}
 try {
-  const run = { A1 }[phase]
+  const run = { A1, A2, profile }[phase]
   assert.ok(run)
   await run()
   assert.deepEqual(errors, [])
