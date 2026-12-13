@@ -5,7 +5,7 @@ import type { V } from '../shared'
 
 // Low-cost cones of illuminated haze. Endpoints are tied to physical fixtures,
 // softened to zero at the floor. Opaque objects naturally occlude the effect.
-export function luminaires(theme: number, accent: number, mats: Materials, wall: number) {
+export function luminaires(theme: number, accent: number, mats: Materials, wall: number, subdued = false) {
   const frame = new Forge(false)
   const group = new T.Group()
   const haze = new T.Group()
@@ -43,7 +43,7 @@ export function luminaires(theme: number, accent: number, mats: Materials, wall:
   const haloMat = new T.MeshBasicMaterial({
     map: mats.shadow,
     transparent: true,
-    opacity: 0.68,
+    opacity: subdued ? 0.24 : 0.68,
     depthWrite: false,
     side: T.DoubleSide,
     blending: T.AdditiveBlending,
@@ -99,7 +99,7 @@ export function luminaires(theme: number, accent: number, mats: Materials, wall:
       size.set(w, l, 1)
       return m.compose(pos, rot, size)
     }
-    shafts.setColorAt(index, tint)
+    shafts.setColorAt(index, subdued ? tint.clone().multiplyScalar(0.38) : tint)
     shafts.setMatrixAt(index, transform(0.437, -rayLength * 0.5, -0.344, garage ? 2.55 : 5.36, rayLength))
     halos.setColorAt(index * 2, tint)
     halos.setMatrixAt(index * 2, transform(0.239, 0, 0, garage ? 2.37 : 5.89, garage ? 0.941 : 2.03))
@@ -111,6 +111,7 @@ export function luminaires(theme: number, accent: number, mats: Materials, wall:
       transform(garage ? 0.34 : 1, -h + 0.009, -H, garage ? 3.14 : 5.96, garage ? 3.11 : 6.24),
     )
   }
+  floor.visible = !subdued
   haze.add(shafts, halos, floor)
   group.add(new T.Mesh(frame.finish(), mats.base), haze)
   return { group, haze }
