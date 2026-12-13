@@ -116,9 +116,13 @@ export function assignment(type: string) {
   return { wheel, rpm, thrust: wheel || cat === 'thrust' || type === 'magnet' }
 }
 
-// Read the last fully reached recorded frame, never interpolated pose.tick.
-// The same lookup works on the short live ring and a replay after a seek.
-export function latestContact(frames: readonly ReplayFrame[], tick: number, robot: number, part?: string) {
+// Consume reached live frames or source-tick cues. Never use interpolated pose.tick.
+export function latestContact(
+  frames: readonly Pick<ReplayFrame, 'tick' | 'events'>[],
+  tick: number,
+  robot: number,
+  part?: string,
+) {
   let l = 0,
     r = frames.length
   while (l < r) {

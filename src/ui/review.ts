@@ -1,4 +1,4 @@
-import type { ImpactEvent, RobotBlueprint, ReplayFrame, PartState, Lang } from '../shared'
+import type { ImpactEvent, RobotBlueprint, ReplayFrame, Lang } from '../shared'
 import type { Recording } from '../replay'
 import { parts } from '../catalog'
 
@@ -97,10 +97,6 @@ export function explain(info: Analysis, lang: Lang) {
   return { finding, advice }
 }
 export const percentage = (value: number | undefined) => (value == null ? '—' : Math.round(value * 100) + '%')
-export function componentName(bp: RobotBlueprint, p: PartState, lang: Lang) {
-  const spec = bp.parts.find((x) => x.id === p.id)
-  return (spec && parts[spec.type]?.[lang]) || p.id
-}
 
 // Consumed once by the matching garage. This handoff never persists or grants rewards.
 let pending: { bp: string; part: string; type: string; note: string } | undefined

@@ -1,0 +1,55 @@
+{
+  "browser": "158.0.8127.108",
+  "headless": true,
+  "observations": [
+    {
+      "k": "profile",
+      "v": {
+        "active": false,
+        "fps": 60.00000000000001,
+        "frameMs": 16.666666666666664,
+        "stepMs": 0.7999999989633975,
+        "frames": 138,
+        "renderer": {
+          "calls": 75,
+          "triangles": 109200,
+          "geometries": 45,
+          "textures": 8
+        }
+      }
+    },
+    {
+      "k": "profile",
+      "v": {
+        "active": true,
+        "fps": 60.00172666839333,
+        "frameMs": 16.666187050359714,
+        "stepMs": 0.5467625920721095,
+        "frames": 139,
+        "renderer": {
+          "calls": 79,
+          "triangles": 109608,
+          "geometries": 48,
+          "textures": 9
+        }
+      }
+    },
+    {
+      "k": "profile",
+      "v": {
+        "active": false,
+        "fps": 60.00431685732786,
+        "frameMs": 16.665467625899282,
+        "stepMs": 0.665467625256065,
+        "frames": 139,
+        "renderer": {
+          "calls": 75,
+          "triangles": 109200,
+          "geometries": 48,
+          "textures": 9
+        }
+      }
+    }
+  ],
+  "errors": []
+}

@@ -565,7 +565,7 @@ export class Vision {
     if (!xray && !mode) return
     const { com } = rig
     if (xray || mode === 'damage') {
-      const links = state ? state.connections : rig.bp.connections
+      const links = (state ? state.connections : rig.bp.connections) ?? []
       for (const link of links) {
         const a = rig.pieces.get(link.a),
           b = rig.pieces.get(link.b)

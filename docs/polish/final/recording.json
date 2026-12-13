@@ -1,0 +1,21 @@
+{
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "errors": [],
+  "sessions": [],
+  "clip": {
+    "mime": "video/webm;codecs=vp8,opus",
+    "width": 1280,
+    "height": 720,
+    "bytes": 5187848,
+    "audioSeconds": 14.82,
+    "decodedSampleRate": 48000,
+    "channels": 2,
+    "peakLeft": 0.44551175832748413,
+    "rmsLeft": 0.03454029314768628
+  },
+  "drawn": 891
+}

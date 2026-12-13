@@ -1,0 +1,174 @@
+=== lastQA ===
+> overload-circuit@1.0.0 qa
+> node scripts/qa.mjs
+
+OVERLOAD — BUILD. FIGHT. BREAK. REBUILD. http://127.0.0.1:4173/ 158.0.8127.108
+captured menu outside viewport []
+captured minimum outside viewport []
+captured count outside viewport []
+captured duel outside viewport []
+captured vision outside viewport []
+captured xray outside viewport []
+captured overhead outside viewport []
+captured paused outside viewport []
+captured results outside viewport []
+captured damage outside viewport []
+captured module-after outside viewport []
+captured module-before outside viewport []
+captured replay outside viewport []
+captured seek outside viewport []
+captured settings outside viewport []
+captured keys outside viewport []
+captured arena outside viewport []
+captured arena-1 outside viewport []
+captured ffa outside viewport []
+captured ffaVision outside viewport []
+captured arena-2 outside viewport []
+captured arena-3 outside viewport []
+captured arena-4 outside viewport []
+captured arena-5 outside viewport []
+captured modes outside viewport []
+captured flight outside viewport []
+captured cup outside viewport []
+captured cup-result outside viewport []
+captured missions outside viewport []
+captured english outside viewport []
+captured phone outside viewport []
+errors []
+
+=== controls ===
+{
+  speed: '30 KM/H\n346 RPM',
+  playing: 0.09499537944793701,
+  muted: 0,
+  errors: []
+}
+
+=== quality ===
+{
+  i: 3,
+  calls: 107,
+  mean: 17.737614678899078,
+  gpu: 10.565521940000002,
+  impulse: 2261.0994791666667
+}
+{
+  i: 0,
+  calls: 39,
+  mean: 16.969090909090905,
+  gpu: 2.38858948,
+  impulse: 2400.6690104166664
+}
+{
+  i: 1,
+  calls: 95,
+  mean: 16.665765765765762,
+  gpu: 3.15925208,
+  impulse: 2467.7247395833333
+}
+{
+  i: 2,
+  calls: 95,
+  mean: 16.664864864864857,
+  gpu: 3.095284480000001,
+  impulse: 2008.065234375
+}
+[]
+
+=== workshop ===
+saved release/polish/final/ovw-prod-garage.jpg
+saved release/polish/final/ovw-prod-editor.jpg
+saved release/polish/final/ovw-prod-assembly.jpg
+saved release/polish/final/ovw-prod-library.jpg
+saved release/polish/final/ovw-prod-shop.jpg
+saved release/polish/final/ovw-prod-crate.jpg
+saved release/polish/final/ovw-prod-prize.jpg
+saved release/polish/final/ovw-prod-reload.jpg
+saved release/polish/final/ovw-prod-editor-wide.jpg
+Workshop OK {
+  base: 'http://127.0.0.1:4173/',
+  original: 15,
+  after: 16,
+  credits: 2500,
+  price: 60
+}
+
+=== career ===
+career persisted 2754
+modes and challenge verified []
+
+=== lastCompat ===
+chromium 158.0.8127.108 true
+[ 'http://127.0.0.1:4173/sw.js', [ 'overload-eba3d34a3a62' ], 41 ]
+Offline cached boot OK
+30 KM/H
+0 RPM
+firefox 162.0 true
+32 KM/H
+0 RPM
+webkit 27.2 true
+30 KM/H
+0 RPM
+
+=== demo ===
+collision 3007.7424479166666 225 1 2
+gripping true
+saved release/polish/final/OVERLOAD.webm
+
+=== reconnect ===
+Reconnect OK 3 24 winner 1
+
+=== online ===
+{
+  players: 2,
+  ticks: 76,
+  winner: 0,
+  detach: [ [ 0, 'P06' ], [ 1, 'P06' ], [ 1, 'P15' ], [ 0, 'P15' ] ],
+  peak: 20173.09375
+}
+{
+  players: 3,
+  ticks: 77,
+  winner: 3,
+  detach: [
+    [ 2, 'P06' ],
+    [ 1, 'P07' ],
+    [ 0, 'P15' ],
+    [ 1, 'P06' ],
+    [ 2, 'P15' ]
+  ],
+  peak: 6151.275
+}
+{
+  players: 4,
+  ticks: 79,
+  winner: 0,
+  detach: [
+    [ 3, 'P06' ],
+    [ 2, 'P06' ],
+    [ 0, 'P06' ],
+    [ 1, 'P06' ],
+    [ 2, 'P15' ],
+    [ 3, 'P15' ],
+    [ 2, 'P07' ],
+    [ 3, 'P10' ]
+  ],
+  peak: 2060.920654296875
+}
+
+=== lastWorkshop ===
+service {"before":2785,"price":81,"parts":16,"after":2644}
+
+=== lastLab ===
+mass-center-180 "3.000,8.900,219.603,1429.530,24.716,0.000,134.000"
+mass-center-192 "3.200,6.397,255.459,1425.632,25.251,471.622,134.000"
+mass-offset-180 "3.000,8.813,225.790,1429.530,24.716,0.000,134.000"
+mass-offset-192 "3.200,6.640,255.786,1425.632,25.251,433.938,134.000"
+shield-panel-180 "3.000,9.279,241.791,1429.530,24.716,0.000,103.000"
+shield-panel-192 "3.200,5.883,254.764,1425.632,25.251,429.124,103.000"
+shield-armor-180 "3.000,9.643,234.348,1429.530,24.716,0.000,116.000"
+shield-armor-192 "3.200,6.786,266.912,1425.632,25.251,418.112,116.000"
+
+=== lastReview ===
+kill960 "KILL CAM · RIPTIDE 07\nКонтакт · P15 / Горизонтальный ротор\n1.18 с\n1871 Н·с\nОболочка\n100% → 40%\nСвязь P02/P15\n100% → 47%\n\nОболочка повреждена.\n\nДо\n1.10\nСобытие\n1.18\nПосле\n1.20"
+kill1280 "KILL CAM · RIPTIDE 07\nКонтакт · P15 / Горизонтальный ротор\n1.18 с\n3064 Н·с\nОболочка\n100% → 43%\nСвязь P02/P15\n100% → 46%\n\nОболочка повреждена.\n\nДо\n1.10\nСобытие\n1.18\nПосле\n1.20"

@@ -4,6 +4,7 @@
   gap: 0.65vh;
 }
 .results .stack.pane h1 {
+  width: 100%;
   font-size: clamp(27px, 5vh, 58px);
   margin: 0;
 }

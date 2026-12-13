@@ -369,8 +369,86 @@ async function A6() {
     await p.close()
   }
 }
+async function outcomes() {
+  await Promise.all(
+    ['ROLLBACK', 'KITE'].map(async (opponent, index) => {
+      const p = await fresh(index ? 1280 : 960)
+      await click(p, 'Режимы игры')
+      await click(p, 'Дуэль')
+      await p.getByLabel('Раунд').selectOption('30')
+      await p.getByLabel('Боты').selectOption(index ? '0' : '2')
+      await p.getByLabel('Соперник').selectOption({ label: opponent })
+      await click(p, 'Старт')
+      await p.locator('.vitals').waitFor()
+      if (index) {
+        await p.keyboard.down('Space')
+        await p.keyboard.down('w')
+        for (let i = 0; i < 12; i++) {
+          await p.waitForTimeout(1480)
+          if ((await stats(p)).mode === 'finish') break
+          const [a, b] = i % 2 === 0 ? ['w', 's'] : ['s', 'w']
+          await p.keyboard.up(a)
+          await p.keyboard.down(b)
+        }
+      }
+      await p.locator('.results').waitFor({ timeout: 47000 })
+      await p.locator('#root>.pause').waitFor({ state: 'hidden' })
+      await shot(p, opponent, 450)
+      const result = await p.locator('.results .stack').innerText()
+      log(opponent, { result, stats: await stats(p) })
+      assert.doesNotMatch(result, /Сдача/i)
+      await click(p, 'Kill Cam')
+      await p.locator('.replay').waitFor()
+      await shot(p, 'replay-' + opponent, 1870)
+      await click(p, 'Назад')
+      assert.equal(await p.locator('.results .stack').innerText(), result)
+      await p.close()
+    }),
+  )
+}
+async function jury() {
+  const p = await fresh(),
+    select = async (page) => {
+      await click(page, 'Гараж')
+      await page.locator('.ovw-head nav button').filter({ hasText: 'Чертежи' }).click()
+    }
+  await select(p)
+  const names = []
+  for (const id of ['shield-armor', 'shield-panel', 'mass-offset', 'mass-center']) {
+    const file = 'docs/polish/lab/' + id + '.json'
+    const { name } = JSON.parse(await readFile(file, 'utf8'))
+    names.push(name)
+    await p.locator('input[type=file]').first().setInputFiles(file)
+    await p.waitForFunction((n) => document.querySelector('#ovw-name')?.value === n, name)
+    await click(p, 'Сохранить')
+    await p.locator('.ovw-list button').filter({ hasText: name }).first().waitFor()
+  }
+  const download = p.waitForEvent('download')
+  await p.locator('.ovw-right button').filter({ hasText: 'Экспорт' }).click()
+  const file = dir + 'fresh-demo.json'
+  await (await download).saveAs(file)
+  const data = JSON.parse(await readFile(file, 'utf8'))
+  assert.equal(data.transactions.length, 0)
+  assert.equal(data.matches, 0)
+  await p.close()
+  const q = await fresh()
+  await select(q)
+  q.once('dialog', (dialog) => dialog.accept())
+  await q.locator('input[type=file]').last().setInputFiles(file)
+  for (const name of names) await q.locator('.ovw-list button').filter({ hasText: name }).first().waitFor()
+  await shot(q, 'jury')
+  await q.locator('.ovw-list button').filter({ hasText: names[3] }).first().click()
+  await click(q, 'Выбрать')
+  await q.locator('.ovw[aria-busy="false"]').waitFor()
+  await click(q, 'Испытать')
+  await q.locator('.lab').waitFor()
+  await until(q, 60)
+  assert.equal((await stats(q)).roster[0], names[3])
+  log('jury', { names, credits: data.credits, matches: data.matches })
+  await q.close()
+}
 try {
-  const run = { A1, A2, profile, A3, A4, A5, A6 }[phase]
+  const run = { A1, A2, profile, A3, A4, A5, A6, outcomes, jury }[phase]
   assert.ok(run)
   await run()
   assert.deepEqual(errors, [])

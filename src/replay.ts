@@ -7,6 +7,33 @@ export interface Recording {
   player: number
   date: number
 }
+// v1 batches non-destructive contacts between two stored keys. Presentation
+// follows their source ticks while state and poses still follow seek().
+export type Cue = Pick<ReplayFrame, 'tick' | 'events'>
+export function timeline(record: Recording): Cue[] {
+  const byTick = new Map<number, Cue>()
+  const ids = new Set<string>()
+  for (const f of record.frames)
+    for (const e of f.events) {
+      if (ids.has(e.id) || e.tick < record.frames[0].tick || e.tick > f.tick) continue
+      ids.add(e.id)
+      let key = byTick.get(e.tick)
+      if (!key) byTick.set(e.tick, (key = { tick: e.tick, events: [] }))
+      key.events.push(e)
+    }
+  return [...byTick.values()].sort((a, b) => a.tick - b.tick)
+}
+export function collectCues(keys: readonly Cue[], from: number, to: number, out: ImpactEvent[]) {
+  if (to <= from || !keys.length) return
+  let l = 0,
+    r = keys.length
+  while (l < r) {
+    const mid = (l + r) >>> 1
+    if (keys[mid].tick <= from) l = mid + 1
+    else r = mid
+  }
+  for (; l < keys.length && keys[l].tick <= to; l++) out.push(...keys[l].events)
+}
 export class Recorder {
   record: Recording
   pending: ImpactEvent[] = []

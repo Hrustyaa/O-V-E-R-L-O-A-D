@@ -2,7 +2,7 @@ import { Strike } from './Strike'
 import { analyzeStrike, offerReview, percentage } from './review'
 import { useState, useMemo } from 'react'
 import { Wrench, RotateCcw, Clapperboard, Play, Activity, ChevronsRight } from 'lucide-react'
-import type { Recording } from '../replay'
+import { timeline, type Recording } from '../replay'
 import { arenas, parts } from '../content'
 import { useText, useGame, Emblem, format, Go } from './Common'
 import { useProfile, repairCost, repair } from '../workshop/profile'
@@ -12,7 +12,7 @@ const reasons: Record<string, [string, string]> = {
   core: ['Ядро разрушено', 'Core destroyed'],
   ring: ['Вылет', 'Ring out'],
   surrender: ['Сдача', 'Surrender'],
-  immobile: ['Нет тяги', 'Immobile'],
+  immobile: ['Обездвижен · 10 с', 'Immobile · 10 s'],
   impact: ['Удар', 'Impact'],
   contact: ['Контакт', 'Contact'],
   heat: ['Нагрев', 'Heat'],
@@ -59,8 +59,11 @@ export function Results({ record, reward, back, again, garage, watch, next, care
     setPristine(clean)
   }
   const events = useMemo(
-    () => frames.flatMap((f) => f.events).filter((e) => e.robot === player),
-    [frames, player],
+    () =>
+      timeline(record)
+        .flatMap((f) => f.events)
+        .filter((e) => e.robot === player),
+    [record, player],
   )
   const cost = repairCost(p, bp)
   const training = ['lab', 'sandbox'].includes(c.mode)
@@ -76,6 +79,13 @@ export function Results({ record, reward, back, again, garage, watch, next, care
         : f.winner < 0 && me.out !== 'surrender'
           ? t('Ничья', 'Draw')
           : t('Поражение', 'Defeat')
+  const opponent = f.robots.length === 2 ? 1 - player : undefined
+  const reasonFor = (index: number) => {
+    const bot = f.robots[index]
+    if (!bot.out) return ''
+    const cause = reasons[bot.out] ? t(...reasons[bot.out]) : bot.out
+    return bot.out === 'immobile' && bot.energy <= 0 ? cause + t(' · нет питания', ' · no power') : cause
+  }
   return (
     <div className="results">
       <div className="stack pane">
@@ -87,9 +97,13 @@ export function Results({ record, reward, back, again, garage, watch, next, care
           {damage ? t('Повреждения', 'Damage') : title}
         </h1>
         {me.out ? (
-          <p>{reasons[me.out] ? t(...reasons[me.out]) : me.out}</p>
+          <p>{reasonFor(player)}</p>
+        ) : !training && !task && opponent !== undefined && f.robots[opponent].out ? (
+          <p>
+            {c.robots[opponent].name} · {reasonFor(opponent)}
+          </p>
         ) : !training && !task && f.tick >= c.duration * 60 && c.duration > 0 ? (
-          <p>{t('Время вышло', 'Time expired')}</p>
+          <p>{t('Время вышло · по очкам', 'Time expired · on points')}</p>
         ) : null}
         {report && <Strike info={report} advice={!damage} />}
         {selection && !report && (

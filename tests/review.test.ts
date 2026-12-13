@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { analyzeStrike, explain, takeReview, offerReview } from '../src/ui/review'
-import { seek, type Recording } from '../src/replay'
+import { collectCues, timeline, seek, type Recording } from '../src/replay'
 const original = JSON.parse(gunzipSync(readFileSync('docs/a0/frames.json.gz')).toString())['a0-17']
 const clip: Recording = { ...original, version: 1, date: 0, player: 0 }
 it('separates a severed load path from shell loss without inventing a contact', () => {
@@ -62,4 +62,26 @@ it('does not change the recording on scrub and hands a note only to the right bu
   expect(takeReview(bp)?.part).toBe(analyzeStrike(clip, 0)?.spec.id)
   expect(takeReview(bp)).toBeUndefined()
   expect(JSON.stringify(clip)).toEqual(prev)
+})
+
+it('delivers contacts on source ticks at 0.25× and 2×, never after a seek past the contact', () => {
+  const event = { ...clip.frames[3].events[0], tick: 61 }
+  const later = { ...event, tick: 63, id: 'later' }
+  const r = { ...clip, frames: [clip.frames[1], { ...clip.frames[2], events: [later, event, event] }] }
+  const keys = timeline(r)
+  expect(keys.map((k) => k.tick)).toEqual([61, 63])
+  const out: (typeof event)[] = []
+  collectCues(keys, 60, 60.75, out)
+  expect(out).toHaveLength(0)
+  collectCues(keys, 60.75, 61, out)
+  expect(out).toEqual([event])
+  collectCues(keys, 61, 68, out)
+  expect(out).toEqual([event, later])
+  const after: (typeof event)[] = []
+  collectCues(keys, 65, 68, after)
+  collectCues(keys, 68, 60, after)
+  expect(after).toHaveLength(0)
+  collectCues(keys, 60, 64, after)
+  expect(after).toEqual([event, later])
+  expect(r.frames[1].events).toEqual([later, event, event])
 })

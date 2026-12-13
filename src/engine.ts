@@ -5,7 +5,7 @@ import { Experiment } from './sim/challenges'
 import { Stage } from './render'
 import { Controller, type Options, type Action } from './input'
 import { Soundtrack } from './audio'
-import { Recorder, seek, type Recording } from './replay'
+import { Recorder, seek, type Recording, type Cue, timeline, collectCues } from './replay'
 import { idle, type MatchConfig, type ReplayFrame, type ImpactEvent } from './shared'
 import type { Link } from './network'
 export class Game {
@@ -35,6 +35,7 @@ export class Game {
   lastSnapshot = 0
   recording!: Recorder
   clip?: Recording
+  cues: Cue[] = []
   highlight?: Analysis
   private autoRate = false
   setRate(rate: number) {
@@ -130,6 +131,7 @@ export class Game {
     this.vision = this.xray = this.photo = this.paused = false
     this.canvas.style.visibility = 'hidden'
     this.clip = undefined
+    this.cues = []
     this.highlight = undefined
     this.autoRate = false
     this.events = []
@@ -190,6 +192,7 @@ export class Game {
   replay(record: Recording, kill = false) {
     this.stop()
     this.clip = record
+    this.cues = timeline(record)
     this.config = record.config
     this.player = this.focus = record.player
     this.mode = 'replay'
@@ -250,7 +253,8 @@ export class Game {
     }
     if (!this.sim) return
     this.sim.surrender(this.player)
-    const frame = this.sim.frame()
+    // No simulation step occurred. The previous step's events are already recorded.
+    const frame = { ...this.sim.frame(), events: [] }
     if (!frame.done) {
       frame.done = true
       frame.winner = -1
@@ -318,18 +322,13 @@ export class Game {
         const end = this.clip.frames.at(-1)!.tick
         if (this.autoRate && this.highlight)
           this.rate = Math.abs(this.tick - this.highlight.event.tick) <= 40 ? 0.25 : 1
+        const from = this.tick
         const advancing = !this.paused
         if (advancing) this.tick = Math.min(end, this.tick + 60 * dt * this.rate)
         if (this.tick >= end) this.paused = true
         const s = seek(this.clip, this.tick)
         if (s.frame.tick < this.frame.tick) this.latestHit = undefined
-        if (advancing && s.frame.tick > this.frame.tick) {
-          // Retain intervening keys at 2x / low FPS, without playing skipped events on scrub.
-          const keys = this.clip.frames
-          let i = keys.indexOf(s.frame)
-          while (i > 0 && keys[i - 1].tick > this.frame.tick) i--
-          for (; i < keys.length && keys[i].tick <= s.frame.tick; i++) this.events.push(...keys[i].events)
-        }
+        if (advancing) collectCues(this.cues, from, this.tick, this.events)
         this.frame = s.frame
         this.prev = s.prev
         alpha = s.alpha

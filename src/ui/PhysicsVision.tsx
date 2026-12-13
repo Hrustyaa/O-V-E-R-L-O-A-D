@@ -37,7 +37,7 @@ export function PhysicsVision() {
   const replay = g.mode === 'replay',
     bot = g.frame.robots[g.focus],
     bp = g.config.robots[g.focus]
-  const frames = (replay ? g.clip?.frames : g.recording?.recent) ?? []
+  const frames = (replay ? g.cues : g.recording?.recent) ?? []
   const mode: VisionMode = g.vision ? stage.visionMode : 'damage'
   const read = balance(bp, bot),
     contact = latestContact(frames, g.tick, g.focus)
@@ -46,7 +46,8 @@ export function PhysicsVision() {
   const failed = bot.parts.filter((p) => !p.detached && stateOf(p) === 'failed')
   const motors = bp.parts.filter((p) => parts[p.type]?.cat === 'motor')
   const rotor = bp.parts.find((p) => ['rotor', 'weapon'].includes(parts[p.type]?.cat))
-  const broken = bot.connections.filter((l) => l.health <= 0)
+  const connections = bot.connections ?? []
+  const broken = connections.filter((l) => l.health <= 0)
   const spec =
     bp.parts.find((p) => p.id === id) ??
     bp.parts.find(
@@ -61,7 +62,7 @@ export function PhysicsVision() {
     bp.parts[0]
   const part = spec && byId.get(spec.id)
   const has = assignment(spec?.type)
-  const links = bot.connections.filter((l) => l.a === spec?.id || l.b === spec?.id)
+  const links = connections.filter((l) => l.a === spec?.id || l.b === spec?.id)
   const event = spec && latestContact(frames, g.tick, g.focus, spec.id)
   const powerLost =
     motors.length > 0 &&
@@ -254,9 +255,7 @@ export function PhysicsVision() {
             </div>
             <div className="pv-reading" data-status={broken.length ? 'critical' : 'ok'}>
               {t('Разрывы связей', 'Broken links')}
-              <b>
-                {broken.length} / {bot.connections.length}
-              </b>
+              <b>{bot.connections ? broken.length + ' / ' + connections.length : '—'}</b>
             </div>
             {powerLost && (
               <div className="pv-reading" data-status="failed">

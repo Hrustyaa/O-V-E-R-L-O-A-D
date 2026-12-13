@@ -1,0 +1,102 @@
+{
+  "browser": "158.0.8127.108",
+  "cached": 41,
+  "requests": 21,
+  "boot": 261,
+  "control": 1832,
+  "readings": [
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 6,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    },
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 5,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    },
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 5,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    },
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 5,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    },
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 6,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    },
+    {
+      "resources": {
+        "contexts": 1,
+        "voices": 5,
+        "peak": 15
+      },
+      "stats": {
+        "calls": 112,
+        "triangles": 167436,
+        "geometries": 79,
+        "textures": 10
+      }
+    }
+  ],
+  "legacy": 42,
+  "end": {
+    "resources": {
+      "contexts": 1,
+      "voices": 4,
+      "peak": 7
+    },
+    "stats": {
+      "calls": 118,
+      "triangles": 143852,
+      "geometries": 78,
+      "textures": 10
+    }
+  },
+  "errors": []
+}
