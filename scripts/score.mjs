@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const folder = process.argv[2]
-if (!folder) throw Error('Pass the directory with the original MP3s listed in ASSET_LICENSES.md')
+if (!folder) throw Error('Pass the directory with the original recordings listed in ASSET_LICENSES.md')
 const { sources } = JSON.parse(readFileSync('public/audio-manifest.json'))
 const loops = JSON.parse(readFileSync('src/audio-loops.json'))
 
@@ -13,7 +13,7 @@ function edit(name, start, overlap, eq) {
   const track = sources.find((s) => s.uses.includes(name))
   const file = join(folder, track.file)
   if (createHash('sha256').update(readFileSync(file)).digest('hex') !== track.sha256)
-    throw Error('Check original MP3: ' + file)
+    throw Error('Check original recording: ' + file)
   // Crossfade the continuation over the opening. Add real audio either side of the
   // loop so the decoder's delay and padding never occur at a playback boundary.
   const rate = 44100
@@ -82,6 +82,7 @@ function edit(name, start, overlap, eq) {
   )
 }
 
-edit('ambient', 52, 6, 'highpass=f=32,equalizer=f=2650:t=q:w=0.9:g=-2,volume=-3dB')
-// 32 bars at 100 BPM. The crossfade resolves just before the first downbeat.
-edit('combat', 163.6, 1, 'highpass=f=38,equalizer=f=2900:t=q:w=0.85:g=-3.8,highshelf=f=5800:g=-2,volume=-5dB')
+// 32 bars at 92 BPM. Resolve the overlap at the head of the next phrase.
+edit('ambient', 20.8, 0.3, 'highpass=f=31,highshelf=f=6400:g=-1.7,volume=-7.6dB')
+// Native seamless 80-bar OGG at 160 BPM. Preserve the artist's wrap exactly.
+edit('combat', 0, 0, 'highpass=f=36,equalizer=f=2750:t=q:w=0.95:g=-1.8,highshelf=f=6200:g=-2.5,volume=-8.8dB')

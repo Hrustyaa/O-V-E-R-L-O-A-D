@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { Soundtrack } from '../src/audio'
 import type { MatchConfig, ReplayFrame, ImpactEvent, RobotRuntime } from '../src/shared'
 import { loadOptions } from '../src/input'
@@ -99,6 +100,43 @@ const hit = (kind: string, id: string, tick = 2): ImpactEvent => ({
 })
 
 describe('release audio', () => {
+  it('uses distinct contact bands at measured thresholds and ducks only for heavy contacts', async () => {
+    const { mix, frame, play, ramp } = rig()
+    await Promise.all((mix as unknown as { pending: Map<string, Promise<void>> }).pending.values())
+    mix.update(frame(1))
+    ramp.mockClear()
+    for (const [i, impulse] of [54, 55, 299, 300].entries()) {
+      const tick = i * 6 + 2
+      mix.update(frame(tick, [{ ...hit('impact', 'strike' + i, tick), impulse }]))
+      expect(ramp).toHaveBeenCalledTimes(impulse === 300 ? 1 : 0)
+    }
+    const hits = play.mock.calls.map(([name]) => name).filter((name) => /^(light|medium|heavy)/.test(name))
+    expect(hits.map((name) => name.slice(0, -1))).toEqual(['light', 'medium', 'medium', 'heavy'])
+    expect(hits[1]).not.toBe(hits[2])
+  })
+  it('sustains a single shell crunch under normal pressure with no slip or repeated volume dips', async () => {
+    const { mix, frame, bot, play, loops, ramp, ctx } = rig()
+    await Promise.all((mix as unknown as { pending: Map<string, Promise<void>> }).pending.values())
+    Object.assign(bot, { w: [0, 0, 0], v: [0, 0, 0], com: [0, 0, 0] })
+    mix.update(frame(1))
+    ramp.mockClear()
+    mix.update(frame(2, [hit('crush', 'none')]))
+    expect(loops.has('crush')).toBe(false)
+    const pressure = { ...hit('crush', 'panel', 3), damage: 0.006 }
+    mix.update(frame(3, [pressure, { ...pressure, id: 'other', damage: 0.001 }]))
+    expect(loops.has('crush')).toBe(true)
+    expect(loops.has('scrape')).toBe(false)
+    ctx.currentTime += 0.1
+    mix.update(frame(10, [{ ...pressure, id: 'next', tick: 10 }]))
+    ctx.currentTime += 0.1
+    mix.update(frame(16, [pressure]))
+    expect(loops.has('crush')).toBe(true)
+    expect(play.mock.calls.filter(([name]) => name === 'crush')).toHaveLength(1)
+    expect(ramp).not.toHaveBeenCalled()
+    ctx.currentTime += 0.08
+    mix.update(frame(21))
+    expect(loops.has('crush')).toBe(false)
+  })
   it('deduplicates fracture clusters including failure and waits for a measured landing', () => {
     const { mix, bot, frame, play } = rig()
     mix.update(frame(1))
@@ -179,15 +217,32 @@ describe('release audio', () => {
       expect(notices).toContain(source.url)
       expect(notices).toContain(source.author)
       expect(notices).toContain(source.licenseURL)
-      if (source.uses.some((name: string) => ['ambient', 'combat'].includes(name))) {
-        expect(source.license).toBe('CC-BY-4.0')
+      if (source.uses.includes('ambient') || source.uses.includes('combat')) {
+        expect(source.license).toBe(source.uses.includes('ambient') ? 'CC-BY-4.0' : 'CC0-1.0')
         expect(notices).toContain(source.credit)
         expect(notices).toContain(source.changes)
+      } else if (source.uses.some((name: string) => /^(crush|light|medium|heavy)/.test(name))) {
+        expect(source.license).toBe('CC-BY-SA-3.0')
+        expect(source.archiveSHA256).toMatch(/^[0-9a-f]{64}$/)
+        expect(source.file).toMatch(/^sounds\/crash\/(\d\d|scrap)\.wav$/)
+        expect(notices).toContain(source.credit)
+        expect(notices).toContain(source.changes)
+        for (const name of source.uses) expect(notices).toContain(name + '.wav')
       } else expect(source.license).toBe('CC0-1.0')
     }
+    for (const line of manifest.crashCredits) expect(notices).toContain(line)
+    expect(notices).toContain('https://www.facebook.com/BogartVGM/')
     const files = readdirSync('public/audio').filter((f) => !f.startsWith('.'))
     expect([...uses].sort()).toEqual(files.map((f) => f.split('.')[0]).sort())
-    for (const file of files.filter((f) => /^(motor|rotor|scrape|steam|alarm)/.test(f))) {
+    const hits = files.filter((f) => /^(light|medium|heavy)/.test(f))
+    const hashes = hits.map((f) =>
+      createHash('sha256')
+        .update(readFileSync('public/audio/' + f))
+        .digest('hex'),
+    )
+    expect(new Set(hashes).size).toBe(9)
+    expect(uses.has('crush')).toBe(true)
+    for (const file of files.filter((f) => /^(motor|rotor|scrape|crush|steam|alarm)/.test(f))) {
       const data = readFileSync('public/audio/' + file)
       const start = data.indexOf('data') + 8
       expect(start).toBeGreaterThan(8)

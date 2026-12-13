@@ -2,36 +2,36 @@
   "mix": "OVERLOAD / scripts/foley.mjs, scripts/score.mjs",
   "sources": [
     {
-      "work": "Machina",
-      "author": "Scott Buckley",
-      "url": "https://www.scottbuckley.com.au/library/machina/",
-      "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/12/sb_machina.mp3",
-      "file": "sb_machina.mp3",
-      "sha256": "72f479c583fd1cb894584c51d4fb9b33200b098bd1b13195bd41d29586d9d344",
+      "work": "Moonlight",
+      "author": "Bogart VGM",
+      "url": "https://opengameart.org/content/synthwave-to-drive-at-oceanside",
+      "source": "https://opengameart.org/sites/default/files/moonlight_1.mp3",
+      "file": "moonlight_1.mp3",
+      "sha256": "cad74896405f6a6a8ed337f249bfdf5d82d3af40348d9098f0ac94730841cae3",
       "uses": [
         "ambient"
       ],
       "license": "CC-BY-4.0",
       "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
       "retrieved": "2026-12-14",
-      "credit": "'Machina' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
-      "changes": "OVERLOAD loop edit from 52 s with 6 s crossfade, EQ, gain, MP3 re-encode."
+      "credit": "Moonlight by Bogart VGM — https://www.facebook.com/BogartVGM/ — CC BY 4.0.",
+      "changes": "OVERLOAD 32-bar loop from 20.8 s, 0.3 s crossfade, EQ, gain and MP3 re-encode."
     },
     {
-      "work": "Resonance (Alt Mix - No End Melody)",
-      "author": "Scott Buckley",
-      "url": "https://www.scottbuckley.com.au/library/resonance/",
-      "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/04/sb_resonance_altmix.mp3",
-      "file": "sb_resonance_altmix.mp3",
-      "sha256": "a09c0ea14aa6942ed4023dcc95a754108fdba9bca7087853d36ffe0a264c16cb",
+      "work": "Hot Roadway",
+      "author": "MintoDog",
+      "url": "https://opengameart.org/content/hot-roadway",
+      "source": "https://opengameart.org/sites/default/files/hot_roadway_bpm160_0.ogg",
+      "file": "hot_roadway_bpm160_0.ogg",
+      "sha256": "66d065b2c48d41f7bf86635a81296b99e5963075dccf4906c83c573f53971a7c",
       "uses": [
         "combat"
       ],
-      "license": "CC-BY-4.0",
-      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
       "retrieved": "2026-12-14",
-      "credit": "'Resonance' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
-      "changes": "OVERLOAD loop edit from 163.6 s with 1 s crossfade, EQ, gain, MP3 re-encode."
+      "credit": "Hot Roadway by MintoDog — CC0 1.0.",
+      "changes": "OVERLOAD full 120 s loop, EQ, gain and MP3 conversion."
     },
     {
       "work": "Metal Impact Sounds",
@@ -305,193 +305,209 @@
       "retrieved": "2026-12-14"
     },
     {
-      "work": "Kicking_Dumpster.wav",
-      "author": "kmyers1316",
-      "url": "https://freesound.org/people/kmyers1316/sounds/344592/",
-      "source": "https://cdn.freesound.org/previews/344/344592_6125852-hq.mp3",
-      "file": "344592_6125852-hq.mp3",
-      "sha256": "b79156e993bd177de0cc119971315224028a76a8d74139f26a0d3b2f83a91863",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "medium3"
-      ]
-    },
-    {
-      "work": "Car Door Open and Close 01.wav",
-      "author": "DCPoke",
-      "url": "https://freesound.org/people/DCPoke/sounds/387983/",
-      "source": "https://cdn.freesound.org/previews/387/387983_6221013-hq.mp3",
-      "file": "387983_6221013-hq.mp3",
-      "sha256": "95953010ee31d44a0096cb351dd394e767ec45d4ae0b20724b62192518bde54f",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "light3"
-      ]
-    },
-    {
-      "work": "Foley man hitting a car bonnet various.wav",
-      "author": "dbspin",
-      "url": "https://freesound.org/people/dbspin/sounds/396686/",
-      "source": "https://cdn.freesound.org/previews/396/396686_255403-hq.mp3",
-      "file": "396686_255403-hq.mp3",
-      "sha256": "54990392b8af1714270f66577fefe8eee1685f8c2865657471a50b93716b8155",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "medium1"
-      ]
-    },
-    {
-      "work": "Car Door Slam",
-      "author": "mandymatz",
-      "url": "https://freesound.org/people/mandymatz/sounds/424031/",
-      "source": "https://cdn.freesound.org/previews/424/424031_3314714-hq.mp3",
-      "file": "424031_3314714-hq.mp3",
-      "sha256": "14174147d83c89efcdc7a3d0937aa97edcdcf52d6e66229167a0ef49b3b9804d",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/01.wav",
+      "sha256": "5af4b02582b6e45e4eddbc1df30aa80f23dcd9b3f002dde2c55abaa6c29781ba",
       "uses": [
         "light1"
-      ]
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
     },
     {
-      "work": "Metal thud.WAV",
-      "author": "DDT197",
-      "url": "https://freesound.org/people/DDT197/sounds/445775/",
-      "source": "https://cdn.freesound.org/previews/445/445775_8292592-hq.mp3",
-      "file": "445775_8292592-hq.mp3",
-      "sha256": "1d80a994cab1c83839cd9f448669d870ec578e21cbbc4ae649393a10a07a00ae",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/02.wav",
+      "sha256": "02a9ee84d115cf063a1a1ad7ccad4c263c45571dd22be7255574d776f97f9d95",
       "uses": [
-        "light2",
-        "medium3"
-      ]
+        "light2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
     },
     {
-      "work": "Impact: Metal 1",
-      "author": "Sheyvan (recorded by Joshua Rasch and Dominik Reinicke, edited by Philipp Grzemba)",
-      "url": "https://freesound.org/people/Sheyvan/sounds/475221/",
-      "source": "https://cdn.freesound.org/previews/475/475221_3248005-hq.mp3",
-      "file": "475221_3248005-hq.mp3",
-      "sha256": "34bdc3c5ead33c55aa5b28e232a595563a1f1185fc7898017789e2b6a04025c2",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/03.wav",
+      "sha256": "8572fccd38a6e85d9496bea6b3801ffdc2dcd1200130510224ab3d7a6f920bb1",
       "uses": [
-        "heavy2"
-      ]
+        "light3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
     },
     {
-      "work": "R29-28-Large Metal Vehicle Crashes.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/487143/",
-      "source": "https://cdn.freesound.org/previews/487/487143_2524442-hq.mp3",
-      "file": "487143_2524442-hq.mp3",
-      "sha256": "cf5ee76d1c25c11ae71eb6a6fffc4088540216e4245ea51d0232dff7c6e60524",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/04.wav",
+      "sha256": "b402a2ec8754e0e4388b41266228c5fd4ca2547c00ec936d95528869c8b0bd3a",
       "uses": [
-        "heavy2"
-      ]
-    },
-    {
-      "work": "S37-12 Car crash; no motor sound; metallic.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/675460/",
-      "source": "https://cdn.freesound.org/previews/675/675460_2524442-hq.mp3",
-      "file": "675460_2524442-hq.mp3",
-      "sha256": "47a0c6a7201da53b6b6356127d81f0c8748c60ec9f8b94680ee6f1ddb8b759b0",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "heavy3"
-      ]
-    },
-    {
-      "work": "S37-14 Two cars crash foley; good metallic bump.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/675466/",
-      "source": "https://cdn.freesound.org/previews/675/675466_2524442-hq.mp3",
-      "file": "675466_2524442-hq.mp3",
-      "sha256": "93c9220854a288cddc7516a8a2339a06e55346bf39df6c303181b0ed8043c817",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "light1",
-        "medium1"
-      ]
-    },
-    {
-      "work": "S36-23 Man falling on car hood; foley.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/675472/",
-      "source": "https://cdn.freesound.org/previews/675/675472_2524442-hq.mp3",
-      "file": "675472_2524442-hq.mp3",
-      "sha256": "cd7464386dfaafcd3061e80e22ee68bea747d043d3a2eb12b0e25849d6b5249c",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "medium2"
-      ]
-    },
-    {
-      "work": "S36-09 Metal foley for car crash; much crunching.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/675475/",
-      "source": "https://cdn.freesound.org/previews/675/675475_2524442-hq.mp3",
-      "file": "675475_2524442-hq.mp3",
-      "sha256": "a3d3d530939fa704a43a11924c0283e9cd3cf5386f8a59c989f96864d73cd5f2",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "light2",
-        "light3",
-        "medium2",
-        "medium3"
-      ]
-    },
-    {
-      "work": "S37-21 Car crashes into big metal gate; moves away.wav",
-      "author": "craigsmith",
-      "url": "https://freesound.org/people/craigsmith/sounds/675906/",
-      "source": "https://cdn.freesound.org/previews/675/675906_2524442-hq.mp3",
-      "file": "675906_2524442-hq.mp3",
-      "sha256": "7a1c91d421b415f21869ddaa7621638a1ed8f478de2d815ae87612785ce7f5d2",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "heavy1"
-      ]
-    },
-    {
-      "work": "MTLimpt_Metal Impact Medium Bang Resonate x17",
-      "author": "harrisonlace",
-      "url": "https://freesound.org/people/harrisonlace/sounds/798843/",
-      "source": "https://cdn.freesound.org/previews/798/798843_9839964-hq.mp3",
-      "file": "798843_9839964-hq.mp3",
-      "sha256": "4b19e0e78a8cfab8246d7a2bfcb47b17295500b569a221fb00da17beb4d847f5",
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14",
-      "uses": [
-        "medium2",
+        "medium1",
         "heavy1",
         "heavy3"
-      ]
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/05.wav",
+      "sha256": "45fff4b41dace9a8c98a9d8419aea51b825d12d5a2f523da289e446f61175bdf",
+      "uses": [
+        "medium2",
+        "medium3",
+        "heavy2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/06.wav",
+      "sha256": "0be37442c55f187cb225e3e16b618858ac4b0f33faba9ec7a6bf354c2252cc98",
+      "uses": [
+        "medium1",
+        "medium3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/07.wav",
+      "sha256": "b43c7e695eeb98b43645a118df692cb6b4bd4213e2deb84753e2da5604613d53",
+      "uses": [
+        "medium2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/08.wav",
+      "sha256": "4cf450d279460b640afe000248a9ffbc16e2e91edf3ebb9b89fb22d750fef409",
+      "uses": [
+        "heavy1"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/09.wav",
+      "sha256": "dfdef4a6bfbb9421ea94f9e598d934b60f5a41f1f902fa94a1c110143d1b9061",
+      "uses": [
+        "heavy2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/11.wav",
+      "sha256": "744435fde1abd478f4c04e9b71f9ea85d4e09e7c9b0b413019aa623c263e155b",
+      "uses": [
+        "heavy3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/scrap.wav",
+      "sha256": "f3f370856b26faadc918f9ef0ef30604a8f7cf6ad898ccf1fe67cad413fcf767",
+      "uses": [
+        "crush"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
     }
+  ],
+  "crashCredits": [
+    "Sources per sounds/crash/_crash.txt in stunt-rally-sounds.zip, grouped by the original game authors.",
+    "Halleck — metal hits, thump, side impacts, metal crash and heavy roll cage hits:",
+    "https://freesound.org/people/Halleck/sounds/121668/",
+    "https://freesound.org/people/Halleck/sounds/121665/",
+    "https://freesound.org/people/Halleck/sounds/121664/",
+    "https://freesound.org/people/Halleck/sounds/121685/",
+    "https://freesound.org/people/Halleck/sounds/121621/",
+    "https://freesound.org/people/Halleck/sounds/121622/",
+    "https://freesound.org/people/Halleck/sounds/121655/",
+    "https://freesound.org/people/Halleck/sounds/121669/",
+    "sagetyrtle — crash (CC0 in source credits) https://freesound.org/people/sagetyrtle/sounds/40158/"
   ]
 }

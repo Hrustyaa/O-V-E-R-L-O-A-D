@@ -206,9 +206,12 @@ export function Guide({ back }: { back: () => void }) {
           )}
         </p>
         <small>
-          OVERLOAD · {t('Музыка', 'Music')} — Machina, Resonance (Alt Mix) · Scott Buckley · CC BY 4.0 ·
-          www.scottbuckley.com.au · {t('Монтаж и сведение', 'Editing and mix')} — OVERLOAD ·
-          OpenAI ImageGen · Three.js · Rapier · React · Lucide · Oswald · Roboto Condensed · IBM Plex Mono
+          OVERLOAD · Moonlight — Bogart VGM (CC BY 4.0) · Hot Roadway — MintoDog (CC0) · Stunt Rally sounds —
+          Halleck, sagetyrtle (CC BY-SA 3.0) · {t('Монтаж и сведение', 'Editing and mix')} — OVERLOAD ·
+          <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">
+            {t('Авторы и лицензии', 'Credits and licenses')}
+          </a>{' '}
+          · OpenAI ImageGen · Three.js · Rapier · React · Lucide · Oswald · Roboto Condensed · IBM Plex Mono
         </small>
       </div>
     </Board>

@@ -37,6 +37,7 @@ const samples = [
   'steam',
   'alarm',
   'scrape',
+  'crush',
   'debris',
   'landing',
   ...['light', 'medium', 'heavy'].flatMap((level) => [1, 2, 3].map((i) => level + i)),
@@ -100,6 +101,7 @@ export class Soundtrack {
   private track?: Loop
   private warn = false
   private scrapeUntil = 0
+  private crushUntil = 0
   private lastVariant = new Map<string, number>()
   // Once-only key (A0 §3): session, config.id, pass, e.id. The pass is local state.
   private scope = 'play|?'
@@ -131,6 +133,7 @@ export class Soundtrack {
   private silence(fade = 0.03) {
     this.warn = false
     this.scrapeUntil = 0
+    this.crushUntil = 0
     this.loops.clear()
     if (!this.ctx) return
     for (const v of this.voices) if (v.bus === 'effects') this.stop(v, fade)
@@ -433,11 +436,14 @@ export class Soundtrack {
       for (const v of this.loops.values()) this.stop(v)
       this.loops.clear()
       this.scrapeUntil = 0
+      this.crushUntil = 0
     }
     let friction = 0,
       scrapePan = 0,
+      compression = 0,
+      crushPan = 0,
       accents = 0
-    if (!batch.length && !this.loops.has('scrape')) return
+    if (!batch.length && !this.loops.has('scrape') && !this.loops.has('crush')) return
     // Sort a copy. A replay frame can carry several ticks of real events.
     const events = presentationEvents(batch).filter(
       (e) => e.kind !== 'heat' && e.tick <= f.tick && f.tick - e.tick <= stale && this.fresh(e),
@@ -453,6 +459,15 @@ export class Soundtrack {
         if (amount > friction) {
           friction = amount
           scrapePan = pan
+        }
+        // Normal compression can damage a shell with no tangential motion.
+        // Follow only the strongest measured HP loss, never stack attacks.
+        if (e.kind === 'crush' && e.damage > 0) {
+          const pressure = Math.sqrt(clamp(e.damage * 80)) * distance
+          if (pressure > compression) {
+            compression = pressure
+            crushPan = pan
+          }
         }
         continue
       }
@@ -490,6 +505,14 @@ export class Soundtrack {
     if (t >= this.scrapeUntil && this.loops.has('scrape')) {
       this.stop(this.loops.get('scrape')!, 0.08)
       this.loops.delete('scrape')
+    }
+    if (compression > 0) {
+      this.loop('crush', 0.22 * compression, 0.94, crushPan)
+      this.crushUntil = t + 0.16 / Math.max(0.25, speed)
+    }
+    if (t >= this.crushUntil && this.loops.has('crush')) {
+      this.stop(this.loops.get('crush')!, 0.08)
+      this.loops.delete('crush')
     }
   }
 }

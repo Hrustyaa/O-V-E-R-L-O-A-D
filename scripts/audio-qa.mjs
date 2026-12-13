@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright'
 
+const { sources } = JSON.parse(await readFile('public/audio-manifest.json', 'utf8'))
+const loops = JSON.parse(await readFile('src/audio-loops.json', 'utf8'))
+const expected = [...new Set(sources.flatMap((s) => s.uses))].sort()
 const engine = { chrome: chromium, firefox, webkit }[process.env.AUDIO_ENGINE || 'chrome']
 const browser = await engine.launch(engine === chromium ? { channel: 'chrome', headless: true } : {})
 console.log(engine.name(), browser.version())
@@ -15,10 +18,21 @@ try {
   })
   await page.addInitScript((capture) => {
     const decode = AudioContext.prototype.decodeAudioData
+    const bytes = Response.prototype.arrayBuffer
+    const names = new WeakMap()
+    window.decoded = {}
+    Response.prototype.arrayBuffer = async function (...args) {
+      const data = await bytes.apply(this, args)
+      if (this.url.includes('/audio/')) names.set(data, this.url.split('/').pop().split('.')[0])
+      return data
+    }
     let decodes = 0
-    AudioContext.prototype.decodeAudioData = function (...args) {
+    AudioContext.prototype.decodeAudioData = async function (...args) {
       decodes++
-      return decode.apply(this, args)
+      const name = names.get(args[0])
+      const buffer = await decode.apply(this, args)
+      if (name) window.decoded[name] = buffer.duration
+      return buffer
     }
     const active = new Set()
     let peak = 0,
@@ -95,6 +109,13 @@ try {
   await page.mouse.click(12, 12)
   await page.waitForTimeout(1800)
   const menu = await snapshot('off')
+  await page.waitForFunction((n) => Object.keys(window.decoded).length >= n, expected.length)
+  const decoded = await page.evaluate(() => window.decoded)
+  assert.deepEqual(Object.keys(decoded).sort(), expected)
+  assert.ok(Math.abs(decoded.crush - 1.7) < 0.001)
+  for (const name of ['ambient', 'combat']) {
+    assert.ok(Math.abs(decoded[name] - loops[name] - 2 * loops.padding) < 0.1)
+  }
   assert.equal(menu.active.length, 1)
   await click('Быстрый бой')
   await page.locator('.clock').waitFor()

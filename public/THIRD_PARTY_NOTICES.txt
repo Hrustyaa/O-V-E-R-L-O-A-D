@@ -1,14 +1,32 @@
 OVERLOAD • MUSIC
 
-'Machina' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-Machina — https://www.scottbuckley.com.au/library/machina/
-OVERLOAD loop edit from 52 s with 6 s crossfade, EQ, gain, MP3 re-encode.
+Moonlight by Bogart VGM — https://www.facebook.com/BogartVGM/ — CC BY 4.0.
+Moonlight — https://opengameart.org/content/synthwave-to-drive-at-oceanside
+OVERLOAD 32-bar loop from 20.8 s, 0.3 s crossfade, EQ, gain and MP3 re-encode.
 https://creativecommons.org/licenses/by/4.0/
 
-'Resonance' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-Resonance (Alt Mix - No End Melody) — https://www.scottbuckley.com.au/library/resonance/
-OVERLOAD loop edit from 163.6 s with 1 s crossfade, EQ, gain, MP3 re-encode.
-https://creativecommons.org/licenses/by/4.0/
+Hot Roadway by MintoDog — CC0 1.0.
+Hot Roadway — https://opengameart.org/content/hot-roadway
+OVERLOAD full 120 s loop, EQ, gain and MP3 conversion.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+STUNT RALLY • COLLISION SOUND EFFECTS
+Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.
+https://opengameart.org/content/stunt-rally-sounds
+OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.
+crush.wav, heavy1.wav, heavy2.wav, heavy3.wav, light1.wav, light2.wav, light3.wav, medium1.wav, medium2.wav, medium3.wav
+https://creativecommons.org/licenses/by-sa/3.0/
+Sources per sounds/crash/_crash.txt in stunt-rally-sounds.zip, grouped by the original game authors.
+Halleck — metal hits, thump, side impacts, metal crash and heavy roll cage hits:
+https://freesound.org/people/Halleck/sounds/121668/
+https://freesound.org/people/Halleck/sounds/121665/
+https://freesound.org/people/Halleck/sounds/121664/
+https://freesound.org/people/Halleck/sounds/121685/
+https://freesound.org/people/Halleck/sounds/121621/
+https://freesound.org/people/Halleck/sounds/121622/
+https://freesound.org/people/Halleck/sounds/121655/
+https://freesound.org/people/Halleck/sounds/121669/
+sagetyrtle — crash (CC0 in source credits) https://freesound.org/people/sagetyrtle/sounds/40158/
 
 SOUND EFFECTS • CC0 1.0
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -19,19 +37,6 @@ Impact Sounds — Kenney — https://kenney.nl/assets/impact-sounds
 Generator (loop) — YCbCr — https://opengameart.org/content/generator-loop
 68 Workshop Sounds — bart — https://opengameart.org/content/68-workshop-sounds
 Steam release sounds — bart — https://opengameart.org/node/5243
-Kicking_Dumpster.wav — kmyers1316 — https://freesound.org/people/kmyers1316/sounds/344592/
-Car Door Open and Close 01.wav — DCPoke — https://freesound.org/people/DCPoke/sounds/387983/
-Foley man hitting a car bonnet various.wav — dbspin — https://freesound.org/people/dbspin/sounds/396686/
-Car Door Slam — mandymatz — https://freesound.org/people/mandymatz/sounds/424031/
-Metal thud.WAV — DDT197 — https://freesound.org/people/DDT197/sounds/445775/
-Impact: Metal 1 — Sheyvan (recorded by Joshua Rasch and Dominik Reinicke, edited by Philipp Grzemba) — https://freesound.org/people/Sheyvan/sounds/475221/
-R29-28-Large Metal Vehicle Crashes.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/487143/
-S37-12 Car crash; no motor sound; metallic.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675460/
-S37-14 Two cars crash foley; good metallic bump.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675466/
-S36-23 Man falling on car hood; foley.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675472/
-S36-09 Metal foley for car crash; much crunching.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675475/
-S37-21 Car crashes into big metal gate; moves away.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675906/
-MTLimpt_Metal Impact Medium Bang Resonate x17 — harrisonlace — https://freesound.org/people/harrisonlace/sounds/798843/
 
 For individual source files and checksums see audio-manifest.json.
 

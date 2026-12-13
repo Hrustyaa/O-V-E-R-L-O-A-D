@@ -118,7 +118,7 @@ try {
     const garage = await check()
     rounds.push({ seed, result, combat, garage })
     console.log(seed, combat.tick, combat.detached, combat.fps, JSON.stringify(garage))
-    assert.equal(garage.decoded, 28)
+    assert.equal(garage.decoded, 29)
     assert.ok(garage.peak > 1)
     assert.equal(garage.voices, 1)
     await p.keyboard.press('Escape')
