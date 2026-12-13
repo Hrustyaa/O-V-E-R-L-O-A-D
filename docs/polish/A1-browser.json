@@ -1,0 +1,102 @@
+{
+  "browser": "158.0.8127.108",
+  "headless": true,
+  "observations": [
+    {
+      "k": "first",
+      "v": {
+        "frame": {
+          "n": 105,
+          "mean": 16.666666666666668,
+          "p95": 16.799999999999727
+        },
+        "gpu": {
+          "n": 49,
+          "mean": 3.2494425306122445,
+          "p95": 4.415874
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 59.99999999999999,
+        "step": {
+          "n": 98,
+          "mean": 0.7765306118799715,
+          "p95": 1.0999999940395355
+        },
+        "physics": {
+          "bodies": 16,
+          "colliders": 48,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 111,
+          "triangles": 164242,
+          "geometries": 70,
+          "textures": 9
+        },
+        "tick": 98,
+        "gripping": false,
+        "dents": 1,
+        "detached": 0,
+        "impulse": 1947.8545572916667,
+        "impactTick": 71,
+        "mode": "play",
+        "heap": 44939302
+      }
+    },
+    {
+      "k": "braking-kmh",
+      "v": {
+        "before": 14,
+        "after": 4
+      }
+    },
+    {
+      "k": "evade",
+      "v": {
+        "frame": {
+          "n": 95,
+          "mean": 16.666315789473686,
+          "p95": 16.799999999999727
+        },
+        "gpu": {
+          "n": 46,
+          "mean": 3.982224086956522,
+          "p95": 6.836875
+        },
+        "roster": [
+          "RIPTIDE 07",
+          "ROLLBACK"
+        ],
+        "fps": 60.00126318448809,
+        "step": {
+          "n": 95,
+          "mean": 0.7147368418542962,
+          "p95": 1.0999999940395355
+        },
+        "physics": {
+          "bodies": 16,
+          "colliders": 48,
+          "contacts": 0,
+          "clamps": 0
+        },
+        "renderer": {
+          "calls": 118,
+          "triangles": 170584,
+          "geometries": 67,
+          "textures": 9
+        },
+        "tick": 95,
+        "gripping": false,
+        "dents": 0,
+        "detached": 0,
+        "mode": "play",
+        "heap": 53151843
+      }
+    }
+  ],
+  "errors": []
+}
