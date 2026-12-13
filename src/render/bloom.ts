@@ -47,8 +47,8 @@ export function highlightPass(renderer: WebGLRenderer, scene: Scene, camera: Cam
   }
   return {
     size(width: number, height: number) {
-      const ratio = Math.min(1.5, renderer.getPixelRatio())
-      target.setSize(Math.round(width * ratio), Math.round(height * ratio))
+      const ratio = renderer.getPixelRatio()
+      target.setSize(Math.floor(width * ratio), Math.floor(height * ratio))
       bloom.setSize(target.width, target.height)
     },
     draw(_dt: number) {

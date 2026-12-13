@@ -97,6 +97,7 @@ export class Stage {
   private w = 0
   private h = 0
   private quality = -1
+  private screenRatio = 0
   private lost = false
   private disposed = false
   private shake = 0
@@ -325,14 +326,18 @@ export class Stage {
   private size(q: number) {
     const w = Math.max(1, this.canvas.clientWidth),
       h = Math.max(1, this.canvas.clientHeight)
-    if (w !== this.w || h !== this.h || this.quality !== q) {
+    if (w !== this.w || h !== this.h || this.quality !== q || this.screenRatio !== window.devicePixelRatio) {
+      this.screenRatio = window.devicePixelRatio
       this.w = w
       this.h = h
       this.quality = q
-      this.gfx.setPixelRatio(Math.min(window.devicePixelRatio, [0.69, 1, 1.35, 1.85][q]))
+      // The HDR scene is already capped at 1.5. A larger *output* target
+      // only stretches that same image through a second filter on Retina.
+      const hdr = q === 3 && this.gfx.extensions.has('EXT_color_buffer_float')
+      this.gfx.setPixelRatio(Math.min(this.screenRatio, [0.69, 1, 1.35, hdr ? 1.5 : 1.85][q]))
       this.gfx.setSize(w, h, false)
       this.gfx.shadowMap.enabled = q > 0
-      if (q === 3 && this.gfx.extensions.has('EXT_color_buffer_float')) {
+      if (hdr) {
         this.highlights ??= highlightPass(this.gfx, this.scene, this.camera)
         this.highlights.size(w, h)
       } else if (this.highlights) {

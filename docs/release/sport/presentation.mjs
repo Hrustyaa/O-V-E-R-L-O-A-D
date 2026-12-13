@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const base = process.env.BASE_URL || 'http://127.0.0.1:4189/'
+const base = process.env.BASE_URL || 'http://127.0.0.1:4173/'
 const out = process.argv[2] || 'release/sport/art'
 const video = process.env.MOVIE === '1'
 await fs.mkdir(out, { recursive: true })
