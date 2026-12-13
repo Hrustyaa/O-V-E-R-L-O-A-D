@@ -19,6 +19,19 @@ Impact Sounds — Kenney — https://kenney.nl/assets/impact-sounds
 Generator (loop) — YCbCr — https://opengameart.org/content/generator-loop
 68 Workshop Sounds — bart — https://opengameart.org/content/68-workshop-sounds
 Steam release sounds — bart — https://opengameart.org/node/5243
+Kicking_Dumpster.wav — kmyers1316 — https://freesound.org/people/kmyers1316/sounds/344592/
+Car Door Open and Close 01.wav — DCPoke — https://freesound.org/people/DCPoke/sounds/387983/
+Foley man hitting a car bonnet various.wav — dbspin — https://freesound.org/people/dbspin/sounds/396686/
+Car Door Slam — mandymatz — https://freesound.org/people/mandymatz/sounds/424031/
+Metal thud.WAV — DDT197 — https://freesound.org/people/DDT197/sounds/445775/
+Impact: Metal 1 — Sheyvan (recorded by Joshua Rasch and Dominik Reinicke, edited by Philipp Grzemba) — https://freesound.org/people/Sheyvan/sounds/475221/
+R29-28-Large Metal Vehicle Crashes.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/487143/
+S37-12 Car crash; no motor sound; metallic.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675460/
+S37-14 Two cars crash foley; good metallic bump.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675466/
+S36-23 Man falling on car hood; foley.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675472/
+S36-09 Metal foley for car crash; much crunching.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675475/
+S37-21 Car crashes into big metal gate; moves away.wav — craigsmith — https://freesound.org/people/craigsmith/sounds/675906/
+MTLimpt_Metal Impact Medium Bang Resonate x17 — harrisonlace — https://freesound.org/people/harrisonlace/sounds/798843/
 
 For individual source files and checksums see audio-manifest.json.
 

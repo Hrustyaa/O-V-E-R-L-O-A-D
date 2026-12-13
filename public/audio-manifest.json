@@ -37,72 +37,11 @@
       "work": "Metal Impact Sounds",
       "author": "Brian MacIntosh (BMacZero)",
       "url": "https://opengameart.org/content/metal-impact-sounds",
-      "source": "https://opengameart.org/sites/default/files/clink1_0.wav",
-      "file": "clink1_0.wav",
-      "sha256": "0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd",
-      "uses": [
-        "light1"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-13"
-    },
-    {
-      "work": "Metal Impact Sounds",
-      "author": "Brian MacIntosh (BMacZero)",
-      "url": "https://opengameart.org/content/metal-impact-sounds",
-      "source": "https://opengameart.org/sites/default/files/clink3.wav",
-      "file": "clink3.wav",
-      "sha256": "dd07516e51e9092efc36d13668de7d29d096955a437894cedeb5064933e2650f",
-      "uses": [
-        "light3"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-13"
-    },
-    {
-      "work": "Metal Impact Sounds",
-      "author": "Brian MacIntosh (BMacZero)",
-      "url": "https://opengameart.org/content/metal-impact-sounds",
       "source": "https://opengameart.org/sites/default/files/thud2.wav",
       "file": "thud2.wav",
       "sha256": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af",
       "uses": [
-        "medium2",
-        "heavy1",
         "start"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-13"
-    },
-    {
-      "work": "Metal Impact Sounds",
-      "author": "Brian MacIntosh (BMacZero)",
-      "url": "https://opengameart.org/content/metal-impact-sounds",
-      "source": "https://opengameart.org/sites/default/files/thud3.wav",
-      "file": "thud3.wav",
-      "sha256": "3aa636679ffdc9602d27655ca59a7c7342ae137b68e54c61aad0fb3c414506ca",
-      "uses": [
-        "medium3",
-        "heavy3"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-13"
-    },
-    {
-      "work": "Metal Impact Sounds",
-      "author": "Brian MacIntosh (BMacZero)",
-      "url": "https://opengameart.org/content/metal-impact-sounds",
-      "source": "https://opengameart.org/sites/default/files/bong1.wav",
-      "file": "bong1.wav",
-      "sha256": "a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d",
-      "uses": [
-        "heavy1",
-        "heavy2",
-        "heavy3"
       ],
       "license": "CC0-1.0",
       "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -117,7 +56,6 @@
       "sha256": "d5a2aa8764c02924f6ed6fbaad0c650ab2d57ec57a626cee9e6645f941dbc8fa",
       "uses": [
         "click",
-        "medium1",
         "count",
         "buy"
       ],
@@ -151,7 +89,6 @@
       "sha256": "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f",
       "uses": [
         "landing",
-        "light2",
         "loss"
       ],
       "license": "CC0-1.0",
@@ -182,12 +119,6 @@
       "file": "impactMetal_heavy_001.ogg",
       "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
       "uses": [
-        "medium1",
-        "medium2",
-        "medium3",
-        "heavy1",
-        "heavy2",
-        "heavy3",
         "start",
         "win",
         "loss"
@@ -233,40 +164,6 @@
       "url": "https://opengameart.org/content/68-workshop-sounds",
       "source": "https://opengameart.org/sites/default/files/workshop.7z",
       "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
-      "file": "workshop/workshop - loud clatter.wav",
-      "sha256": "2fba1a464e1a70e789d66c847d0f6c111c55d4b481206d447d47565908562727",
-      "uses": [
-        "heavy1",
-        "heavy2",
-        "heavy3"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14"
-    },
-    {
-      "work": "68 Workshop Sounds",
-      "author": "bart",
-      "url": "https://opengameart.org/content/68-workshop-sounds",
-      "source": "https://opengameart.org/sites/default/files/workshop.7z",
-      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
-      "file": "workshop/workshop - lower hammering.wav",
-      "sha256": "c6f723ac94110f1e13a7b6388c8e93590e5150a6503f30f6b36dc6b05dd47fb4",
-      "uses": [
-        "heavy1",
-        "heavy2",
-        "heavy3"
-      ],
-      "license": "CC0-1.0",
-      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "retrieved": "2026-12-14"
-    },
-    {
-      "work": "68 Workshop Sounds",
-      "author": "bart",
-      "url": "https://opengameart.org/content/68-workshop-sounds",
-      "source": "https://opengameart.org/sites/default/files/workshop.7z",
-      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
       "file": "workshop/workshop - dull hammering.wav",
       "sha256": "07129074e9c9379abd4180c9828ecdbdd2a836b87b526e8656a0d3cbc71a7537",
       "uses": [
@@ -292,10 +189,7 @@
         "win",
         "loss",
         "open",
-        "reward",
-        "heavy1",
-        "heavy2",
-        "heavy3"
+        "reward"
       ],
       "license": "CC0-1.0",
       "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -310,9 +204,6 @@
       "file": "workshop/workshop - thuds.wav",
       "sha256": "c1974e127edae7f234693161c0c952e0cc4be4f67ddc8e49113c8db7553bd1d3",
       "uses": [
-        "light1",
-        "light2",
-        "light3",
         "buy"
       ],
       "license": "CC0-1.0",
@@ -412,6 +303,195 @@
       "license": "CC0-1.0",
       "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
       "retrieved": "2026-12-14"
+    },
+    {
+      "work": "Kicking_Dumpster.wav",
+      "author": "kmyers1316",
+      "url": "https://freesound.org/people/kmyers1316/sounds/344592/",
+      "source": "https://cdn.freesound.org/previews/344/344592_6125852-hq.mp3",
+      "file": "344592_6125852-hq.mp3",
+      "sha256": "b79156e993bd177de0cc119971315224028a76a8d74139f26a0d3b2f83a91863",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "medium3"
+      ]
+    },
+    {
+      "work": "Car Door Open and Close 01.wav",
+      "author": "DCPoke",
+      "url": "https://freesound.org/people/DCPoke/sounds/387983/",
+      "source": "https://cdn.freesound.org/previews/387/387983_6221013-hq.mp3",
+      "file": "387983_6221013-hq.mp3",
+      "sha256": "95953010ee31d44a0096cb351dd394e767ec45d4ae0b20724b62192518bde54f",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "light3"
+      ]
+    },
+    {
+      "work": "Foley man hitting a car bonnet various.wav",
+      "author": "dbspin",
+      "url": "https://freesound.org/people/dbspin/sounds/396686/",
+      "source": "https://cdn.freesound.org/previews/396/396686_255403-hq.mp3",
+      "file": "396686_255403-hq.mp3",
+      "sha256": "54990392b8af1714270f66577fefe8eee1685f8c2865657471a50b93716b8155",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "medium1"
+      ]
+    },
+    {
+      "work": "Car Door Slam",
+      "author": "mandymatz",
+      "url": "https://freesound.org/people/mandymatz/sounds/424031/",
+      "source": "https://cdn.freesound.org/previews/424/424031_3314714-hq.mp3",
+      "file": "424031_3314714-hq.mp3",
+      "sha256": "14174147d83c89efcdc7a3d0937aa97edcdcf52d6e66229167a0ef49b3b9804d",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "light1"
+      ]
+    },
+    {
+      "work": "Metal thud.WAV",
+      "author": "DDT197",
+      "url": "https://freesound.org/people/DDT197/sounds/445775/",
+      "source": "https://cdn.freesound.org/previews/445/445775_8292592-hq.mp3",
+      "file": "445775_8292592-hq.mp3",
+      "sha256": "1d80a994cab1c83839cd9f448669d870ec578e21cbbc4ae649393a10a07a00ae",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "light2",
+        "medium3"
+      ]
+    },
+    {
+      "work": "Impact: Metal 1",
+      "author": "Sheyvan (recorded by Joshua Rasch and Dominik Reinicke, edited by Philipp Grzemba)",
+      "url": "https://freesound.org/people/Sheyvan/sounds/475221/",
+      "source": "https://cdn.freesound.org/previews/475/475221_3248005-hq.mp3",
+      "file": "475221_3248005-hq.mp3",
+      "sha256": "34bdc3c5ead33c55aa5b28e232a595563a1f1185fc7898017789e2b6a04025c2",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "heavy2"
+      ]
+    },
+    {
+      "work": "R29-28-Large Metal Vehicle Crashes.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/487143/",
+      "source": "https://cdn.freesound.org/previews/487/487143_2524442-hq.mp3",
+      "file": "487143_2524442-hq.mp3",
+      "sha256": "cf5ee76d1c25c11ae71eb6a6fffc4088540216e4245ea51d0232dff7c6e60524",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "heavy2"
+      ]
+    },
+    {
+      "work": "S37-12 Car crash; no motor sound; metallic.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/675460/",
+      "source": "https://cdn.freesound.org/previews/675/675460_2524442-hq.mp3",
+      "file": "675460_2524442-hq.mp3",
+      "sha256": "47a0c6a7201da53b6b6356127d81f0c8748c60ec9f8b94680ee6f1ddb8b759b0",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "heavy3"
+      ]
+    },
+    {
+      "work": "S37-14 Two cars crash foley; good metallic bump.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/675466/",
+      "source": "https://cdn.freesound.org/previews/675/675466_2524442-hq.mp3",
+      "file": "675466_2524442-hq.mp3",
+      "sha256": "93c9220854a288cddc7516a8a2339a06e55346bf39df6c303181b0ed8043c817",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "light1",
+        "medium1"
+      ]
+    },
+    {
+      "work": "S36-23 Man falling on car hood; foley.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/675472/",
+      "source": "https://cdn.freesound.org/previews/675/675472_2524442-hq.mp3",
+      "file": "675472_2524442-hq.mp3",
+      "sha256": "cd7464386dfaafcd3061e80e22ee68bea747d043d3a2eb12b0e25849d6b5249c",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "medium2"
+      ]
+    },
+    {
+      "work": "S36-09 Metal foley for car crash; much crunching.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/675475/",
+      "source": "https://cdn.freesound.org/previews/675/675475_2524442-hq.mp3",
+      "file": "675475_2524442-hq.mp3",
+      "sha256": "a3d3d530939fa704a43a11924c0283e9cd3cf5386f8a59c989f96864d73cd5f2",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "light2",
+        "light3",
+        "medium2",
+        "medium3"
+      ]
+    },
+    {
+      "work": "S37-21 Car crashes into big metal gate; moves away.wav",
+      "author": "craigsmith",
+      "url": "https://freesound.org/people/craigsmith/sounds/675906/",
+      "source": "https://cdn.freesound.org/previews/675/675906_2524442-hq.mp3",
+      "file": "675906_2524442-hq.mp3",
+      "sha256": "7a1c91d421b415f21869ddaa7621638a1ed8f478de2d815ae87612785ce7f5d2",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "heavy1"
+      ]
+    },
+    {
+      "work": "MTLimpt_Metal Impact Medium Bang Resonate x17",
+      "author": "harrisonlace",
+      "url": "https://freesound.org/people/harrisonlace/sounds/798843/",
+      "source": "https://cdn.freesound.org/previews/798/798843_9839964-hq.mp3",
+      "file": "798843_9839964-hq.mp3",
+      "sha256": "4b19e0e78a8cfab8246d7a2bfcb47b17295500b569a221fb00da17beb4d847f5",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "uses": [
+        "medium2",
+        "heavy1",
+        "heavy3"
+      ]
     }
   ]
 }

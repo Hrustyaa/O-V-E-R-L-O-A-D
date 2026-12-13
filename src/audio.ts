@@ -377,7 +377,10 @@ export class Soundtrack {
     }
     if (!this.track) {
       this.track = this.play(name, 0, 'music', undefined, 1, 0, true)
-      if (this.track) this.track.gain.gain.linearRampToValueAtTime(name === 'combat' ? 0.68 : 0.93, t + fade)
+      if (this.track) {
+        const level = 0.7 * (name === 'combat' ? 0.68 : 0.93)
+        this.track.gain.gain.linearRampToValueAtTime(level, t + fade)
+      }
     }
     // Pause, off, garage, finish, end of replay: combat loops go, history stays.
     const me = f?.robots[index]

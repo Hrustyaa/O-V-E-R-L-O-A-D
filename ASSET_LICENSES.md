@@ -49,11 +49,19 @@
 
 Все перечисленные исходники эффектов получены на условиях [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Файлы извлечены, нарезаны, отфильтрованы и сведены в моно WAV 24 кГц. Изменены скорость воспроизведения и огибающие. Непрерывные записи сведены с перекрытием.
 
+Столкновения собраны из 13 отдельных записей Freesound под CC0. Использованы локальные копии HQ MP3. Указанные в манифесте хеши относятся к скачанным MP3, а не к исходным WAV на сайте. В [сценарии монтажа](scripts/foley.mjs) отмечены скорость, начало и длина каждого фрагмента. Сэмплы сведены заранее, на одно столкновение воспроизводится один WAV. Синтезированные слои не добавлены.
+
 | Файлы в игре | Источники |
 |---|---|
-| Касания `light1.wav`, `light2.wav`, `light3.wav` | [Metal Impact Sounds][metal], [Mechanical Sounds][mechanical], [68 Workshop Sounds][workshop] |
-| Средние удары `medium1.wav`, `medium2.wav`, `medium3.wav` | [Mechanical Sounds][mechanical], [Metal Impact Sounds][metal], [Impact Sounds][kenney] |
-| Сильные удары `heavy1.wav`, `heavy2.wav`, `heavy3.wav` | [Impact Sounds][kenney], [Metal Impact Sounds][metal], [68 Workshop Sounds][workshop] |
+| Касание `light1.wav` | [mandymatz №424031](https://freesound.org/people/mandymatz/sounds/424031/), [craigsmith №675466](https://freesound.org/people/craigsmith/sounds/675466/) |
+| Касание `light2.wav` | [DDT197 №445775](https://freesound.org/people/DDT197/sounds/445775/), [craigsmith №675475](https://freesound.org/people/craigsmith/sounds/675475/) |
+| Касание `light3.wav` | [DCPoke №387983](https://freesound.org/people/DCPoke/sounds/387983/), [craigsmith №675475](https://freesound.org/people/craigsmith/sounds/675475/) |
+| Средний удар `medium1.wav` | [dbspin №396686](https://freesound.org/people/dbspin/sounds/396686/), [craigsmith №675466](https://freesound.org/people/craigsmith/sounds/675466/) |
+| Средний удар `medium2.wav` | [craigsmith №675472](https://freesound.org/people/craigsmith/sounds/675472/), [craigsmith №675475](https://freesound.org/people/craigsmith/sounds/675475/), [harrisonlace №798843](https://freesound.org/people/harrisonlace/sounds/798843/) |
+| Средний удар `medium3.wav` | [kmyers1316 №344592](https://freesound.org/people/kmyers1316/sounds/344592/), [DDT197 №445775](https://freesound.org/people/DDT197/sounds/445775/), [craigsmith №675475](https://freesound.org/people/craigsmith/sounds/675475/) |
+| Сильный удар `heavy1.wav` | [craigsmith №675906](https://freesound.org/people/craigsmith/sounds/675906/), [harrisonlace №798843](https://freesound.org/people/harrisonlace/sounds/798843/) |
+| Сильный удар `heavy2.wav` | [Sheyvan №475221](https://freesound.org/people/Sheyvan/sounds/475221/), [craigsmith №487143](https://freesound.org/people/craigsmith/sounds/487143/) |
+| Сильный удар `heavy3.wav` | [craigsmith №675460](https://freesound.org/people/craigsmith/sounds/675460/), [harrisonlace №798843](https://freesound.org/people/harrisonlace/sounds/798843/) |
 | Отрыв `debris.wav`, приземление `landing.wav`, кнопка `click.wav` | [Mechanical Sounds][mechanical] |
 | Привод `motorLow.wav`, `motorHigh.wav` | [(defect) motor loop](https://opengameart.org/content/defect-motor-loop), qubodup. [Generator (loop)](https://opengameart.org/content/generator-loop), YCbCr. На высоких оборотах добавлена запись machine из [68 Workshop Sounds][workshop] |
 | Вращение `rotorLow.wav`, `rotorHigh.wav` | [68 Workshop Sounds][workshop], на низких оборотах также fan_interval.wav от qubodup |
@@ -64,6 +72,8 @@
 [mechanical]: https://opengameart.org/content/mechanical-sounds
 [kenney]: https://kenney.nl/assets/impact-sounds
 [workshop]: https://opengameart.org/content/68-workshop-sounds
+
+Для записи Sheyvan указаны Joshua Rasch и Dominik Reinicke (запись) и Philipp Grzemba (монтаж). Материалы craigsmith — оцифрованные архивные шумы и фоли. Записи harrisonlace сделаны на пустом автомобильном кузове.
 
 Metal Impact Sounds и Mechanical Sounds записал Brian MacIntosh (BMacZero). Автор Impact Sounds — Kenney, 68 Workshop Sounds и Steam release sounds — bart. Для impactMetal_heavy_001.ogg в манифесте указан адрес полученной копии и страница автора. В архивных сравнительных материалах прежних версий встречаются также записи [Scrapes](https://opengameart.org/content/scrapes) от AntumDeluge и bing1.wav из Metal Impact Sounds под CC0, а также собственные синтетические фрагменты прежней версии.
 

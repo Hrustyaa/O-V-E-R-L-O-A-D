@@ -182,50 +182,37 @@ render(
 )
 render('loss', 1.15, (t) => knock(t) + lock(t) + 1.05 * low(t) + 0.43 * plate(t - 0.34))
 
-// Keep the initial touch but suppress long metallic partials, especially the old 1.83 kHz hit.
-for (const [index, file] of ['clink1_0.wav', 'clank1.wav', 'clink3.wav'].entries()) {
-  const light = recording(file, [0.69, 0.5, 0.61][index], 'highpass=f=80,lowpass=f=1650,lowpass=f=2500')
-  render('light' + (index + 1), 0.24, (t) => (light(t) + 0.86 * thud(t)) * Math.exp(-8 * t), false, 0.74)
-}
-const body = recording('impactMetal_heavy_001.ogg', 0.86, 'highpass=f=35,lowpass=f=1500')
-for (const [index, file] of ['lightclunk1.wav', 'thud2.wav', 'thud3.wav'].entries()) {
-  const mid = recording(file, [0.62, 0.83, 0.75][index])
-  render('medium' + (index + 1), 0.48, (t) => mid(t) + 0.54 * body(t))
-}
-// Three different points of impact in the same real cascade of metal.
-for (const [index, file] of ['thud2.wav', 'bong1.wav', 'thud3.wav'].entries()) {
-  const crash = take(
-    workshop('loud clatter'),
-    [0.54, 0.46, 0.61][index],
-    [0.26, 0.173, 0.338][index],
-    0.68,
-    'highpass=f=75,lowpass=f=2550',
-  )
-  const weight = take(
-    workshop('lower hammering'),
-    [1.17, 1.05, 1.28][index],
-    [0.125, 0.54, 0.935][index],
-    0.3,
-    'highpass=f=33,lowpass=f=480',
-  )
-  const crunch = recording(file, [0.56, 0.55, 0.49][index], 'highpass=f=40,lowpass=f=3000')
-  const bass = recording(
-    'impactMetal_heavy_001.ogg',
-    [0.61, 0.57, 0.69][index],
-    'highpass=f=32,lowpass=f=1800',
-  )
-  const shell = recording('bong1.wav', [0.38, 0.49, 0.45][index])
-  render(
-    'heavy' + (index + 1),
-    0.95,
-    (t) =>
-      bass(t) +
-      Math.exp(-5 * t) * (0.45 * crunch(t) + 0.24 * shell(t)) +
-      0.56 * weight(t) +
-      0.41 * crash(t - 0.005) * Math.exp(-2.8 * t) +
-      [0.14, 0.23, 0.19][index] * plate((t - 0.027) * [1.2, 0.91, 1.06][index]) * Math.exp(-2.1 * t),
-  )
-}
+// Print each contact offline to a single voice. Use distinct recorded attacks
+// and short cuts of real panel flex or metal crushing. All offsets are in
+// seconds before the speed change, relative to the MP3s in audio-manifest.json.
+const cut = (file, offset, speed, seconds, low, high) =>
+  take(file, speed, offset, seconds, 'highpass=f=' + low + ',lowpass=f=' + high)
+const touch1 = cut('424031_3314714-hq.mp3', 0, 0.93, 0.21, 46, 3150)
+const touch2 = cut('445775_8292592-hq.mp3', 2.635, 1, 0.24, 50, 3200)
+const touch3 = cut('387983_6221013-hq.mp3', 2.744, 0.94, 0.28, 50, 3050)
+const bump1 = cut('396686_255403-hq.mp3', 2.536, 0.94, 0.24, 39, 3350)
+const bump2 = cut('675472_2524442-hq.mp3', 9.686, 0.84, 0.34, 46, 2700)
+const bump3 = cut('344592_6125852-hq.mp3', 0.72, 0.8, 0.4, 45, 2850)
+const slam1 = cut('798843_9839964-hq.mp3', 17.637, 0.92, 0.56, 32, 3450)
+const slam2 = cut('475221_3248005-hq.mp3', 0, 0.85, 0.48, 34, 3350)
+const slam3 = cut('798843_9839964-hq.mp3', 4.9, 0.83, 0.59, 34, 3350)
+const contact = cut('798843_9839964-hq.mp3', 7.91, 0.94, 0.31, 37, 1550)
+const crease = cut('675466_2524442-hq.mp3', 0.133, 0.94, 0.22, 115, 2850)
+const fold = cut('675475_2524442-hq.mp3', 0.133, 0.78, 0.32, 92, 3000)
+const scrapeBody = cut('675475_2524442-hq.mp3', 6.896, 0.88, 0.25, 105, 2700)
+const gate = cut('675906_2524442-hq.mp3', 0.071, 0.94, 0.45, 64, 3300)
+const wreck = cut('487143_2524442-hq.mp3', 8.009, 0.9, 0.38, 83, 3300)
+const buckle = cut('675460_2524442-hq.mp3', 2.373, 0.95, 0.42, 68, 3250)
+render('light1', 0.21, (t) => touch1(t) + 0.34 * crease(t - 0.017), false, 0.7)
+render('light2', 0.24, (t) => touch2(t) + 0.47 * scrapeBody(t - 0.008), false, 0.69)
+render('light3', 0.28, (t) => touch3(t) + 0.26 * fold(t - 0.033), false, 0.68)
+render('medium1', 0.32, (t) => bump1(t) + 0.6 * crease(t - 0.017), false, 0.69)
+render('medium2', 0.36, (t) => 0.8 * bump2(t) + 0.87 * contact(t) + 0.58 * fold(t - 0.007), false, 0.71)
+render('medium3', 0.4, (t) => 0.75 * bump3(t) + 0.8 * touch2(t) + 0.68 * scrapeBody(t - 0.028), false, 0.71)
+render('heavy1', 0.56, (t) => slam1(t) + 0.97 * gate(t - 0.018) * Math.exp(-2.15 * t))
+render('heavy2', 0.48, (t) => slam2(t) + 0.93 * wreck(t - 0.013) * Math.exp(-2.4 * t), false, 0.74)
+render('heavy3', 0.59, (t) => slam3(t) + 0.96 * buckle(t - 0.025) * Math.exp(-2.1 * t))
+
 const shear = recording('mechanical1.wav', 0.77, 'highpass=f=50,lowpass=f=2150,lowpass=f=3400', false)
 render('debris', 0.34, (t) => shear(t + 0.419))
 const clank = recording('clank1.wav', 0.64, 'highpass=f=74,lowpass=f=2200')
