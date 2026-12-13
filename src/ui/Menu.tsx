@@ -110,13 +110,23 @@ export function Menu({
         <b>BUILD. FIGHT. BREAK. REBUILD.</b>
       </div>
       <nav className="main-nav">
-        {buttons.map(({ label, Icon, act }, i) => (
-          <button className={i === 0 ? 'main-action' : ''} key={i} onClick={act}>
-            <Icon strokeWidth={2.35} />
-            {label}
-            {i === 0 && <ChevronRight />}
-          </button>
-        ))}
+        {buttons.map(({ label, Icon, act }, i) =>
+          i === 0 ? (
+            <button className="main-action quick" key={i} onClick={act} autoFocus>
+              <Icon strokeWidth={2.35} />
+              <span className="quick-text">
+                {label}
+                <small>{t('Дуэль с ботом · сразу в бой', 'Duel vs bot · straight in')}</small>
+              </span>
+              <ChevronRight />
+            </button>
+          ) : (
+            <button key={i} onClick={act}>
+              <Icon strokeWidth={2.35} />
+              {label}
+            </button>
+          ),
+        )}
       </nav>
       <footer className="foot">
         <button onClick={() => go('guide')}>

@@ -5,7 +5,7 @@ import type { Options } from './input'
 import { Menu, type Screen } from './ui/Menu'
 import { Career } from './ui/Career'
 import { GameContext, Go, useText, useGame } from './ui/Common'
-import { Modes, Arenas, Cup, Online, rules, type Rules } from './ui/Setup'
+import { Modes, Arenas, Cup, Online, rules, onlineEnabled, type Rules } from './ui/Setup'
 import { Settings, Guide } from './ui/Settings'
 import { Challenges } from './ui/Challenges'
 import { Match } from './ui/Match'
@@ -39,7 +39,7 @@ function Flow() {
     t = useText(),
     p = useProfile()
   const [screen, setScreen] = useState<Screen>(
-    new URLSearchParams(location.search).has('room') ? 'online' : 'menu',
+    onlineEnabled && new URLSearchParams(location.search).has('room') ? 'online' : 'menu',
   )
   const [mode, setMode] = useState<Mode>('duel'),
     [rule, update] = useState(rules('duel'))
@@ -96,6 +96,7 @@ function Flow() {
     return () => window.removeEventListener('keydown', esc)
   })
   function go(v: Screen) {
+    if (v === 'online' && !onlineEnabled) v = 'modes'
     if (v !== 'result') g.stop()
     fix(undefined)
     setScreen(v)
@@ -108,7 +109,7 @@ function Flow() {
     setScreen('workshop')
   }
   function choose(m: Mode | 'online') {
-    if (m === 'online') return go('online')
+    if (m === 'online') return onlineEnabled ? go('online') : undefined
     setMode(m)
     update(rules(m))
     level(1)
@@ -199,7 +200,7 @@ function Flow() {
     )
   }
   function restart() {
-    if (online) return go('online')
+    if (online) return go(onlineEnabled ? 'online' : 'menu')
     const c = g.config
     begin(c.mode, rule, career ? getProfile().current : c.robots[0], wave, c.challenge)
   }
@@ -301,7 +302,7 @@ function Flow() {
           }
         />
       )}
-      {screen === 'online' && (
+      {screen === 'online' && onlineEnabled && (
         <Online
           back={() => go('modes')}
           start={(c, i, l) => {
