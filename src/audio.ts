@@ -1,7 +1,14 @@
 import type { Options } from './input'
 import type { ImpactEvent, MatchConfig, ReplayFrame, RobotRuntime } from './shared'
-import { slip, strength, tier } from './impact'
-import { wheels, rotors, thrusters } from './sim/shapes'
+import { slip, strength } from './impact'
+import { wheels } from './sim/shapes'
+import { parts } from './content'
+import { perTickPeaks } from '../docs/a0/baseline.json'
+
+// A0 §4, provisional: p50/p90 of per-tick J peaks from five duels. Listening guide only;
+// A calibrates the final bounds after A1/A3, so they stay data, not mixer constants.
+export const provisional = { medium: perTickPeaks.p50, heavy: perTickPeaks.p90 }
+export type Session = 'play' | 'net' | 'replay'
 
 const cues = ['click', 'count', 'start', 'win', 'loss', 'open', 'reward', 'buy']
 const samples = [
@@ -22,10 +29,15 @@ type Voice = {
   source: AudioBufferSourceNode | OscillatorNode
   gain: GainNode
   pan?: StereoPannerNode
+  bus: Channel
   ending: boolean
 }
 type Loop = Voice & { source: AudioBufferSourceNode }
 const limit = 28
+// Ticks. A keyframe batch in replay is ~6 ticks; older events or a bigger jump mean
+// seek, reconnect or a stall, which must not be caught up audibly.
+const stale = 30
+const history = 600
 
 export class Soundtrack {
   muted = false
@@ -42,9 +54,55 @@ export class Soundtrack {
   private warn = false
   private scrapeUntil = 0
   private lastVariant = new Map<string, number>()
+  // Once-only key (A0 §3): session, config.id, pass, e.id. The pass is local state.
+  private scope = 'play|?'
+  private kind?: Session
+  private pass = 0
+  private heard = new Map<string, number>()
+  private lastTick = -1
+  private outs: string[] = []
+  bounds = { ...provisional }
   constructor(public options: Options) {}
-  configure(config: MatchConfig) {
-    this.types = config.robots.map((bot) => new Map(bot.parts.map((p) => [p.id, p.type])))
+  // Optional context from App (B). Without it events still dedupe, unknown parts stay silent.
+  session(kind: Session | null, config?: MatchConfig) {
+    this.silence()
+    this.kind = kind ?? undefined
+    this.scope = (kind ?? 'off') + '|' + (config?.id ?? '?')
+    this.types = config ? config.robots.map((bot) => new Map(bot.parts.map((p) => [p.id, p.type]))) : []
+    this.restart()
+  }
+  layer(e: ImpactEvent) {
+    return e.impulse >= this.bounds.heavy ? 'heavy' : e.impulse >= this.bounds.medium ? 'medium' : 'light'
+  }
+  private restart() {
+    this.pass++
+    this.heard.clear()
+    this.lastTick = -1
+    this.outs = []
+  }
+  // Effects only: UI cues (count/start/win/loss) are queued by Game and must survive.
+  private silence(fade = 0.03) {
+    this.warn = false
+    this.scrapeUntil = 0
+    this.loops.clear()
+    if (!this.ctx) return
+    for (const v of this.voices) if (v.bus === 'effects') this.stop(v, fade)
+    const t = this.ctx.currentTime
+    this.duck.gain.cancelScheduledValues(t)
+    this.duck.gain.setTargetAtTime(1, t, 0.04)
+  }
+  private fresh(e: ImpactEvent) {
+    const base = this.scope + '|' + this.pass + '|'
+    const keys = [base + e.id]
+    // Two sides of one contact: same tick, point, J and opposite robots give one hit.
+    if ((e.kind === 'impact' || e.kind === 'contact') && e.attacker >= 0)
+      keys.push(
+        base +
+          [e.tick, Math.min(e.robot, e.attacker), Math.max(e.robot, e.attacker), ...e.p, e.impulse].join('/'),
+      )
+    if (keys.some((k) => this.heard.has(k))) return false
+    for (const k of keys) this.heard.set(k, e.tick)
+    return true
   }
   unlock = () => {
     if (this.ctx) {
@@ -96,7 +154,7 @@ export class Soundtrack {
     }
     const output = p ?? gain
     output.connect(this.buses[bus])
-    const voice = { source, gain, pan: p, ending: false }
+    const voice = { source, gain, pan: p, bus, ending: false }
     this.voices.add(voice)
     source.onended = () => {
       source.disconnect()
@@ -113,19 +171,6 @@ export class Soundtrack {
     v.gain.gain.cancelAndHoldAtTime(t)
     v.gain.gain.linearRampToValueAtTime(0, t + fade)
     v.source.stop(t + fade)
-  }
-  reset() {
-    this.generation++
-    this.warn = false
-    this.scrapeUntil = 0
-    this.loops.clear()
-    for (const v of this.voices) this.stop(v, v === this.track ? 0.4 : 0.018)
-    this.track = undefined
-    if (this.ctx) {
-      const t = this.ctx.currentTime
-      this.duck.gain.cancelScheduledValues(t)
-      this.duck.gain.setTargetAtTime(1, t, 0.04)
-    }
   }
   private play(name: string, volume: number, bus: Channel, pan?: number, rate = 1, delay = 0, loop = false) {
     const buffer = this.buffers.get(name),
@@ -174,9 +219,10 @@ export class Soundtrack {
       if (wheels.has(type)) {
         motor = Math.max(motor, Math.abs(part.rpm))
         load += part.load
-      } else if (rotors.has(type) || thrusters.has(type)) {
+      } else if (parts[type]?.cat === 'rotor' && part.function > 0 && part.active) {
+        // Weapon rotors only (A0 §2): turrets and thrusters are not a combat spinner.
         rotor = Math.max(rotor, Math.abs(part.rpm))
-        spinLoad = Math.max(spinLoad, part.load, part.thrust / 500, part.active ? 0.6 : 0)
+        spinLoad = Math.max(spinLoad, part.load, 0.6)
       }
     }
     const m = clamp(motor / 360),
@@ -190,25 +236,21 @@ export class Soundtrack {
     this.loop('steam', 0.31 * clamp((me.temp - 72) / 38))
     this.loop('alarm', 0.14 * clamp((me.temp - 85) / 16), 1 + 0.19 * clamp((me.temp - 85) / 30))
   }
-  private impact(e: ImpactEvent, me: RobotRuntime, gain: number, pan: number) {
+  // Confirmed detach or a real failure (out '' -> 'core'). Possible at J = 0, no second hit.
+  private critical(mass: number, gain: number, pan: number) {
+    this.play('debris', 0.63 * gain, 'effects', pan, 1, 0.035)
+    this.thump(mass, gain, pan, 0.38)
+  }
+  private thump(mass: number, gain: number, pan: number, duration: number) {
     const c = this.ctx!,
       t = c.currentTime
-    const level = tier(e)
-    const last = this.lastVariant.get(level)
-    const variant = last
-      ? 1 + ((last + Math.floor(Math.random() * 2)) % 3)
-      : 1 + Math.floor(Math.random() * 3)
-    this.lastVariant.set(level, variant)
-    this.play(level + variant, gain, 'effects', pan, 0.95 + 0.1 * Math.random())
-    if (level !== 'heavy') return
     this.duck.gain.cancelAndHoldAtTime(t)
     this.duck.gain.linearRampToValueAtTime(0.32, t + 0.014)
     this.duck.gain.setTargetAtTime(1, t + 0.1, 0.135)
     if (this.voices.size >= limit) return
     // Preserve the original mass-dependent sub sweep.
-    const wave = c.createOscillator(),
-      duration = 0.16 + 0.28 * strength(e)
-    wave.frequency.setValueAtTime(me.mass < 100 ? 160 : 110, t)
+    const wave = c.createOscillator()
+    wave.frequency.setValueAtTime(mass < 100 ? 160 : 110, t)
     wave.frequency.exponentialRampToValueAtTime(31, t + duration)
     const { gain: vol } = this.connect(wave, 'effects', 0, pan)
     vol.gain.setValueAtTime(0, t)
@@ -216,6 +258,16 @@ export class Soundtrack {
     vol.gain.exponentialRampToValueAtTime(0.0001, t + duration)
     wave.start(t)
     wave.stop(t + duration + 0.02)
+  }
+  private impact(e: ImpactEvent, me: RobotRuntime, gain: number, pan: number) {
+    const level = this.layer(e)
+    const last = this.lastVariant.get(level)
+    const variant = last
+      ? 1 + ((last + Math.floor(Math.random() * 2)) % 3)
+      : 1 + Math.floor(Math.random() * 3)
+    this.lastVariant.set(level, variant)
+    this.play(level + variant, gain, 'effects', pan, 0.95 + 0.1 * Math.random())
+    if (level === 'heavy') this.thump(me.mass, gain, pan, 0.16 + 0.28 * strength(e))
   }
   update(f: ReplayFrame | null, index = 0, speed = 1) {
     const c = this.ctx
@@ -232,7 +284,33 @@ export class Soundtrack {
       this.track = this.play(name, 0, 'music', undefined, 1, 0, true)
       if (this.track) this.track.gain.gain.linearRampToValueAtTime(f ? 0.52 : 0.95, t + 0.4)
     }
+    // Pause, off, garage, finish, end of replay: combat loops go, history stays.
     const me = f?.robots[index]
+    let batch = f?.events ?? []
+    if (f) {
+      const back = this.lastTick >= 0 && f.tick < this.lastTick
+      const leap = this.lastTick >= 0 && f.tick - this.lastTick > stale * Math.max(1, speed)
+      if (back || (leap && this.kind === 'replay')) {
+        // Restart or seek: new pass, cut tails, sync state without the skipped part.
+        this.silence(0.02)
+        this.restart()
+        batch = []
+      }
+      const first = this.lastTick < 0
+      this.lastTick = f.tick
+      for (let i = 0; i < f.robots.length; i++) {
+        const bot = f.robots[i],
+          was = this.outs[i]
+        this.outs[i] = bot.out
+        if (!first && was === '' && bot.out === 'core' && me) {
+          const dx = bot.p[0] - me.p[0],
+            range = Math.hypot(dx, bot.p[1] - me.p[1], bot.p[2] - me.p[2])
+          this.critical(bot.mass, 1 / (1 + 0.16 * range), dx / (2 + range))
+        }
+      }
+      if (this.heard.size > 512)
+        for (const [k, tick] of this.heard) if (f.tick - tick > history) this.heard.delete(k)
+    }
     if (!f || !me || me.out) {
       for (const v of this.loops.values()) this.stop(v)
       this.loops.clear()
@@ -244,9 +322,10 @@ export class Soundtrack {
     if (warning && !this.warn) this.play('alarm', 0.12, 'effects')
     this.warn = warning
     let friction = 0
-    const events = f.events.length > 1 ? [...f.events].sort((a, b) => b.impulse - a.impulse) : f.events
+    // Only the batch passed in; never sort the frame's own array in place.
+    const events = batch.filter((e) => e.kind !== 'heat' && f.tick - e.tick <= stale && this.fresh(e))
+    if (events.length > 1) events.sort((a, b) => b.impulse - a.impulse)
     for (const e of events) {
-      if (e.kind === 'heat') continue
       const dx = e.p[0] - me.p[0],
         range = Math.hypot(dx, e.p[1] - me.p[1], e.p[2] - me.p[2])
       const pan = dx / (2 + range),
@@ -260,8 +339,9 @@ export class Soundtrack {
         }
       }
       if (this.voices.size >= limit - 3) continue
-      if (e.kind === 'detach') this.play('debris', 0.63 * distance, 'effects', pan, 1, 0.035)
-      else if (e.kind !== 'wear' && e.impulse > 0)
+      if (e.kind === 'detach') this.critical(f.robots[e.robot]?.mass ?? me.mass, distance, pan)
+      // Sustained crush/wear stay in the scrape loop, never a new attack per tick.
+      else if ((e.kind === 'impact' || e.kind === 'contact') && e.impulse > 0)
         this.impact(e, me, (0.21 + 0.71 * strength(e)) * distance, pan)
     }
     if (t >= this.scrapeUntil && this.loops.has('scrape')) {

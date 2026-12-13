@@ -1,0 +1,277 @@
+OVERLOAD · B → A · game feel (Codex WIP, ветка codex/audio)
+Файлы зоны A: src/engine.ts, src/render/effects.ts, src/render/index.ts.
+Зависит от src/impact.ts (strength, tier, Contacts) из ветки codex/audio.
+Тест hit-stop перенесён сюда из tests/audio.test.ts (проверяет engine).
+Применение из корня: git apply patches/a-game-feel.patch
+
+diff --git a/src/engine.ts b/src/engine.ts
+index ab37f09..1ff89cc 100644
+--- a/src/engine.ts
++++ b/src/engine.ts
+@@ -2,6 +2,7 @@ import { Simulation } from './sim'
+ import { Experiment } from './sim/challenges'
+ import { Stage } from './render'
+ import { Controller, type Options, type Action } from './input'
++import { Contacts, tier } from './impact'
+ import { Soundtrack } from './audio'
+ import { Recorder, seek, type Recording } from './replay'
+ import { idle, type MatchConfig, type ReplayFrame, type ImpactEvent } from './shared'
+@@ -24,6 +25,8 @@ export class Game {
+   paused = false
+   rate = 1
+   tick = 0
++  private contacts = new Contacts()
++  private hold = 0
+   slow = 0
+   delay = 0
+   lag = 0
+@@ -98,6 +101,8 @@ export class Game {
+     this.onUpdate()
+   }
+   stop() {
++    this.contacts.clear()
++    this.hold = this.slow = 0
+     this.input.reset()
+     this.input.enabled = false
+     this.sim?.dispose()
+@@ -187,7 +192,23 @@ export class Game {
+     this.frame = frame
+     this.tick = frame.tick
+     this.recording.take(frame)
+-    this.events.push(...frame.events)
++    const events = this.contacts.take(frame.events, frame.tick)
++    this.events.push(...events)
++    if (
++      this.sim &&
++      !this.network &&
++      !this.paused &&
++      this.options.slow &&
++      this.slow <= 0 &&
++      events.some((e) => tier(e) === 'heavy' || e.kind === 'detach')
++    ) {
++      this.slow = 0.19
++      if (events.some((e) => tier(e) === 'heavy')) {
++        this.hold = 0.05
++        this.lag = 0
++        this.prev = frame
++      }
++    }
+     if (this.frame.done) this.finish()
+   }
+   step() {
+@@ -204,12 +225,6 @@ export class Game {
+         frame.winner = 0
+       } else if (frame.done) frame.winner = -1
+     }
+-    if (
+-      this.options.slow &&
+-      this.slow <= 0 &&
+-      frame.events.some((e) => e.kind === 'detach' || e.impulse > 440)
+-    )
+-      this.slow = 0.19
+     this.accept(frame)
+   }
+   surrender() {
+@@ -230,6 +245,7 @@ export class Game {
+   }
+   finish() {
+     if (this.mode !== 'play') return
++    this.hold = 0
+     this.mode = 'finish'
+     this.slow = 0
+     this.focus = this.player
+@@ -275,8 +291,11 @@ export class Game {
+           }
+           alpha = Math.min(1, (now - this.lastSnapshot) / 50)
+         } else if (!this.paused && !this.delay) {
+-          this.lag += dt * (this.slow > 0 ? 0.4 : 1)
+-          this.slow -= dt
++          if (!this.options.slow) this.slow = this.hold = 0
++          const frozen = Math.min(dt, this.hold)
++          this.hold -= frozen
++          this.lag += (dt - frozen) * (this.slow > 0 ? 0.4 : 1)
++          this.slow -= dt - frozen
+           while (this.lag >= 1 / 60 && this.sim) {
+             this.lag -= 1 / 60
+             this.step()
+@@ -290,7 +309,8 @@ export class Game {
+         if (this.tick >= end) this.paused = true
+         const s = seek(this.clip, this.tick)
+         if (s.frame.tick < this.frame.tick) this.latestHit = undefined
+-        if (s.frame.tick !== this.frame.tick) this.events.push(...s.frame.events)
++        if (s.frame.tick !== this.frame.tick)
++          this.events.push(...this.contacts.take(s.frame.events, s.frame.tick))
+         this.frame = s.frame
+         this.prev = s.prev
+         alpha = s.alpha
+diff --git a/src/render/effects.ts b/src/render/effects.ts
+index f6f3ae8..0879b25 100644
+--- a/src/render/effects.ts
++++ b/src/render/effects.ts
+@@ -1,3 +1,4 @@
++import { strength } from '../impact'
+ import * as T from 'three'
+ import type { ImpactEvent, ReplayFrame, V } from '../shared'
+ import { parts } from '../content'
+@@ -125,6 +126,7 @@ export class Effects {
+   private traces = new Map<string, T.Vector3>()
+   private random = random(83)
+   private flash = new T.PointLight(0xff8e3d, 0, 4)
++  private renderTick = 0
+   private flashTick = -10
+   private intensity = 0
+   contacts: ImpactEvent[] = []
+@@ -148,12 +150,12 @@ export class Effects {
+     a.p.fromArray(p)
+     a.v.copy(velocity)
+     a.life = life
+-    a.birth = this.tick
++    a.birth = this.renderTick
+     a.scale = scale
+   }
+   private impact(e: ImpactEvent, quality: number, flashes: boolean) {
+     const r = this.random
+-    const k = e.kind === 'detach' ? 0.79 : Math.min(1, e.impulse / 540)
++    const k = strength(e)
+     if (k < 0.008 && e.kind !== 'wear') return
+     const count = Math.ceil((0.44 + quality * 0.36) * (3 + k * 63))
+     const normal = dir.fromArray(e.n)
+@@ -167,11 +169,11 @@ export class Effects {
+       this.emit(chip ? 'chip' : 'spark', e.p, v, 0.09 + r() * (chip ? 0.77 : 0.38), 0.47 + r() * 0.91)
+     }
+     if (k > 0.12) {
+-      this.emit('glint', e.p, v.set(0, 0.22, 0), flashes ? 0.15 : 0.08, 0.49 + k * (flashes ? 2.79 : 1.04))
++      if (flashes) this.emit('glint', e.p, v.set(0, 0.22, 0), 0.15, 0.49 + k * 2.79)
+       if (e.p[1] < 0.46) this.mark(e.p[0], e.p[2], k * 0.34, k * 0.78, r() * TAU)
+-      if (flashes && quality >= 1 && (this.tick > this.flashTick || k > this.intensity)) {
++      if (flashes && quality >= 1 && (this.renderTick > this.flashTick || k > this.intensity)) {
+         this.flash.position.fromArray(e.p).y += 0.29
+-        this.flashTick = this.tick
++        this.flashTick = this.renderTick
+         this.intensity = k
+       }
+     }
+@@ -195,14 +197,17 @@ export class Effects {
+   }
+   private collect(frame: ReplayFrame, rigs: Rig[], quality: number, flashes: boolean, camera: T.Camera) {
+     const r = this.random
+-    if (this.tick !== frame.tick) {
++    const advanced = this.tick !== frame.tick
++    if (advanced) {
+       if (frame.tick < this.tick || frame.tick - this.tick > 20) this.reset()
+       this.tick = frame.tick
+       this.contacts = this.contacts.filter((e) => this.tick - e.tick < 24)
+-      for (const event of frame.events) {
+-        if (event.impulse > 9 && this.contacts.length < 64) this.contacts.push(event)
+-        this.impact(event, quality, flashes)
+-      }
++    }
++    for (const event of frame.events) {
++      if (event.impulse > 9 && this.contacts.length < 64) this.contacts.push(event)
++      this.impact(event, quality, flashes)
++    }
++    if (advanced) {
+       for (let i = 0; i < frame.robots.length; i++) {
+         const b = frame.robots[i]
+         const speed = Math.hypot(...b.v)
+@@ -328,6 +333,7 @@ export class Effects {
+   }
+   update(frame: ReplayFrame, rigs: Rig[], camera: T.Camera, quality: number, flashes: boolean, tick: number) {
+     for (const batch of this.all) batch.count = 0
++    this.renderTick = tick
+     this.collect(frame, rigs, quality, flashes, camera)
+     this.particles(camera, tick)
+     this.flash.intensity = flashes
+diff --git a/src/render/index.ts b/src/render/index.ts
+index 9909757..298e0e3 100644
+--- a/src/render/index.ts
++++ b/src/render/index.ts
+@@ -1,3 +1,4 @@
++import { strength } from '../impact'
+ import { highlightPass } from './bloom'
+ import { GpuTiming } from './timing'
+ import * as T from 'three'
+@@ -455,11 +456,11 @@ export class Stage {
+       }
+       if (frame.tick !== this.lastTick) {
+         this.shake *= Math.exp(-Math.max(0, frame.tick - this.lastTick) * 0.22)
+-        for (const ev of frame.events)
+-          if (ev.robot === player && ev.tick > this.lastTick)
+-            this.shake = Math.max(this.shake, Math.min(0.33, ev.impulse * 0.00053))
+         this.lastTick = frame.tick
+       }
++      for (const ev of frame.events)
++        if (ev.robot === player || ev.attacker === player)
++          this.shake = Math.max(this.shake, 0.33 * strength(ev))
+       if (vision && this.vectors.impacts)
+         for (const ev of this.fx.contacts)
+           if (ev.robot === player)
+diff --git a/tests/game-feel.test.ts b/tests/game-feel.test.ts
+new file mode 100644
+index 0000000..5333b06
+--- /dev/null
++++ b/tests/game-feel.test.ts
+@@ -0,0 +1,63 @@
++import { describe, expect, it, vi } from 'vitest'
++import { Game } from '../src/engine'
++import { loadOptions } from '../src/input'
++import { Recorder } from '../src/replay'
++import { idle, type ImpactEvent, type MatchConfig, type ReplayFrame } from '../src/shared'
++import type { Simulation } from '../src/sim'
++
++vi.mock('../src/render', () => ({
++  Stage: class {
++    draw() {}
++  },
++}))
++
++const hit: ImpactEvent = {
++  tick: 7,
++  id: '7.0',
++  kind: 'impact',
++  part: 'wheel',
++  robot: 0,
++  attacker: 1,
++  p: [1, 0, 0],
++  n: [0, 1, 0],
++  impulse: 440,
++  damage: 0.05,
++}
++
++describe('local hit-stop', () => {
++  it.each([true, false])('holds for 50 ms only with slow motion enabled (%s)', (slow) => {
++    const target = new EventTarget()
++    let draw!: FrameRequestCallback
++    vi.stubGlobal('window', target)
++    vi.stubGlobal('document', target)
++    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
++      draw = fn
++    })
++    try {
++      const game = new Game(target as HTMLCanvasElement, { ...loadOptions(), slow })
++      const config = { robots: [] } as unknown as MatchConfig
++      game.config = config
++      game.mode = 'play'
++      game.recording = new Recorder(config, 0)
++      game.frame = { tick: 6, events: [] } as unknown as ReplayFrame
++      game.sim = {
++        step: vi.fn(),
++        frame: () => ({ ...game.frame, tick: game.tick + 1, events: [hit] }),
++      } as unknown as Simulation
++      game.tick = 6
++      vi.spyOn(game.input, 'sample').mockReturnValue(idle())
++      const audio = vi.spyOn(game.sound, 'update')
++      draw(100)
++      draw(117)
++      expect(game.tick).toBe(7)
++      expect(audio.mock.calls.at(-1)?.[0]?.events).toEqual([hit])
++      draw(157)
++      expect(game.tick).toBe(slow ? 7 : 9)
++      expect(audio.mock.calls.at(-1)?.[0]?.events).toEqual([])
++      draw(177)
++      expect(game.lag).toBeCloseTo(slow ? 0.01 * 0.4 : 0.077 - 4 / 60, 5)
++    } finally {
++      vi.unstubAllGlobals()
++    }
++  })
++})

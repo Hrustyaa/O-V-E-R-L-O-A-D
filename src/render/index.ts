@@ -1,4 +1,3 @@
-import { strength } from '../impact'
 import { highlightPass } from './bloom'
 import { GpuTiming } from './timing'
 import * as T from 'three'
@@ -456,11 +455,11 @@ export class Stage {
       }
       if (frame.tick !== this.lastTick) {
         this.shake *= Math.exp(-Math.max(0, frame.tick - this.lastTick) * 0.22)
+        for (const ev of frame.events)
+          if (ev.robot === player && ev.tick > this.lastTick)
+            this.shake = Math.max(this.shake, Math.min(0.33, ev.impulse * 0.00053))
         this.lastTick = frame.tick
       }
-      for (const ev of frame.events)
-        if (ev.robot === player || ev.attacker === player)
-          this.shake = Math.max(this.shake, 0.33 * strength(ev))
       if (vision && this.vectors.impacts)
         for (const ev of this.fx.contacts)
           if (ev.robot === player)

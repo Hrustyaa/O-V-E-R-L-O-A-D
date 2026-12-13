@@ -1,17 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { Contacts, slip, strength, tier } from '../src/impact'
-import { Game } from '../src/engine'
-import { loadOptions } from '../src/input'
-import { Recorder } from '../src/replay'
-import { idle, type ImpactEvent, type MatchConfig, type ReplayFrame, type RobotRuntime } from '../src/shared'
-import type { Simulation } from '../src/sim'
-
-vi.mock('../src/render', () => ({
-  Stage: class {
-    draw() {}
-  },
-}))
+import type { ImpactEvent, MatchConfig, ReplayFrame, RobotRuntime } from '../src/shared'
+import { Soundtrack, provisional } from '../src/audio'
+import { perTickPeaks } from '../docs/a0/baseline.json'
 
 const hit: ImpactEvent = {
   tick: 7,
@@ -65,40 +57,114 @@ describe('impact feedback', () => {
   })
 })
 
-describe('local hit-stop', () => {
-  it.each([true, false])('holds for 50 ms only with slow motion enabled (%s)', (slow) => {
-    const target = new EventTarget()
-    let draw!: FrameRequestCallback
-    vi.stubGlobal('window', target)
-    vi.stubGlobal('document', target)
-    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
-      draw = fn
-    })
-    try {
-      const game = new Game(target as HTMLCanvasElement, { ...loadOptions(), slow })
-      const config = { robots: [] } as unknown as MatchConfig
-      game.config = config
-      game.mode = 'play'
-      game.recording = new Recorder(config, 0)
-      game.frame = { tick: 6, events: [] } as unknown as ReplayFrame
-      game.sim = {
-        step: vi.fn(),
-        frame: () => ({ ...game.frame, tick: game.tick + 1, events: [hit] }),
-      } as unknown as Simulation
-      game.tick = 6
-      vi.spyOn(game.input, 'sample').mockReturnValue(idle())
-      const audio = vi.spyOn(game.sound, 'update')
-      draw(100)
-      draw(117)
-      expect(game.tick).toBe(7)
-      expect(audio.mock.calls.at(-1)?.[0]?.events).toEqual([hit])
-      draw(157)
-      expect(game.tick).toBe(slow ? 7 : 9)
-      expect(audio.mock.calls.at(-1)?.[0]?.events).toEqual([])
-      draw(177)
-      expect(game.lag).toBeCloseTo(slow ? 0.01 * 0.4 : 0.077 - 4 / 60, 5)
-    } finally {
-      vi.unstubAllGlobals()
-    }
+// Web Audio stand-in: every node accepts any call, connect() chains, numbers read as 0.
+const node = (): unknown =>
+  new Proxy(function () {}, {
+    get: (_, k) =>
+      k === 'connect'
+        ? (d: unknown) => d
+        : k === Symbol.toPrimitive
+          ? () => 0
+          : k === 'state'
+            ? 'running'
+            : node(),
+    apply: () => node(),
+    set: () => true,
+  })
+const bot = (p: number, out = ''): RobotRuntime =>
+  ({
+    p: [p, 0, 0],
+    v: [0, 0, 0],
+    w: [0, 0, 0],
+    com: [p, 0, 0],
+    mass: 100,
+    power: 0,
+    temp: 20,
+    out,
+    parts: [],
+  }) as unknown as RobotRuntime
+const frame = (tick: number, events: ImpactEvent[], robots = [bot(0), bot(3)]) =>
+  ({ tick, robots, hazards: [], events, gravity: 9.81, done: false, winner: -1 }) as ReplayFrame
+const config = { id: 'm1', robots: [{ parts: [] }, { parts: [] }] } as unknown as MatchConfig
+
+function mixer(kind: 'play' | 'replay' = 'play') {
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      constructor() {
+        return node() as object
+      }
+    },
+  )
+  vi.stubGlobal('fetch', () => Promise.reject(Error('offline')))
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const sound = new Soundtrack({ music: 1, effects: 1, ui: 1 } as never)
+  sound.unlock()
+  sound.session(kind, config)
+  const play = vi.spyOn(sound as never as { play: (name: string) => unknown }, 'play')
+  play.mockImplementation(() => ({
+    source: node(),
+    gain: node(),
+    pan: node(),
+    bus: 'effects',
+    ending: false,
+  }))
+  const names = () =>
+    play.mock.calls.map((c) => c[0]).filter((n) => !/^(motor|rotor|steam|alarm|ambient|combat)/.test(n))
+  return { sound, names, play }
+}
+
+describe('soundtrack contract (A0 §3–4)', () => {
+  it('takes provisional layer bounds from baseline.json', () => {
+    const { sound } = mixer()
+    expect(provisional).toEqual({ medium: perTickPeaks.p50, heavy: perTickPeaks.p90 })
+    const at = (impulse: number) => sound.layer({ ...hit, impulse })
+    expect(
+      [perTickPeaks.p50 - 0.01, perTickPeaks.p50, perTickPeaks.p90 - 0.01, perTickPeaks.p90].map(at),
+    ).toEqual(['light', 'medium', 'medium', 'heavy'])
+    sound.bounds = { medium: 1, heavy: 2 }
+    expect(at(1.5)).toBe('medium')
+  })
+  it('plays an id once per pass, merges mirror sides, keeps detach distinct', () => {
+    const { sound, names } = mixer()
+    const mirror = { ...hit, id: '7.1', robot: 1, attacker: 0 }
+    const detach = { ...hit, id: '7.2', kind: 'detach' }
+    const events = [hit, mirror, detach]
+    sound.update(frame(7, events))
+    expect(events).toEqual([hit, mirror, detach])
+    sound.update(null)
+    sound.update(frame(8, [hit, mirror]))
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(1)
+    expect(names().filter((n) => n === 'debris')).toHaveLength(1)
+    sound.session('play', { ...config, id: 'm2' })
+    sound.update(frame(7, [hit]))
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(2)
+  })
+  it('starts a new pass on seek without catching up the skipped part', () => {
+    const { sound, names } = mixer('replay')
+    sound.update(frame(7, [hit]))
+    sound.update(frame(400, [{ ...hit, id: '400.0', tick: 400 }]))
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(1)
+    sound.update(frame(7, [hit]))
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(1)
+    sound.update(frame(8, [hit]))
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(2)
+  })
+  it('drops stale events, sustains crush/wear without attacks, null clears combat loops', () => {
+    const { sound, names } = mixer()
+    sound.update(frame(100, [hit]))
+    sound.update(
+      frame(101, [{ ...hit, id: '101.0', tick: 101, kind: 'crush' }], [{ ...bot(0), v: [6, 0, 0] }, bot(3)]),
+    )
+    expect(names().filter((n) => /^(light|medium|heavy)/.test(n))).toHaveLength(0)
+    expect((sound as never as { loops: Map<string, unknown> }).loops.has('scrape')).toBe(true)
+    sound.update(null)
+    expect((sound as never as { loops: Map<string, unknown> }).loops.size).toBe(0)
+  })
+  it('critical on out → core even at J = 0, never win/loss from the frame', () => {
+    const { sound, names } = mixer()
+    sound.update(frame(1, []))
+    sound.update({ ...frame(2, []), done: true, winner: 0, robots: [bot(0), bot(3, 'core')] })
+    expect(names()).toEqual(['debris'])
   })
 })

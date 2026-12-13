@@ -2,7 +2,6 @@ import { Simulation } from './sim'
 import { Experiment } from './sim/challenges'
 import { Stage } from './render'
 import { Controller, type Options, type Action } from './input'
-import { Contacts, tier } from './impact'
 import { Soundtrack } from './audio'
 import { Recorder, seek, type Recording } from './replay'
 import { idle, type MatchConfig, type ReplayFrame, type ImpactEvent } from './shared'
@@ -25,8 +24,6 @@ export class Game {
   paused = false
   rate = 1
   tick = 0
-  private contacts = new Contacts()
-  private hold = 0
   slow = 0
   delay = 0
   lag = 0
@@ -101,9 +98,6 @@ export class Game {
     this.onUpdate()
   }
   stop() {
-    this.contacts.clear()
-    this.sound.reset()
-    this.hold = this.slow = 0
     this.input.reset()
     this.input.enabled = false
     this.sim?.dispose()
@@ -163,7 +157,6 @@ export class Game {
       }
     } else this.sim = world
     this.stage.vectors = { velocity: true, forces: true, impacts: true }
-    this.sound.configure(config)
     this.stage.match(config)
     this.canvas.style.visibility = ''
     this.sound.cue(this.delay ? 'count' : 'start')
@@ -185,7 +178,6 @@ export class Game {
       this.tick = Math.max(this.tick, (decisive?.tick ?? record.frames.at(-1)!.tick) - 90)
     }
     this.frame = seek(record, this.tick).frame
-    this.sound.configure(record.config)
     this.stage.match(record.config)
     this.canvas.style.visibility = ''
     this.input.enabled = true
@@ -195,23 +187,7 @@ export class Game {
     this.frame = frame
     this.tick = frame.tick
     this.recording.take(frame)
-    const events = this.contacts.take(frame.events, frame.tick)
-    this.events.push(...events)
-    if (
-      this.sim &&
-      !this.network &&
-      !this.paused &&
-      this.options.slow &&
-      this.slow <= 0 &&
-      events.some((e) => tier(e) === 'heavy' || e.kind === 'detach')
-    ) {
-      this.slow = 0.19
-      if (events.some((e) => tier(e) === 'heavy')) {
-        this.hold = 0.05
-        this.lag = 0
-        this.prev = frame
-      }
-    }
+    this.events.push(...frame.events)
     if (this.frame.done) this.finish()
   }
   step() {
@@ -228,6 +204,12 @@ export class Game {
         frame.winner = 0
       } else if (frame.done) frame.winner = -1
     }
+    if (
+      this.options.slow &&
+      this.slow <= 0 &&
+      frame.events.some((e) => e.kind === 'detach' || e.impulse > 440)
+    )
+      this.slow = 0.19
     this.accept(frame)
   }
   surrender() {
@@ -248,8 +230,6 @@ export class Game {
   }
   finish() {
     if (this.mode !== 'play') return
-    this.sound.reset()
-    this.hold = 0
     this.mode = 'finish'
     this.slow = 0
     this.focus = this.player
@@ -295,11 +275,8 @@ export class Game {
           }
           alpha = Math.min(1, (now - this.lastSnapshot) / 50)
         } else if (!this.paused && !this.delay) {
-          if (!this.options.slow) this.slow = this.hold = 0
-          const frozen = Math.min(dt, this.hold)
-          this.hold -= frozen
-          this.lag += (dt - frozen) * (this.slow > 0 ? 0.4 : 1)
-          this.slow -= dt - frozen
+          this.lag += dt * (this.slow > 0 ? 0.4 : 1)
+          this.slow -= dt
           while (this.lag >= 1 / 60 && this.sim) {
             this.lag -= 1 / 60
             this.step()
@@ -313,8 +290,7 @@ export class Game {
         if (this.tick >= end) this.paused = true
         const s = seek(this.clip, this.tick)
         if (s.frame.tick < this.frame.tick) this.latestHit = undefined
-        if (s.frame.tick !== this.frame.tick)
-          this.events.push(...this.contacts.take(s.frame.events, s.frame.tick))
+        if (s.frame.tick !== this.frame.tick) this.events.push(...s.frame.events)
         this.frame = s.frame
         this.prev = s.prev
         alpha = s.alpha

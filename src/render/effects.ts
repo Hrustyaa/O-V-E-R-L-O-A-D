@@ -1,4 +1,3 @@
-import { strength } from '../impact'
 import * as T from 'three'
 import type { ImpactEvent, ReplayFrame, V } from '../shared'
 import { parts } from '../content'
@@ -126,7 +125,6 @@ export class Effects {
   private traces = new Map<string, T.Vector3>()
   private random = random(83)
   private flash = new T.PointLight(0xff8e3d, 0, 4)
-  private renderTick = 0
   private flashTick = -10
   private intensity = 0
   contacts: ImpactEvent[] = []
@@ -150,12 +148,12 @@ export class Effects {
     a.p.fromArray(p)
     a.v.copy(velocity)
     a.life = life
-    a.birth = this.renderTick
+    a.birth = this.tick
     a.scale = scale
   }
   private impact(e: ImpactEvent, quality: number, flashes: boolean) {
     const r = this.random
-    const k = strength(e)
+    const k = e.kind === 'detach' ? 0.79 : Math.min(1, e.impulse / 540)
     if (k < 0.008 && e.kind !== 'wear') return
     const count = Math.ceil((0.44 + quality * 0.36) * (3 + k * 63))
     const normal = dir.fromArray(e.n)
@@ -169,11 +167,11 @@ export class Effects {
       this.emit(chip ? 'chip' : 'spark', e.p, v, 0.09 + r() * (chip ? 0.77 : 0.38), 0.47 + r() * 0.91)
     }
     if (k > 0.12) {
-      if (flashes) this.emit('glint', e.p, v.set(0, 0.22, 0), 0.15, 0.49 + k * 2.79)
+      this.emit('glint', e.p, v.set(0, 0.22, 0), flashes ? 0.15 : 0.08, 0.49 + k * (flashes ? 2.79 : 1.04))
       if (e.p[1] < 0.46) this.mark(e.p[0], e.p[2], k * 0.34, k * 0.78, r() * TAU)
-      if (flashes && quality >= 1 && (this.renderTick > this.flashTick || k > this.intensity)) {
+      if (flashes && quality >= 1 && (this.tick > this.flashTick || k > this.intensity)) {
         this.flash.position.fromArray(e.p).y += 0.29
-        this.flashTick = this.renderTick
+        this.flashTick = this.tick
         this.intensity = k
       }
     }
@@ -197,17 +195,14 @@ export class Effects {
   }
   private collect(frame: ReplayFrame, rigs: Rig[], quality: number, flashes: boolean, camera: T.Camera) {
     const r = this.random
-    const advanced = this.tick !== frame.tick
-    if (advanced) {
+    if (this.tick !== frame.tick) {
       if (frame.tick < this.tick || frame.tick - this.tick > 20) this.reset()
       this.tick = frame.tick
       this.contacts = this.contacts.filter((e) => this.tick - e.tick < 24)
-    }
-    for (const event of frame.events) {
-      if (event.impulse > 9 && this.contacts.length < 64) this.contacts.push(event)
-      this.impact(event, quality, flashes)
-    }
-    if (advanced) {
+      for (const event of frame.events) {
+        if (event.impulse > 9 && this.contacts.length < 64) this.contacts.push(event)
+        this.impact(event, quality, flashes)
+      }
       for (let i = 0; i < frame.robots.length; i++) {
         const b = frame.robots[i]
         const speed = Math.hypot(...b.v)
@@ -333,7 +328,6 @@ export class Effects {
   }
   update(frame: ReplayFrame, rigs: Rig[], camera: T.Camera, quality: number, flashes: boolean, tick: number) {
     for (const batch of this.all) batch.count = 0
-    this.renderTick = tick
     this.collect(frame, rigs, quality, flashes, camera)
     this.particles(camera, tick)
     this.flash.intensity = flashes
