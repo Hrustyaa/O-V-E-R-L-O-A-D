@@ -1,0 +1,1198 @@
+{
+  "sampleRate": 24000,
+  "channels": 1,
+  "fft": "whole mono signal, bins weighted by squared magnitude, no window. fraction3k, bass (<200 Hz) and bandPeak (+/- 6 Hz around peakHz) in %. boundary = absolute difference first-last sample. Stereo is folded down by FFmpeg, hence dB values may exceed stereo sample peaks.",
+  "browser": {
+    "baseline": {
+      "duration": 4.5,
+      "rmsDb": -12.29,
+      "peakDb": -1.32,
+      "peakHz": 128.0,
+      "fraction3k": 1.65,
+      "bass": 63.24,
+      "bandPeak": 26.16,
+      "centroid": 435,
+      "boundary": 0.07889,
+      "edgeRMS": [
+        -16.13,
+        -13.93
+      ]
+    },
+    "audio-dist": {
+      "duration": 4.5,
+      "rmsDb": -17.79,
+      "peakDb": -1.62,
+      "peakHz": 48.0,
+      "fraction3k": 0.34,
+      "bass": 62.51,
+      "bandPeak": 12.58,
+      "centroid": 294,
+      "boundary": 0.02104,
+      "edgeRMS": [
+        -25.63,
+        -23.59
+      ]
+    }
+  },
+  "before": {
+    "alarm": {
+      "duration": 1.0,
+      "rmsDb": -8.38,
+      "peakDb": -1.51,
+      "peakHz": 690.0,
+      "fraction3k": 0.0,
+      "bass": 0.0,
+      "bandPeak": 46.96,
+      "centroid": 782,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -6.49,
+        -160.0
+      ]
+    },
+    "ambient": {
+      "duration": 48.0,
+      "rmsDb": -20.41,
+      "peakDb": -8.04,
+      "peakHz": 43.8,
+      "fraction3k": 0.05,
+      "bass": 92.77,
+      "bandPeak": 42.43,
+      "centroid": 103,
+      "boundary": 0.00129,
+      "edgeRMS": [
+        -14.82,
+        -19.34
+      ]
+    },
+    "buy": {
+      "duration": 1.006,
+      "rmsDb": -15.53,
+      "peakDb": -1.51,
+      "peakHz": 660.0,
+      "fraction3k": 0.49,
+      "bass": 0.03,
+      "bandPeak": 45.44,
+      "centroid": 636,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.78,
+        -45.89
+      ]
+    },
+    "click": {
+      "duration": 0.09,
+      "rmsDb": -17.6,
+      "peakDb": -1.51,
+      "peakHz": 1066.7,
+      "fraction3k": 22.87,
+      "bass": 0.45,
+      "bandPeak": 4.98,
+      "centroid": 2542,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.39,
+        -46.06
+      ]
+    },
+    "combat": {
+      "duration": 32.0,
+      "rmsDb": -13.04,
+      "peakDb": 0.23,
+      "peakHz": 48.0,
+      "fraction3k": 2.17,
+      "bass": 92.08,
+      "bandPeak": 41.96,
+      "centroid": 264,
+      "boundary": 0.0028,
+      "edgeRMS": [
+        -5.01,
+        -27.09
+      ]
+    },
+    "count": {
+      "duration": 0.21,
+      "rmsDb": -12.17,
+      "peakDb": -1.51,
+      "peakHz": 519.0,
+      "fraction3k": 0.0,
+      "bass": 0.16,
+      "bandPeak": 81.41,
+      "centroid": 520,
+      "boundary": 0.00018,
+      "edgeRMS": [
+        -5.61,
+        -27.45
+      ]
+    },
+    "debris": {
+      "duration": 1.04,
+      "rmsDb": -22.78,
+      "peakDb": -1.51,
+      "peakHz": 240.4,
+      "fraction3k": 10.13,
+      "bass": 1.28,
+      "bandPeak": 11.41,
+      "centroid": 1689,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.15,
+        -82.49
+      ]
+    },
+    "heavy1": {
+      "duration": 1.12,
+      "rmsDb": -26.53,
+      "peakDb": -1.51,
+      "peakHz": 153.6,
+      "fraction3k": 4.77,
+      "bass": 69.21,
+      "bandPeak": 36.78,
+      "centroid": 525,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -12.32,
+        -64.46
+      ]
+    },
+    "heavy2": {
+      "duration": 1.12,
+      "rmsDb": -18.87,
+      "peakDb": -1.51,
+      "peakHz": 365.2,
+      "fraction3k": 3.02,
+      "bass": 17.8,
+      "bandPeak": 11.36,
+      "centroid": 927,
+      "boundary": 6e-05,
+      "edgeRMS": [
+        -9.86,
+        -39.8
+      ]
+    },
+    "heavy3": {
+      "duration": 1.12,
+      "rmsDb": -26.56,
+      "peakDb": -1.51,
+      "peakHz": 127.7,
+      "fraction3k": 4.49,
+      "bass": 78.79,
+      "bandPeak": 29.2,
+      "centroid": 472,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.48,
+        -86.32
+      ]
+    },
+    "light1": {
+      "duration": 0.393,
+      "rmsDb": -22.06,
+      "peakDb": -1.51,
+      "peakHz": 1077.1,
+      "fraction3k": 24.21,
+      "bass": 0.74,
+      "bandPeak": 13.35,
+      "centroid": 2417,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.55,
+        -91.73
+      ]
+    },
+    "light2": {
+      "duration": 0.393,
+      "rmsDb": -20.55,
+      "peakDb": -1.51,
+      "peakHz": 2365.6,
+      "fraction3k": 17.48,
+      "bass": 0.48,
+      "bandPeak": 31.95,
+      "centroid": 2557,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.08,
+        -98.2
+      ]
+    },
+    "light3": {
+      "duration": 0.393,
+      "rmsDb": -18.73,
+      "peakDb": -1.51,
+      "peakHz": 550.0,
+      "fraction3k": 38.15,
+      "bass": 0.42,
+      "bandPeak": 4.82,
+      "centroid": 2996,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -8.47,
+        -75.12
+      ]
+    },
+    "loss": {
+      "duration": 1.242,
+      "rmsDb": -14.22,
+      "peakDb": -1.51,
+      "peakHz": 110.3,
+      "fraction3k": 0.0,
+      "bass": 47.0,
+      "bandPeak": 23.07,
+      "centroid": 204,
+      "boundary": 3e-05,
+      "edgeRMS": [
+        -10.06,
+        -45.78
+      ]
+    },
+    "medium1": {
+      "duration": 0.665,
+      "rmsDb": -14.78,
+      "peakDb": -1.51,
+      "peakHz": 2153.5,
+      "fraction3k": 10.56,
+      "bass": 0.3,
+      "bandPeak": 75.76,
+      "centroid": 2443,
+      "boundary": 3e-05,
+      "edgeRMS": [
+        -7.9,
+        -50.37
+      ]
+    },
+    "medium2": {
+      "duration": 0.665,
+      "rmsDb": -23.71,
+      "peakDb": -1.51,
+      "peakHz": 353.2,
+      "fraction3k": 6.83,
+      "bass": 4.61,
+      "bandPeak": 10.77,
+      "centroid": 1219,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.41,
+        -90.87
+      ]
+    },
+    "medium3": {
+      "duration": 0.665,
+      "rmsDb": -20.7,
+      "peakDb": -1.51,
+      "peakHz": 238.9,
+      "fraction3k": 8.03,
+      "bass": 6.86,
+      "bandPeak": 11.87,
+      "centroid": 1076,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.05,
+        -68.79
+      ]
+    },
+    "motorHigh": {
+      "duration": 2.0,
+      "rmsDb": -7.17,
+      "peakDb": -1.51,
+      "peakHz": 93.0,
+      "fraction3k": 0.04,
+      "bass": 88.5,
+      "bandPeak": 62.71,
+      "centroid": 163,
+      "boundary": 0.00043,
+      "edgeRMS": [
+        -8.91,
+        -9.0
+      ]
+    },
+    "motorLow": {
+      "duration": 2.0,
+      "rmsDb": -7.17,
+      "peakDb": -1.51,
+      "peakHz": 48.0,
+      "fraction3k": 0.04,
+      "bass": 94.04,
+      "bandPeak": 62.67,
+      "centroid": 86,
+      "boundary": 0.00027,
+      "edgeRMS": [
+        -9.63,
+        -9.59
+      ]
+    },
+    "open": {
+      "duration": 1.124,
+      "rmsDb": -15.27,
+      "peakDb": -1.51,
+      "peakHz": 330.1,
+      "fraction3k": 0.0,
+      "bass": 34.75,
+      "bandPeak": 30.06,
+      "centroid": 275,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.67,
+        -46.29
+      ]
+    },
+    "reward": {
+      "duration": 1.242,
+      "rmsDb": -15.0,
+      "peakDb": -1.51,
+      "peakHz": 330.1,
+      "fraction3k": 0.5,
+      "bass": 1.52,
+      "bandPeak": 20.82,
+      "centroid": 695,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.32,
+        -48.75
+      ]
+    },
+    "rotorHigh": {
+      "duration": 2.0,
+      "rmsDb": -14.32,
+      "peakDb": -1.51,
+      "peakHz": 126.0,
+      "fraction3k": 10.75,
+      "bass": 33.27,
+      "bandPeak": 27.96,
+      "centroid": 1160,
+      "boundary": 0.00079,
+      "edgeRMS": [
+        -15.5,
+        -15.77
+      ]
+    },
+    "rotorLow": {
+      "duration": 2.0,
+      "rmsDb": -14.97,
+      "peakDb": -1.51,
+      "peakHz": 69.0,
+      "fraction3k": 10.98,
+      "bass": 48.89,
+      "bandPeak": 27.34,
+      "centroid": 1122,
+      "boundary": 9e-05,
+      "edgeRMS": [
+        -15.5,
+        -17.72
+      ]
+    },
+    "scrape": {
+      "duration": 2.0,
+      "rmsDb": -16.14,
+      "peakDb": -1.51,
+      "peakHz": 1270.0,
+      "fraction3k": 58.82,
+      "bass": 6.36,
+      "bandPeak": 1.14,
+      "centroid": 5574,
+      "boundary": 0.00034,
+      "edgeRMS": [
+        -15.84,
+        -22.04
+      ]
+    },
+    "start": {
+      "duration": 0.55,
+      "rmsDb": -15.45,
+      "peakDb": -1.51,
+      "peakHz": 45.5,
+      "fraction3k": 0.0,
+      "bass": 76.17,
+      "bandPeak": 49.05,
+      "centroid": 286,
+      "boundary": 0.00012,
+      "edgeRMS": [
+        -7.55,
+        -32.36
+      ]
+    },
+    "steam": {
+      "duration": 2.0,
+      "rmsDb": -11.31,
+      "peakDb": -1.51,
+      "peakHz": 3912.0,
+      "fraction3k": 97.48,
+      "bass": 0.0,
+      "bandPeak": 0.54,
+      "centroid": 8452,
+      "boundary": 0.00058,
+      "edgeRMS": [
+        -12.22,
+        -13.56
+      ]
+    },
+    "win": {
+      "duration": 1.478,
+      "rmsDb": -15.26,
+      "peakDb": -1.51,
+      "peakHz": 330.2,
+      "fraction3k": 0.34,
+      "bass": 2.11,
+      "bandPeak": 16.98,
+      "centroid": 578,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -12.52,
+        -47.27
+      ]
+    }
+  },
+  "raw": {
+    "bing1": {
+      "duration": 0.72,
+      "rmsDb": -12.11,
+      "peakDb": -0.01,
+      "peakHz": 2154.7,
+      "fraction3k": 10.69,
+      "bass": 0.16,
+      "bandPeak": 80.32,
+      "centroid": 2492,
+      "boundary": 0.00304,
+      "edgeRMS": [
+        -47.92,
+        -47.07
+      ]
+    },
+    "bong1": {
+      "duration": 2.113,
+      "rmsDb": -20.14,
+      "peakDb": -0.81,
+      "peakHz": 418.4,
+      "fraction3k": 3.91,
+      "bass": 0.68,
+      "bandPeak": 12.71,
+      "centroid": 1064,
+      "boundary": 1e-05,
+      "edgeRMS": [
+        -49.91,
+        -53.81
+      ]
+    },
+    "clank1": {
+      "duration": 0.673,
+      "rmsDb": -21.59,
+      "peakDb": 0.16,
+      "peakHz": 2294.4,
+      "fraction3k": 41.39,
+      "bass": 0.51,
+      "bandPeak": 3.06,
+      "centroid": 3069,
+      "boundary": 0.0021,
+      "edgeRMS": [
+        -50.36,
+        -46.6
+      ]
+    },
+    "clink1_0": {
+      "duration": 0.313,
+      "rmsDb": -20.97,
+      "peakDb": -2.24,
+      "peakHz": 1078.3,
+      "fraction3k": 23.76,
+      "bass": 0.04,
+      "bandPeak": 12.63,
+      "centroid": 2407,
+      "boundary": 0.00264,
+      "edgeRMS": [
+        -49.97,
+        -49.05
+      ]
+    },
+    "clink2": {
+      "duration": 0.255,
+      "rmsDb": -17.75,
+      "peakDb": -1.47,
+      "peakHz": 2658.4,
+      "fraction3k": 24.53,
+      "bass": 0.01,
+      "bandPeak": 32.98,
+      "centroid": 2842,
+      "boundary": 0.00196,
+      "edgeRMS": [
+        -42.62,
+        -48.83
+      ]
+    },
+    "clink3": {
+      "duration": 0.29,
+      "rmsDb": -16.49,
+      "peakDb": -0.48,
+      "peakHz": 1154.2,
+      "fraction3k": 55.3,
+      "bass": 0.08,
+      "bandPeak": 3.66,
+      "centroid": 3992,
+      "boundary": 0.00024,
+      "edgeRMS": [
+        -43.15,
+        -54.54
+      ]
+    },
+    "fan_interval": {
+      "duration": 3.011,
+      "rmsDb": -13.61,
+      "peakDb": -0.75,
+      "peakHz": 177.4,
+      "fraction3k": 1.68,
+      "bass": 48.05,
+      "bandPeak": 15.02,
+      "centroid": 422,
+      "boundary": 0.05768,
+      "edgeRMS": [
+        -11.39,
+        -12.53
+      ]
+    },
+    "impactMetal_heavy_001": {
+      "duration": 0.356,
+      "rmsDb": -20.58,
+      "peakDb": 1.93,
+      "peakHz": 2.8,
+      "fraction3k": 5.0,
+      "bass": 80.14,
+      "bandPeak": 7.42,
+      "centroid": 372,
+      "boundary": 0.03281,
+      "edgeRMS": [
+        -8.37,
+        -39.77
+      ]
+    },
+    "lightclunk1": {
+      "duration": 0.372,
+      "rmsDb": -29.06,
+      "peakDb": -4.84,
+      "peakHz": 1084.7,
+      "fraction3k": 20.26,
+      "bass": 0.0,
+      "bandPeak": 4.05,
+      "centroid": 2291,
+      "boundary": 0.00357,
+      "edgeRMS": [
+        -56.84,
+        -45.08
+      ]
+    },
+    "loop_generator_1": {
+      "duration": 5.436,
+      "rmsDb": -13.5,
+      "peakDb": -4.93,
+      "peakHz": 52.6,
+      "fraction3k": 0.0,
+      "bass": 97.75,
+      "bandPeak": 85.64,
+      "centroid": 62,
+      "boundary": 0.02063,
+      "edgeRMS": [
+        -13.4,
+        -13.84
+      ]
+    },
+    "mechanical1": {
+      "duration": 0.917,
+      "rmsDb": -22.92,
+      "peakDb": 0.99,
+      "peakHz": 496.1,
+      "fraction3k": 67.62,
+      "bass": 0.59,
+      "bandPeak": 1.62,
+      "centroid": 3825,
+      "boundary": 0.00016,
+      "edgeRMS": [
+        -77.05,
+        -73.26
+      ]
+    },
+    "rattle1": {
+      "duration": 0.778,
+      "rmsDb": -38.4,
+      "peakDb": -18.08,
+      "peakHz": 834.3,
+      "fraction3k": 26.28,
+      "bass": 10.08,
+      "bandPeak": 6.22,
+      "centroid": 2077,
+      "boundary": 0.00048,
+      "edgeRMS": [
+        -64.15,
+        -57.09
+      ]
+    },
+    "scrape-1": {
+      "duration": 1.144,
+      "rmsDb": -19.35,
+      "peakDb": -5.96,
+      "peakHz": 24.5,
+      "fraction3k": 1.74,
+      "bass": 38.7,
+      "bandPeak": 14.86,
+      "centroid": 582,
+      "boundary": 0.0088,
+      "edgeRMS": [
+        -35.74,
+        -46.64
+      ]
+    },
+    "scrape-2": {
+      "duration": 1.285,
+      "rmsDb": -19.34,
+      "peakDb": -5.99,
+      "peakHz": 21.8,
+      "fraction3k": 1.63,
+      "bass": 39.03,
+      "bandPeak": 15.18,
+      "centroid": 518,
+      "boundary": 0.00825,
+      "edgeRMS": [
+        -36.54,
+        -48.87
+      ]
+    },
+    "scrape-3": {
+      "duration": 1.405,
+      "rmsDb": -29.59,
+      "peakDb": -5.97,
+      "peakHz": 622.1,
+      "fraction3k": 67.52,
+      "bass": 0.33,
+      "bandPeak": 2.71,
+      "centroid": 5171,
+      "boundary": 0.00367,
+      "edgeRMS": [
+        -47.28,
+        -60.2
+      ]
+    },
+    "scrape-4": {
+      "duration": 1.4,
+      "rmsDb": -28.34,
+      "peakDb": -6.29,
+      "peakHz": 403.4,
+      "fraction3k": 57.73,
+      "bass": 0.41,
+      "bandPeak": 4.98,
+      "centroid": 3334,
+      "boundary": 0.00374,
+      "edgeRMS": [
+        -42.54,
+        -59.1
+      ]
+    },
+    "scrape-5": {
+      "duration": 1.574,
+      "rmsDb": -28.33,
+      "peakDb": -6.35,
+      "peakHz": 359.1,
+      "fraction3k": 56.41,
+      "bass": 0.43,
+      "bandPeak": 5.34,
+      "centroid": 2972,
+      "boundary": 0.00568,
+      "edgeRMS": [
+        -43.23,
+        -60.83
+      ]
+    },
+    "scrape-6": {
+      "duration": 1.3,
+      "rmsDb": -28.76,
+      "peakDb": -8.96,
+      "peakHz": 609.1,
+      "fraction3k": 69.81,
+      "bass": 0.2,
+      "bandPeak": 2.56,
+      "centroid": 5430,
+      "boundary": 0.00057,
+      "edgeRMS": [
+        -51.68,
+        -63.67
+      ]
+    },
+    "scrape-7": {
+      "duration": 1.33,
+      "rmsDb": -27.71,
+      "peakDb": -5.81,
+      "peakHz": 415.6,
+      "fraction3k": 59.73,
+      "bass": 0.38,
+      "bandPeak": 3.55,
+      "centroid": 3595,
+      "boundary": 0.00057,
+      "edgeRMS": [
+        -29.17,
+        -66.04
+      ]
+    },
+    "scrape-8": {
+      "duration": 1.491,
+      "rmsDb": -28.1,
+      "peakDb": -6.38,
+      "peakHz": 360.8,
+      "fraction3k": 59.44,
+      "bass": 0.41,
+      "bandPeak": 4.78,
+      "centroid": 3205,
+      "boundary": 0.00063,
+      "edgeRMS": [
+        -42.87,
+        -65.87
+      ]
+    },
+    "thud2": {
+      "duration": 0.581,
+      "rmsDb": -28.88,
+      "peakDb": -6.69,
+      "peakHz": 1138.7,
+      "fraction3k": 4.62,
+      "bass": 5.32,
+      "bandPeak": 12.21,
+      "centroid": 1212,
+      "boundary": 0.00168,
+      "edgeRMS": [
+        -50.01,
+        -55.27
+      ]
+    },
+    "thud3": {
+      "duration": 0.418,
+      "rmsDb": -22.26,
+      "peakDb": -2.39,
+      "peakHz": 588.6,
+      "fraction3k": 11.41,
+      "bass": 5.31,
+      "bandPeak": 7.05,
+      "centroid": 1381,
+      "boundary": 0.00128,
+      "edgeRMS": [
+        -24.79,
+        -51.72
+      ]
+    }
+  },
+  "after": {
+    "alarm": {
+      "duration": 1.8,
+      "rmsDb": -22.01,
+      "peakDb": -4.29,
+      "peakHz": 367.2,
+      "fraction3k": 0.0,
+      "bass": 2.85,
+      "bandPeak": 37.65,
+      "centroid": 416,
+      "boundary": 0.00018,
+      "edgeRMS": [
+        -10.69,
+        -48.09
+      ]
+    },
+    "ambient": {
+      "duration": 48.0,
+      "rmsDb": -20.41,
+      "peakDb": -8.04,
+      "peakHz": 43.8,
+      "fraction3k": 0.05,
+      "bass": 92.77,
+      "bandPeak": 42.43,
+      "centroid": 103,
+      "boundary": 0.00129,
+      "edgeRMS": [
+        -14.82,
+        -19.34
+      ]
+    },
+    "buy": {
+      "duration": 1.006,
+      "rmsDb": -16.28,
+      "peakDb": -1.72,
+      "peakHz": 660.0,
+      "fraction3k": 0.02,
+      "bass": 0.02,
+      "bandPeak": 47.66,
+      "centroid": 581,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.26,
+        -49.2
+      ]
+    },
+    "click": {
+      "duration": 0.115,
+      "rmsDb": -20.91,
+      "peakDb": -1.72,
+      "peakHz": 1052.2,
+      "fraction3k": 2.38,
+      "bass": 0.0,
+      "bandPeak": 7.35,
+      "centroid": 1363,
+      "boundary": 6e-05,
+      "edgeRMS": [
+        -14.38,
+        -38.61
+      ]
+    },
+    "combat": {
+      "duration": 32.0,
+      "rmsDb": -15.65,
+      "peakDb": -2.52,
+      "peakHz": 48.0,
+      "fraction3k": 1.1,
+      "bass": 93.41,
+      "bandPeak": 42.57,
+      "centroid": 182,
+      "boundary": 0.00406,
+      "edgeRMS": [
+        -7.45,
+        -29.62
+      ]
+    },
+    "count": {
+      "duration": 0.28,
+      "rmsDb": -15.74,
+      "peakDb": -3.22,
+      "peakHz": 364.3,
+      "fraction3k": 0.0,
+      "bass": 5.66,
+      "bandPeak": 71.8,
+      "centroid": 355,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.75,
+        -46.4
+      ]
+    },
+    "debris": {
+      "duration": 0.34,
+      "rmsDb": -21.14,
+      "peakDb": -1.72,
+      "peakHz": 517.6,
+      "fraction3k": 5.63,
+      "bass": 0.58,
+      "bandPeak": 7.95,
+      "centroid": 1236,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -27.92,
+        -63.69
+      ]
+    },
+    "heavy1": {
+      "duration": 0.95,
+      "rmsDb": -24.77,
+      "peakDb": -1.72,
+      "peakHz": 81.1,
+      "fraction3k": 0.16,
+      "bass": 55.69,
+      "bandPeak": 9.05,
+      "centroid": 365,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.47,
+        -79.62
+      ]
+    },
+    "heavy2": {
+      "duration": 0.95,
+      "rmsDb": -22.68,
+      "peakDb": -1.72,
+      "peakHz": 117.9,
+      "fraction3k": 0.16,
+      "bass": 52.04,
+      "bandPeak": 7.72,
+      "centroid": 432,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -8.6,
+        -74.95
+      ]
+    },
+    "heavy3": {
+      "duration": 0.95,
+      "rmsDb": -23.06,
+      "peakDb": -1.72,
+      "peakHz": 95.8,
+      "fraction3k": 0.49,
+      "bass": 49.7,
+      "bandPeak": 6.5,
+      "centroid": 441,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -8.56,
+        -73.97
+      ]
+    },
+    "landing": {
+      "duration": 0.61,
+      "rmsDb": -21.34,
+      "peakDb": -1.72,
+      "peakHz": 644.3,
+      "fraction3k": 9.18,
+      "bass": 3.82,
+      "bandPeak": 3.31,
+      "centroid": 1650,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -23.64,
+        -47.62
+      ]
+    },
+    "light1": {
+      "duration": 0.24,
+      "rmsDb": -18.8,
+      "peakDb": -1.72,
+      "peakHz": 883.3,
+      "fraction3k": 1.6,
+      "bass": 0.05,
+      "bandPeak": 19.64,
+      "centroid": 1168,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.85,
+        -60.23
+      ]
+    },
+    "light2": {
+      "duration": 0.24,
+      "rmsDb": -18.11,
+      "peakDb": -1.72,
+      "peakHz": 1833.3,
+      "fraction3k": 0.77,
+      "bass": 0.02,
+      "bandPeak": 40.2,
+      "centroid": 1712,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.84,
+        -62.85
+      ]
+    },
+    "light3": {
+      "duration": 0.24,
+      "rmsDb": -18.22,
+      "peakDb": -1.72,
+      "peakHz": 833.3,
+      "fraction3k": 3.74,
+      "bass": 0.17,
+      "bandPeak": 6.52,
+      "centroid": 1558,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -9.99,
+        -55.64
+      ]
+    },
+    "loss": {
+      "duration": 1.242,
+      "rmsDb": -15.03,
+      "peakDb": -1.72,
+      "peakHz": 110.3,
+      "fraction3k": 0.0,
+      "bass": 49.67,
+      "bandPeak": 24.22,
+      "centroid": 183,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -11.11,
+        -49.81
+      ]
+    },
+    "medium1": {
+      "duration": 0.48,
+      "rmsDb": -23.11,
+      "peakDb": -1.72,
+      "peakHz": 672.9,
+      "fraction3k": 2.52,
+      "bass": 22.08,
+      "bandPeak": 3.82,
+      "centroid": 917,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -14.1,
+        -160.0
+      ]
+    },
+    "medium2": {
+      "duration": 0.48,
+      "rmsDb": -21.81,
+      "peakDb": -1.72,
+      "peakHz": 943.8,
+      "fraction3k": 0.69,
+      "bass": 14.32,
+      "bandPeak": 11.52,
+      "centroid": 801,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.02,
+        -67.75
+      ]
+    },
+    "medium3": {
+      "duration": 0.48,
+      "rmsDb": -19.65,
+      "peakDb": -1.72,
+      "peakHz": 441.7,
+      "fraction3k": 2.59,
+      "bass": 13.78,
+      "bandPeak": 7.71,
+      "centroid": 830,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -10.56,
+        -61.43
+      ]
+    },
+    "motorHigh": {
+      "duration": 2.6,
+      "rmsDb": -13.83,
+      "peakDb": -1.72,
+      "peakHz": 72.7,
+      "fraction3k": 0.09,
+      "bass": 54.58,
+      "bandPeak": 12.87,
+      "centroid": 290,
+      "boundary": 0.00027,
+      "edgeRMS": [
+        -15.1,
+        -15.0
+      ]
+    },
+    "motorLow": {
+      "duration": 3.6,
+      "rmsDb": -13.64,
+      "peakDb": -1.72,
+      "peakHz": 48.6,
+      "fraction3k": 0.06,
+      "bass": 82.89,
+      "bandPeak": 35.54,
+      "centroid": 169,
+      "boundary": 3e-05,
+      "edgeRMS": [
+        -14.93,
+        -12.45
+      ]
+    },
+    "open": {
+      "duration": 1.124,
+      "rmsDb": -16.04,
+      "peakDb": -1.72,
+      "peakHz": 330.1,
+      "fraction3k": 0.0,
+      "bass": 36.51,
+      "bandPeak": 31.24,
+      "centroid": 250,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -12.95,
+        -50.63
+      ]
+    },
+    "reward": {
+      "duration": 1.242,
+      "rmsDb": -15.69,
+      "peakDb": -1.72,
+      "peakHz": 330.1,
+      "fraction3k": 0.03,
+      "bass": 1.64,
+      "bandPeak": 21.8,
+      "centroid": 636,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -12.7,
+        -53.32
+      ]
+    },
+    "rotorHigh": {
+      "duration": 2.0,
+      "rmsDb": -14.86,
+      "peakDb": -1.72,
+      "peakHz": 328.5,
+      "fraction3k": 0.13,
+      "bass": 24.36,
+      "bandPeak": 10.52,
+      "centroid": 379,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -15.96,
+        -14.23
+      ]
+    },
+    "rotorLow": {
+      "duration": 3.1,
+      "rmsDb": -14.61,
+      "peakDb": -1.72,
+      "peakHz": 96.1,
+      "fraction3k": 0.08,
+      "bass": 58.2,
+      "bandPeak": 13.38,
+      "centroid": 276,
+      "boundary": 6e-05,
+      "edgeRMS": [
+        -15.58,
+        -16.92
+      ]
+    },
+    "scrape": {
+      "duration": 0.92,
+      "rmsDb": -15.58,
+      "peakDb": -1.72,
+      "peakHz": 523.9,
+      "fraction3k": 0.4,
+      "bass": 4.16,
+      "bandPeak": 7.6,
+      "centroid": 592,
+      "boundary": 0.00018,
+      "edgeRMS": [
+        -15.62,
+        -15.94
+      ]
+    },
+    "start": {
+      "duration": 0.55,
+      "rmsDb": -16.13,
+      "peakDb": -1.72,
+      "peakHz": 65.5,
+      "fraction3k": 0.0,
+      "bass": 88.5,
+      "bandPeak": 67.12,
+      "centroid": 123,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -8.41,
+        -45.69
+      ]
+    },
+    "steam": {
+      "duration": 1.06,
+      "rmsDb": -16.96,
+      "peakDb": -1.72,
+      "peakHz": 453.8,
+      "fraction3k": 11.97,
+      "bass": 0.01,
+      "bandPeak": 5.03,
+      "centroid": 1800,
+      "boundary": 0.00076,
+      "edgeRMS": [
+        -16.61,
+        -14.04
+      ]
+    },
+    "win": {
+      "duration": 1.478,
+      "rmsDb": -16.05,
+      "peakDb": -1.72,
+      "peakHz": 330.2,
+      "fraction3k": 0.02,
+      "bass": 2.34,
+      "bandPeak": 17.96,
+      "centroid": 522,
+      "boundary": 0.0,
+      "edgeRMS": [
+        -13.57,
+        -48.36
+      ]
+    }
+  }
+}

@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { writeFile } from 'node:fs/promises'
+import { chromium, firefox, webkit } from 'playwright'
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const engine = { chrome: chromium, firefox, webkit }[process.env.AUDIO_ENGINE || 'chrome']
+const browser = await engine.launch(engine === chromium ? { channel: 'chrome', headless: true } : {})
+console.log(engine.name(), browser.version())
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: 'ru-RU' })
+  page.setDefaultTimeout(12000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error' || m.text().includes('Audio unavailable')) errors.push(m.text())
   })
-  await page.addInitScript(() => {
+  await page.addInitScript((capture) => {
+    const decode = AudioContext.prototype.decodeAudioData
+    let decodes = 0
+    AudioContext.prototype.decodeAudioData = function (...args) {
+      decodes++
+      return decode.apply(this, args)
+    }
     const active = new Set()
     let peak = 0,
       max = 0,
@@ -24,6 +34,23 @@ try {
       }
       if (dest instanceof AudioDestinationNode) {
         context = this.context
+        if (capture) {
+          const recordBus = context.createMediaStreamDestination()
+          connect.call(this, recordBus)
+          const recorder = new MediaRecorder(recordBus.stream)
+          const chunks = []
+          recorder.ondataavailable = (e) => chunks.push(e.data)
+          window.recordBattle = () => recorder.start()
+          window.finishRecording = () =>
+            new Promise((resolve) => {
+              recorder.onstop = () => {
+                const reader = new FileReader()
+                reader.onload = () => resolve(reader.result.split(',')[1])
+                reader.readAsDataURL(new Blob(chunks))
+              }
+              recorder.stop()
+            })
+        }
         analyzer = context.createAnalyser()
         analyzer.fftSize = 2048
         connect.call(this, analyzer)
@@ -41,6 +68,7 @@ try {
     }
     window.measure = () => {
       const result = {
+        decodes,
         mode: window.overloadStats.mode,
         fps: window.overloadStats.fps,
         peak,
@@ -51,14 +79,14 @@ try {
       peak = 0
       return result
     }
-  })
+  }, !!process.env.AUDIO_CAPTURE)
   const snapshot = async (mode) => {
     const result = await page.evaluate(() => window.measure())
     console.log(result)
     assert.equal(result.mode, mode)
     assert.equal(result.state, 'running')
     assert.ok(result.peak > 0 && result.peak < 1)
-    assert.ok(result.max <= 28)
+    assert.ok(result.max <= 22)
     return result
   }
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click()
@@ -71,14 +99,24 @@ try {
   await click('Быстрый бой')
   await page.locator('.clock').waitFor()
   await page.locator('.countdown').waitFor({ state: 'hidden' })
+  if (process.env.AUDIO_CAPTURE) await page.evaluate(() => window.recordBattle())
   await page.keyboard.down('w')
   await page.keyboard.down('Space')
   await page.waitForTimeout(4500)
+  if (process.env.AUDIO_CAPTURE)
+    await writeFile(
+      process.env.AUDIO_CAPTURE,
+      Buffer.from(await page.evaluate(() => window.finishRecording()), 'base64'),
+    )
   await page.keyboard.up('w')
   await page.keyboard.up('Space')
   const battle = await snapshot('play')
   assert.ok(battle.active.length >= 2)
+  assert.equal(battle.decodes, menu.decodes)
   await page.keyboard.press('Escape')
+  await page.waitForTimeout(560)
+  const paused = await snapshot('play')
+  assert.deepEqual(paused.active, menu.active)
   await click('Сдаться')
   await page.locator('.results').waitFor()
   await page.waitForTimeout(1800)
@@ -89,6 +127,7 @@ try {
   await page.waitForTimeout(1200)
   const garage = await snapshot('garage')
   assert.deepEqual(garage.active, menu.active)
+  assert.equal(garage.decodes, menu.decodes)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

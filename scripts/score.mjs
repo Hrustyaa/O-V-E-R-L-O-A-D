@@ -20,7 +20,8 @@ function score(name, beat, bars, arrange) {
   }
   for (let bar = 0; bar < bars; bar++) arrange(note, bar * 4, bar)
   for (let i = 0; i < pcm.length; i++)
-    pcm[i] = 0.83 * Math.tanh(pcm[i]) * Math.min(1, i / 128, (pcm.length - i) / 128)
+    pcm[i] =
+      (name === 'combat' ? 0.62 : 0.83) * Math.tanh(pcm[i]) * Math.min(1, i / 128, (pcm.length - i) / 128)
   execFileSync(
     'ffmpeg',
     [
@@ -108,8 +109,8 @@ score('combat', 0.5, 16, (note, b, bar) => {
       0.29,
       -0.1,
       (t) =>
-        0.34 * noise() * Math.exp(-16 * t) +
-        0.38 * sin(176 * t - 0.35 * Math.exp(-90 * t)) * Math.exp(-25 * t),
+        0.24 * noise() * Math.min(1, t * 450) * Math.exp(-19 * t) +
+        0.38 * Math.min(1, t * 850) * sin(176 * t - 0.35 * Math.exp(-90 * t)) * Math.exp(-25 * t),
     )
   let last = 0
   for (let j = 0; j < 16; j++)
@@ -117,7 +118,7 @@ score('combat', 0.5, 16, (note, b, bar) => {
       const n = noise(),
         x = n - last
       last = n
-      return (j % 4 === 2 ? 0.105 : 0.05) * x * Math.exp(-(j % 4 === 2 ? 22 : 72) * t)
+      return (j % 4 === 2 ? 0.072 : 0.031) * Math.min(1, t * 600) * x * Math.exp(-(j % 4 === 2 ? 22 : 72) * t)
     })
   if (bar >= 4 && bar < 14) bell(note, b + 0.5, f * [8, 12, 9, 6][bar % 4], 0.145)
   if (bar % 4 === 0) note(b, 1.9, 0.32, (t) => 0.19 * noise() * Math.exp(-3 * t))
