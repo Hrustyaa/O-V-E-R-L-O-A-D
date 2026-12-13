@@ -81,7 +81,9 @@ export class Pilot {
       delta = add(delta, mul(rot(enemy.body.rotation(), X), me.index % 2 ? 2 : -2))
     // Preserve a clean run-up. After the first exchange, alternate the approach
     // on each disengagement, closing the offset before the point of contact.
-    if (!holding && (engaged || light || bare || wedge) && !flying) {
+    // A wedge already underneath a rival should keep pushing in line.
+    const pushing = wedge && range < 4
+    if (!holding && !pushing && (engaged || light || bare) && !flying) {
       const offset = bare ? 0.72 : light ? 1.8 : wedge ? 0.95 : ram ? 0 : 0.86
       const side = tool?.type === 'horizontal' ? -(tool.spec.direction ?? 1) : this.flank
       const cross = clamp((range - 2.1) / 2) * clamp((10 - range) / 3)
@@ -89,7 +91,7 @@ export class Pilot {
       if (tool && range < 4.2) delta = add(delta, mul(right, -clamp(tool.local.x, -0.85, 0.85)))
     }
     if (holding) delta = mul(unit(goal), 10)
-    const edge = Math.max(Math.abs(p.x), Math.abs(p.z)) > 10.1
+    const edge = Math.max(Math.abs(p.x), Math.abs(p.z)) > (pushing ? 11.9 : 10.1)
     const outward = dot(unit(p), b.linvel())
     if (edge && (outward > 2 || Math.max(Math.abs(p.x), Math.abs(p.z)) > 11.9)) delta = mul(p, -1)
     for (const h of this.arena.objects) {
