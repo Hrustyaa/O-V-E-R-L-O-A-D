@@ -8,7 +8,7 @@ import { supply } from './power'
 import { traction, flight } from './drive'
 import { Pilot } from './ai'
 import { Damage } from './damage'
-import { angle, dt, finite, length, mul, rot, v, Y } from './math'
+import { angle, dt, finite, length, mul, rot, sub, v, Y, type V } from './math'
 
 let loading: Promise<void> | undefined
 export function initPhysics() {
@@ -26,6 +26,7 @@ export class Simulation {
   winner = -1
   clamps = 0
   private disposed = false
+  private lastPositions: V[] = []
   constructor(public config: MatchConfig) {
     const world = (this.world = new R.World(v(0, -9.81)))
     world.timestep = dt
@@ -53,8 +54,12 @@ export class Simulation {
   private rules() {
     for (const b of this.robots) {
       if (b.out) continue
-      const p = b.body.translation(),
-        speed = length(b.body.linvel())
+      const p = b.body.translation()
+      // CCD may clamp travel to zero while retaining velocity against a wall.
+      // A pinned chassis neither travels nor earns movement points in that case.
+      const previous = this.lastPositions[b.index]
+      const speed = Math.min(length(b.body.linvel()), previous ? length(sub(p, previous)) / dt : Infinity)
+      this.lastPositions[b.index] = p
       const trying = Math.abs(b.input.drive) + Math.abs(b.input.turn) + Math.abs(b.input.lift) > 0.1
       const held = this.robots.some((other) => other.nodes.some((n) => n.grip?.target === b.body))
       const disabled = b.energy <= 0 || (!b.activeDrive && speed < 0.25)

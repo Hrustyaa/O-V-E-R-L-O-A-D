@@ -1,0 +1,109 @@
+{
+  "samples": [
+    {
+      "name": "t72",
+      "mode": "play",
+      "tick": 72,
+      "detached": 0,
+      "dents": 1,
+      "impactTick": 71,
+      "impulse": 2412.397395833333,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t155",
+      "mode": "play",
+      "tick": 155,
+      "detached": 0,
+      "dents": 1,
+      "impactTick": 71,
+      "impulse": 2412.397395833333,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t300",
+      "mode": "play",
+      "tick": 300,
+      "detached": 0,
+      "dents": 2,
+      "impactTick": 286,
+      "impulse": 599.1736979166667,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t595",
+      "mode": "play",
+      "tick": 595,
+      "detached": 1,
+      "dents": 5,
+      "impactTick": 550,
+      "impulse": 498.09707031249997,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t780",
+      "mode": "play",
+      "tick": 780,
+      "detached": 1,
+      "dents": 6,
+      "impactTick": 749,
+      "impulse": 97.03758951822917,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "damage",
+      "mode": "play",
+      "tick": 808,
+      "detached": 1,
+      "dents": 6,
+      "impactTick": 749,
+      "impulse": 97.03758951822917,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "result",
+      "mode": "finish",
+      "tick": 810,
+      "detached": 1,
+      "dents": 6,
+      "impactTick": 749,
+      "impulse": 97.03758951822917,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "kill",
+      "mode": "replay",
+      "tick": 567.2500000000005,
+      "detached": 0,
+      "dents": 5,
+      "impactTick": 550,
+      "impulse": 498.09707031249997,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    }
+  ],
+  "errors": []
+}

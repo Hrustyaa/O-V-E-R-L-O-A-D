@@ -1,8 +1,8 @@
 import { idle } from '../shared'
 import type { Arena } from './arena'
 import type { Robot } from './assembly'
-import { add, bound, clamp, dot, F, length, mul, rot, seeded, sub, unit, v, X } from './math'
-import { grippers, rotors, thrusters } from './shapes'
+import { add, bound, clamp, dot, F, length, mul, rot, seeded, sub, unit, v, X, Y } from './math'
+import { grippers, rotors, thrusters, wheels } from './shapes'
 
 export class Pilot {
   private random
@@ -48,7 +48,11 @@ export class Pilot {
     const velocity = length(b.linvel()),
       yaw = b.angvel().y
     const tools = me.nodes.filter((n) => n.live && n.efficiency > 0.05)
-    const flying = tools.some((n) => thrusters.has(n.type)) && !tools.some((n) => n.def.cat === 'wheel')
+    const lift = tools.some((n) => thrusters.has(n.type))
+    const flying = lift && !tools.some((n) => wheels.has(n.type))
+    // A hybrid lying on its side cannot steer on wheels. Try the same lift
+    // and auto-trim commands available to a player, then settle on the deck.
+    const recover = lift && !flying && rot(b.rotation(), Y).y < 0.8 && me.energy > 0
     const spinner = tools.some((n) => rotors.has(n.type))
     const grip = tools.some((n) => grippers.has(n.type))
     const holding = tools.some((n) => n.grip)
@@ -75,7 +79,17 @@ export class Pilot {
     let drive = clamp(1 - Math.abs(err) * 0.63, 0, 1)
     if (Math.abs(err) > 0.6) drive *= 0.34
     if (range < 2.4 && spinner) drive *= 0.61
-    if (velocity < 0.52 && this.last.drive > 0.3 && !holding) this.stuck += cadence
+    // On ice two nose-to-nose machines can slide together, neither closing
+    // nor steering clear. Back out of that push as well as a stationary jam.
+    const locked =
+      range < 3.5 &&
+      velocity < 1.7 &&
+      this.last.drive > 0.5 &&
+      Math.abs(err) < 0.4 &&
+      dot(direction, rot(enemy.body.rotation(), F)) < -0.6 &&
+      length(sub(b.linvel(), enemy.body.linvel())) < 0.45
+    const blocked = velocity < 0.52 && this.last.drive > 0.3
+    if (!holding && (blocked || locked)) this.stuck += cadence
     else this.stuck = 0
     // At close range two pilots can follow the same turning circle forever.
     // Reuse the existing reverse manoeuvre if neither is lining up a strike.
@@ -83,7 +97,7 @@ export class Pilot {
       this.circling += cadence
     else this.circling = 0
     if (this.stuck > 52 || this.circling > 150) {
-      this.reverse = tick + 40
+      this.reverse = tick + (locked && velocity > 0.52 ? 68 : 40)
       this.stuck = 0
       this.circling = 0
     }
@@ -94,8 +108,8 @@ export class Pilot {
     const ready = (spinner ? range < 8 : range < (grip ? 2.65 : 3.4)) && me.heat < 109
     return (this.last = {
       ...idle(),
-      turn,
-      drive,
+      turn: recover ? 0 : turn,
+      drive: recover ? 0 : drive,
       primary: ready || holding,
       secondary: range < 5,
       third: range < 4,
@@ -103,7 +117,11 @@ export class Pilot {
         ? me.energy < me.capacity * 0.09
           ? -1
           : bound((Math.min(5.5, goal.y + (range > 5 ? 0.9 : 0.16)) - p.y) * 1.8 - b.linvel().y * 0.32)
-        : 0,
+        : recover
+          ? 0.12
+          : me.hover
+            ? -1
+            : 0,
       brake: !holding && Math.abs(err) > 1.26 && velocity > 5.8,
       boost: Math.abs(err) < 0.09 && range > 5 && range < 8 && me.heat < 96,
     })
