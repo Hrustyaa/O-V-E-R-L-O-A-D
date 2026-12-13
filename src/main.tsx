@@ -1,3 +1,4 @@
+import { watchRelease } from './pwa'
 import { presets } from './content'
 import { diagnostics } from './diagnostics'
 import { createRoot } from 'react-dom/client'
@@ -52,18 +53,8 @@ async function boot() {
   diagnostics(game)
   game.onError = failed
   createRoot(root).render(<App game={game} />)
-  if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker
-      .register('./sw.js')
-      .then((reg) => {
-        const offer = () => {
-          if (reg.waiting && navigator.serviceWorker.controller)
-            window.dispatchEvent(new CustomEvent('cacheReady', { detail: reg.waiting }))
-        }
-        reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', offer))
-        setTimeout(offer, 1500)
-      })
-      .catch((e) => console.warn('Offline cache unavailable', e))
+  if (import.meta.env.PROD && location.protocol !== 'file:') {
+    watchRelease().catch((error) => console.warn('Offline cache unavailable', error))
   }
 }
 boot().catch(failed)

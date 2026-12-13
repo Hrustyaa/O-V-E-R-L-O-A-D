@@ -91,27 +91,33 @@ try {
       await btn(p, 'RU').click()
       await p.addInitScript(() => {
         const control = navigator.serviceWorker
-        window.activation = false
+        // The cache-first migration replaces the entire document on activation.
         control.addEventListener('controllerchange', () => {
-          window.activation = true
+          sessionStorage.setItem('qa-activated', '1')
         })
       })
       build = root
       await p.reload()
       await p.locator('.main-action').waitFor()
-      await p.waitForFunction((before) => document.scripts[0].src !== before, start[0])
+      await p.waitForFunction((before) => document.scripts[0].src !== before, start[0], { timeout: 30000 })
       const active =
         'overload:' +
         base +
         '|' +
-        /const cacheName=prefix\+'([^']+)'/.exec(await readFile(root + '/sw.js', 'utf8'))[1]
+        /name="overload-build" content="([a-f0-9]+)"/.exec(await readFile(root + '/index.html', 'utf8'))[1]
       console.log(
         'online update',
-        await p.evaluate(async () => [document.scripts[0].src, await caches.keys(), window.activation]),
+        await p.evaluate(async () => [
+          document.scripts[0].src,
+          await caches.keys(),
+          sessionStorage.getItem('qa-activated'),
+        ]),
         active,
       )
       await p.waitForFunction(
-        () => window.activation && navigator.serviceWorker.controller?.state === 'activated',
+        () =>
+          sessionStorage.getItem('qa-activated') === '1' &&
+          navigator.serviceWorker.controller?.state === 'activated',
       )
       assert.ok((await p.evaluate(() => caches.keys())).includes(active))
       console.log('controlled', await p.evaluate(async () => [document.scripts[0].src, await caches.keys()]))
