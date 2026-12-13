@@ -1,6 +1,6 @@
 // Production preview at 4173. Each test uses a fresh incognito context. No profile imports.
 import { chromium } from 'playwright'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const phase = process.argv[2] || 'A1'
 const dir = 'release/polish/' + phase + '/'
@@ -315,8 +315,62 @@ async function A5() {
   await until(p, 8)
   await p.close()
 }
+async function A6() {
+  const measurements = JSON.parse(await readFile('docs/polish/lab/measurements.json', 'utf8'))
+  for (const pair of [
+    ['mass-center', 'mass-offset'],
+    ['shield-panel', 'shield-armor'],
+  ]) {
+    const p = await fresh()
+    await click(p, 'Гараж')
+    for (const id of pair) {
+      const file = 'docs/polish/lab/' + id + '.json'
+      const { name } = JSON.parse(await readFile(file, 'utf8'))
+      const expected = measurements.find((m) => m.name === name)
+      await p.locator('.ovw-head nav button').filter({ hasText: 'Чертежи' }).click()
+      await p.locator('input[type=file]').first().setInputFiles(file)
+      await p.waitForFunction((n) => document.querySelector('#ovw-name')?.value === n, name)
+      await p.locator('.ovw-right .ovw-action').first().click()
+      await p.locator('.ovw[aria-busy="false"]').waitFor()
+      await click(p, 'Испытать')
+      await p.locator('.lab').waitFor()
+      await p.keyboard.press('v')
+      await p.keyboard.press('Escape')
+      await p.locator('.pause.partial').waitFor()
+      const step = async (to) => {
+        const start = (await stats(p)).tick
+        assert.ok(start < to)
+        for (let n = start; n < to; n++) await p.keyboard.press('Period')
+        assert.equal((await stats(p)).tick, to)
+      }
+      await step(120)
+      await p.keyboard.down('w')
+      await step(180)
+      await shot(p, id + '-180')
+      await step(192)
+      await p.keyboard.up('w')
+      await shot(p, id + '-192')
+      await p.keyboard.press('Escape')
+      await shot(p, id, 40)
+      if (id === pair[1]) assert.ok((await p.locator('.lab-runs').innerText()).includes('Δ'))
+      const saved = p.waitForEvent('download')
+      await click(p, 'CSV')
+      const output = dir + id + '.csv'
+      await (await saved).saveAs(output)
+      const csv = (await readFile(output, 'utf8')).trim().split('\n')
+      for (const tick of [180, 192]) {
+        const row = csv.find((v) => v.startsWith((tick / 60).toFixed(3) + ','))
+        log(id + '-' + tick, row)
+        assert.equal(row, expected['csvAt' + tick].map((x) => x.toFixed(3)).join(','))
+      }
+      await p.keyboard.press('Escape')
+      await click(p, 'Гараж')
+    }
+    await p.close()
+  }
+}
 try {
-  const run = { A1, A2, profile, A3, A4, A5 }[phase]
+  const run = { A1, A2, profile, A3, A4, A5, A6 }[phase]
   assert.ok(run)
   await run()
   assert.deepEqual(errors, [])

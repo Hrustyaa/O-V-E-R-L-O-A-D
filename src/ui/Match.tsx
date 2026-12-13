@@ -68,22 +68,31 @@ export function DamageMap({ record }: { record: Recording }) {
 }
 function Graphs({ a, b, index }: { a: ReplayFrame[]; b?: ReplayFrame[]; index: number }) {
   const labels = ['m/s', 'RPM', 'kJ', '°C', 'N·s']
-  const points = a.slice(-120).map((f) => sample(f, index)),
-    other =
-      b
-        ?.slice(0, Math.min(a.length, b.length))
-        .slice(-120)
-        .map((f) => sample(f)) ?? []
+  // Align recorded time, since a detach inserts an extra key in just one run.
+  const end = a.at(-1)?.tick ?? 0,
+    start = Math.max(0, end - 720)
+  const points = a
+    .slice(-121)
+    .filter((f) => f.tick >= start)
+    .map((f) => sample(f, index))
+  const other = b?.filter((f) => f.tick >= start && f.tick <= end).map((f) => sample(f)) ?? []
+  const last = points.at(-1),
+    ref = other.at(-1)
   return (
     <div className="graphs">
       {labels.map((l, i) => {
         const chart = (p: number[][]) =>
-          p.map((v, j) => [(j / 119) * 160, 27 - (v[i + 1] * 25) / max].join(',')).join(' ')
+          p.map((v) => [((v[0] * 60 - start) / 720) * 160, 27 - (v[i + 1] * 25) / max].join(',')).join(' ')
         const max = Math.max(0.01, ...[...points, ...other].map((p) => p[i + 1]))
         return (
           <div key={l}>
             <div>
-              {l} <b>{points.at(-1)?.[i + 1].toFixed(1)}</b>
+              {l} <b>{last?.[i + 1].toFixed(1)}</b>
+              {b && (
+                <span>
+                  Δ {last && ref && last[0] === ref[0] ? (last[i + 1] - ref[i + 1]).toFixed(2) : '—'}
+                </span>
+              )}
             </div>
             <svg viewBox="0 0 160 29">
               <polyline points={chart(points)} stroke="#87e8ff" fill="none" strokeWidth="1.8" />
@@ -288,7 +297,15 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
           </div>
           {charts && (
             <div className="glass">
-              {compare && <small className="orange">B · {compare.config.robots[0].name}</small>}
+              {compare && (
+                <div className="lab-runs">
+                  <span>A · {bp.name}</span>
+                  <span>B · {compare.config.robots[0].name}</span>
+                  <small>
+                    Δ A − B · {((allFrames.at(-1)?.tick ?? 0) / 60).toFixed(2)} {t('с', 's')}
+                  </small>
+                </div>
+              )}
               <Graphs a={allFrames} b={compare?.frames} index={player} />
             </div>
           )}

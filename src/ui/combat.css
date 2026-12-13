@@ -101,3 +101,26 @@
     animation: none;
   }
 }
+.match .lab-runs {
+  display: grid;
+  font: 500 clamp(11px, 1.55vh, 17px) var(--mono);
+  line-height: 1.4;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+.match .lab-runs span:nth-child(2) {
+  color: #ff9156;
+}
+.match .lab-runs small {
+  color: var(--ink);
+  margin-bottom: 0.3em;
+}
+.match .lab .graphs span {
+  color: var(--cyan);
+  font: 500 0.85em var(--mono);
+}
+.match .lab .glass {
+  max-height: 56vh;
+  overflow: auto;
+  pointer-events: auto;
+}
