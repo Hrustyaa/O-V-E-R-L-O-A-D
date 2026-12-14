@@ -193,6 +193,12 @@
 .match .combat-alert {
   max-width: min(33vw, 450px);
 }
+.match .vitals .combat-alert {
+  bottom: calc(100% + 0.55em);
+  left: -3px;
+  width: max-content;
+  pointer-events: none;
+}
 .match .combat-alert small {
   color: #c3e5f4;
   font: 500 clamp(13px, 1.08vw, 19px)/1.18 var(--body);

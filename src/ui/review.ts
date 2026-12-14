@@ -23,6 +23,7 @@ export function analyzeStrike(record: Recording, index?: number, id?: string) {
       const spec = specs[event.robot]?.get(event.part)
       if (!spec || !parts[spec.type] || !Number.isFinite(event.impulse)) continue
       const lost = event.kind === 'detach'
+      if (lost && !frame.robots[event.robot]?.parts.some((p) => p.id === event.part && p.detached)) continue
       const contact = event.kind === 'impact' || event.kind === 'contact'
       if (!lost && !contact && (!id || event.damage <= 0)) continue
       const priority = lost ? (keyModules.includes(parts[spec.type].cat) ? 3 : 2) : contact ? 1 : 0
@@ -62,6 +63,21 @@ export function analyzeStrike(record: Recording, index?: number, id?: string) {
     ['contact', 'impact', 'crush', 'wear'].includes(source.kind)
       ? source
       : undefined
+  const simultaneous = Array.from(
+    new Set(
+      frame.events
+        .filter(
+          (e) =>
+            e.tick === event.tick &&
+            e.robot === i &&
+            e.kind === 'detach' &&
+            e.part !== event.part &&
+            specs[i].has(e.part) &&
+            frame.robots[i].parts.some((p) => p.id === e.part && p.detached),
+        )
+        .map((e) => e.part),
+    ),
+  )
   const links = after?.links
     .map((link) => {
       const old = before?.links.find((x) => x.id === link.id)?.health
@@ -69,7 +85,7 @@ export function analyzeStrike(record: Recording, index?: number, id?: string) {
     })
     .sort((a, b) => b.drop - a.drop)
   const link = links?.[0]
-  return { event, contact, before, after, link, lost, spec, def: parts[spec.type] }
+  return { event, contact, before, after, link, lost, simultaneous, spec, def: parts[spec.type] }
 }
 export type Analysis = NonNullable<ReturnType<typeof analyzeStrike>>
 export function explain(info: Analysis, lang: Lang) {
@@ -78,16 +94,20 @@ export function explain(info: Analysis, lang: Lang) {
   const rolling = ['wheel', 'track', 'motor', 'thrust'].includes(def.cat)
   const mechanism = def.cat === 'rotor' || def.cat === 'weapon'
   const finding = lost
-    ? after && after.state.hp > 0
+    ? after?.state.hp === 1
       ? t('Связь с ядром потеряна. Оболочка уцелела.', 'Path to core lost. Shell survived.')
-      : t('Модуль отделился от корпуса.', 'Module separated from chassis.')
-    : info.event.kind === 'heat'
-      ? t('Повреждение от нагрева.', 'Thermal damage.')
-      : after?.state.hp === 0
-        ? t('Оболочка разрушена.', 'Shell destroyed.')
-        : info.event.damage > 0
-          ? t('Оболочка повреждена.', 'Shell damaged.')
-          : t('Контакт без записанного урона оболочке.', 'No shell damage recorded for this contact.')
+      : after && after.state.hp > 0
+        ? t('Связь с ядром потеряна. Оболочка повреждена.', 'Path to core lost. Shell damaged.')
+        : t('Модуль отделился от корпуса.', 'Module separated from chassis.')
+    : info.link?.health === 0 && info.link.drop > 0 && after?.state.hp === 1
+      ? t('Крепление разрушено. Оболочка цела.', 'Mount broken. Shell intact.')
+      : info.event.kind === 'heat'
+        ? t('Повреждение от нагрева.', 'Thermal damage.')
+        : after?.state.hp === 0
+          ? t('Оболочка разрушена.', 'Shell destroyed.')
+          : info.event.damage > 0
+            ? t('Оболочка повреждена.', 'Shell damaged.')
+            : t('Контакт без записанного урона оболочке.', 'No shell damage recorded for this contact.')
   const advice = lost
     ? t('Проверьте второй путь крепления к ядру.', 'Check for a second mounting path to the core.')
     : rolling

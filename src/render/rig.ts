@@ -15,9 +15,17 @@ import { machinePart, sides, bearing, paintFor } from './machines'
 import { Materials } from './materials'
 import { interpolate } from './foundry'
 import { TrackMotion } from './track'
+import {
+  inspectionGain,
+  inspectionProfile,
+  refineContacts,
+  surfaceDents,
+  type Inspection,
+} from './inspection'
+import { mobile, wheels } from '../sim/shapes'
 
 export interface GarageOptions {
-  diagnostics?: ReadonlyMap<string, T.Material>
+  inspection?: Inspection
   catalog?: boolean
   mounts?: { p: V; axis: V; active: boolean }[]
   selected?: string[]
@@ -57,53 +65,69 @@ const tmp = new T.Vector3(),
   direction = new T.Vector3(),
   offset = new T.Vector3()
 
-// The pristine positions and colours are retained so seeking a replay backward
-// rebuilds the exact geometry at that tick without accumulating rounding drift.
-export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number) {
-  const { position, color, normal } = geometry.attributes
+// Only deform positions and normals. UV, paint, finish and markings follow the
+// surface unchanged, including on free debris and when seeking a replay.
+export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number, gain?: number) {
+  const { position, normal } = geometry.attributes
   const orig = geometry.userData
   if (!orig.pos) {
     orig.pos = position.array.slice()
-    orig.col = color?.array.slice()
     orig.norm = normal?.array.slice()
   }
   position.array.set(orig.pos)
-  color?.array.set(orig.col)
   normal?.array.set(orig.norm)
+  const limit = scale * 0.36 * (gain ?? 1)
   for (const { p, n, depth, radius } of dents) {
     impact.fromArray(p)
     direction.fromArray(n).normalize()
     const r = Math.max(0.08, radius),
       r2 = r * r
     for (let i = 0; i < position.count; i++) {
-      tmp.fromBufferAttribute(position, i).sub(impact)
+      if (gain) tmp.fromArray(orig.pos, i * 3)
+      else tmp.fromBufferAttribute(position, i)
+      tmp.sub(impact)
       const d2 = tmp.lengthSq()
       if (d2 >= r2) continue
-      const x = Math.sqrt(d2 / r2),
-        w = 1 - x * x * (3 - 2 * x)
-      const wrinkle = Math.sin(tmp.x * 54 + tmp.z * 72 + tmp.y * 37) * Math.sin(x * Math.PI) * 0.084
-      const dent = Math.min(depth, scale * 0.35) * (w + wrinkle)
-      tmp.fromBufferAttribute(position, i).addScaledVector(direction, dent)
-      offset.fromArray(orig.pos, i * 3)
-      tmp
-        .sub(offset)
-        .clampLength(0, scale * 0.36)
-        .add(offset)
-      position.setXYZ(i, tmp.x, tmp.y, tmp.z)
-      if (!color) continue // X-Ray creases use the same displacement as their panel.
-      const grey = 0.032 + 0.28 * Math.abs(Math.sin(tmp.z * 147 + tmp.x * 71))
-      const intensity = Math.min(1, (depth / 0.09) * w * 1.65)
-      for (let ch = 0; ch < 3; ch++) {
-        const j = i * 3 + ch
-        color.array[j] = color.array[j] * (1 - intensity) + grey * intensity
+      const x = Math.sqrt(d2 / r2)
+      let dent: number
+      if (gain) {
+        // Leave clearance to the far side of the footprint along the actual
+        // incoming normal, especially at the bevels of thin stacked panels.
+        const along = tmp.dot(direction)
+        const clearance = Math.sqrt(r2 - d2 + along * along) - along
+        dent = Math.min(depth * gain * inspectionProfile(x), 0.8 * clearance)
+      } else {
+        const wrinkle = Math.sin(tmp.x * 54 + tmp.z * 72 + tmp.y * 37) * Math.sin(x * Math.PI) * 0.084
+        dent = Math.min(depth, scale * 0.35) * (1 - x * x * (3 - 2 * x) + wrinkle)
       }
+      offset.fromArray(orig.pos, i * 3)
+      tmp.fromBufferAttribute(position, i).sub(offset)
+      if (gain && dent > 0) {
+        // Combine overlapping creases without driving a thin skin through
+        // the layer below it. Orthogonal components remain independent.
+        const pressed = tmp.dot(direction)
+        if (pressed > 0) dent = Math.hypot(pressed, dent) - pressed
+      }
+      tmp.addScaledVector(direction, dent).clampLength(0, limit).add(offset)
+      position.setXYZ(i, tmp.x, tmp.y, tmp.z)
     }
   }
   position.needsUpdate = true
-  if (color) color.needsUpdate = true
   if (normal) {
-    if (dents.length) geometry.computeVertexNormals()
-    else normal.needsUpdate = true
+    if (dents.length) {
+      geometry.computeVertexNormals()
+      // Preserve authored smooth shading on undamaged fittings.
+      if (gain)
+        for (let i = 0; i < normal.count; i++) {
+          const j = i * 3
+          if (
+            position.getX(i) === orig.pos[j] &&
+            position.getY(i) === orig.pos[j + 1] &&
+            position.getZ(i) === orig.pos[j + 2]
+          )
+            normal.setXYZ(i, orig.norm[j], orig.norm[j + 1], orig.norm[j + 2])
+        }
+    } else normal.needsUpdate = true
   }
   geometry.computeBoundingSphere()
   geometry.computeBoundingBox()
@@ -177,6 +201,20 @@ class Piece {
       this.mount.quaternion.copy(this.root.quaternion)
     }
   }
+  // Only called for a fresh inspection piece, never during a live frame.
+  inspect(isolated: boolean) {
+    const wear = this.data.wear
+    if (!wear) return
+    this.dents = wear.dents
+    for (const mesh of this.meshes) {
+      const g = mesh.geometry
+      const hits = surfaceDents(mesh, wear.dents)
+      if (!hits.length) continue
+      refineContacts(g, hits, isolated)
+      const def = parts[this.data.type]
+      indent(g, hits, Math.min(...def.size), inspectionGain(def.material))
+    }
+  }
   // Keep manufactured seams stable through deformations and reverse replay.
   // Rebuilding EdgesGeometry hashes every triangle, even for a single local dent.
   prepareContour() {
@@ -205,19 +243,12 @@ class Piece {
     this.root.add(line)
     this.contour = line
   }
-  private surface(
-    wear: Wear | undefined,
-    xray: boolean,
-    selected: boolean,
-    hot: boolean,
-    ghost?: boolean,
-    garage = false,
-  ) {
+  private surface(wear: Wear | undefined, xray: boolean, selected: boolean, hot: boolean, ghost?: boolean) {
     const m = this.mats
     if (ghost !== undefined) return ghost ? m.error : m.ghost
-    if (garage && wear?.detached) return m.error
+    if (wear?.detached) return m.base
     const failed = wear && (wear.hp < 0.15 || wear.function <= 0)
-    if (xray && !wear?.detached) {
+    if (xray) {
       if (selected) return m.xraySelection
       if (failed) return m.xrayFault
       switch (parts[this.data.type].cat) {
@@ -238,8 +269,8 @@ class Piece {
           return m.xrayTool
       }
     }
-    if (selected && !wear?.detached) return m.selected
-    return failed ? m.worn : hot ? m.hot : m.base
+    if (selected) return m.selected
+    return hot ? m.hot : m.base
   }
   skin(
     wear: Wear | undefined,
@@ -247,19 +278,13 @@ class Piece {
     selected: boolean,
     hot = false,
     ghost?: boolean,
-    garage = false,
     angle = 0,
     diagnostic?: T.Material,
   ) {
     const { size } = parts[this.data.type]
     const m = this.mats
     this.detached = !!wear?.detached
-    if (diagnostic instanceof T.MeshStandardMaterial && !diagnostic.map) {
-      diagnostic.map = diagnostic.emissiveMap = m.base.map
-      diagnostic.normalMap = m.base.normalMap
-      diagnostic.normalScale.copy(m.base.normalScale)
-    }
-    const mat = diagnostic ?? this.surface(wear, xray, selected, hot, ghost, garage)
+    const mat = diagnostic ?? this.surface(wear, xray, selected, hot, ghost)
     const dents = wear?.dents ?? pristine
     const changed = !sameDents(this.dents, dents)
     for (const mesh of this.meshes) {
@@ -338,7 +363,9 @@ export class Rig {
         value.dispose()
         map.delete(key)
       }
+    const inspection = this.garage.inspection
     for (const p of list) {
+      const refine = inspection && p.wear?.dents.length && !this.garage.hidden?.includes(p.id)
       const k = [
         p.type,
         p.color || this.bp.color,
@@ -346,16 +373,40 @@ export class Rig {
         p.decal,
         p.p[2] < 0 && parts[p.type].cat === 'armor',
         detail,
+        refine ? (list.length === 1 ? 'part' : 'assembly') : '',
       ].join('.')
       let obj = map.get(p.id)
-      if (!obj || obj.key !== k) {
+      if (
+        !obj ||
+        obj.key !== k ||
+        (refine && !sameDents(obj.data.wear?.dents ?? pristine, p.wear?.dents ?? pristine))
+      ) {
         obj?.dispose()
         obj = new Piece(k, p, this.bp.color, this.mats, detail, this.animated)
+        if (refine) obj.inspect(list.length === 1)
         map.set(p.id, obj)
         this.root.add(obj.root)
         if (obj.mount && map === this.pieces) this.root.add(obj.mount)
       }
       obj.edit(p)
+      // Compare the actual offset of bent fixed mounts in chassis coordinates.
+      // The bench centres loose fragments and ignores drive/suspension motion.
+      if (
+        inspection &&
+        list.length > 1 &&
+        p.wear?.dents.length &&
+        !p.wear.detached &&
+        !mobile.has(p.type) &&
+        !wheels.has(p.type)
+      ) {
+        const { frame } = inspection
+        const saved = frame.parts.find((part) => part.id === p.id)
+        if (saved)
+          obj.root.position
+            .fromArray(saved.p)
+            .sub(tmp.fromArray(frame.p))
+            .applyQuaternion(localQ.fromArray(frame.q).invert())
+      }
     }
   }
   rebuild(bp: RobotBlueprint, options: GarageOptions, detail = true) {
@@ -408,9 +459,8 @@ export class Rig {
         !!this.garage.selected?.includes(id),
         false,
         undefined,
-        true,
         0,
-        this.garage.diagnostics?.get(id),
+        this.garage.inspection ? this.mats.base : undefined,
       )
       if (id === 'pack' && this.bp.id === 'box' && (this.garage.opening ?? 0) > 0.32)
         obj.meshes[0].material = this.mats.hot
@@ -473,7 +523,7 @@ export class Rig {
           .rotateY(y * H)
           .rotateZ(z * H)
       }
-      piece.skin(p, xray, p.id === selected, p.temp > 88, undefined, false, p.angle)
+      piece.skin(p, xray, p.id === selected, p.temp > 88, undefined, p.angle)
       if (p.jaws) {
         // The visual pivots are local to a virtual base. Convert both independent
         // world-space joint poses, including free fragments, back to that frame.

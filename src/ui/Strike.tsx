@@ -37,6 +37,11 @@ export function Strike({ info, advice = false }: { info: Analysis; advice?: bool
       )}
       {(!before || !after) && <span>{t('— нет замера', '— no reading')}</span>}
       <p>{note.finding}</p>
+      {info.simultaneous.length > 0 && (
+        <span>
+          {t('Также отделились', 'Also detached')} · {info.simultaneous.join(', ')}
+        </span>
+      )}
       {advice && <span>{note.advice}</span>}
     </div>
   )

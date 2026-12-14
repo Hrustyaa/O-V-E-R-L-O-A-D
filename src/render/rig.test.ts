@@ -6,6 +6,8 @@ import { idle, type RobotBlueprint } from '../shared'
 import { initPhysics, Simulation } from '../sim'
 import type { Materials } from './materials'
 import { Rig } from './rig'
+import { compareDamage, damageView } from '../ui/damageData'
+import { inspectionAngle, inspectionGain, refineContacts, surfaceDents } from './inspection'
 
 beforeAll(initPhysics)
 const owned: { dispose(): void }[] = []
@@ -188,6 +190,8 @@ describe('animated machine rig', () => {
     const before = bot.frame()
     rig.update(before, undefined, 1, true)
     expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.xrayFault)
+    bot.map.get('P06')!.state.hp = 0.01
+    bot.map.get('P06')!.state.temp = 102
     for (const edge of bot.links) if (lost.includes(edge.a) || lost.includes(edge.b)) edge.health = 0
     bot.fracture()
     const after = bot.frame()
@@ -202,7 +206,7 @@ describe('animated machine rig', () => {
       expect(rig.pieces.get('P15')!.mount?.visible).toBe(false)
     }
     expect(rig.pieces.get('P04')!.meshes[0].material).toBe(mats.hot)
-    expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.worn)
+    expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.base)
     rig.update(before, after, 0.5, true)
     expect(rig.pieces.get('P15')!.mount?.visible).toBe(true)
     expect(rig.pieces.get('P15')!.mount?.material).toBe(mats.xrayTool)
@@ -252,4 +256,135 @@ it('preserves the opening condition across repeated replay history trims without
   expect(rec.record.frames[0].tick).toBe(240 * 6)
   expect(seek(rec.record, 0).frame).toBe(rec.record.frames[0])
   expect(rec.record.frames.length).toBeLessThanOrEqual(3600)
+})
+
+describe('damage inspection', () => {
+  function duel(a: number, b: number, player: number) {
+    const robots = [presets[a], presets[b]]
+    const sim = own(
+      new Simulation({ id: 'review', arena: 0, seed: 61, difficulty: 1, robots, mode: 'duel', duration: 6 }),
+    )
+    const rec = new Recorder(sim.config, player)
+    rec.take(sim.frame())
+    while (!sim.done) {
+      const cmd = sim.tick < 120 ? idle() : { ...idle(), drive: 1, primary: true, boost: true }
+      sim.step([cmd, cmd])
+      rec.take(sim.frame())
+    }
+    return compareDamage(rec.record)
+  }
+
+  it.each([
+    [2, 3, 1, 'P12', 0.02],
+    [3, 0, 1, 'P12', 0.052],
+    [9, 10, 1, 'P13', 0.089],
+  ] as const)('resolves local dents with original paint in duel %i vs %i', (a, b, player, id, minimum) => {
+    const pair = duel(a, b, player)
+    const before = damageView(pair.before, id).model
+    const after = damageView(pair.after, id).model
+    const state = pair.after.readings.get(id)!.state
+    const saved = structuredClone(state)
+    const mats = materials()
+    const rig = own(new Rig(before, mats, true))
+    const angle = inspectionAngle(after.parts[0])!
+    const mesh = () => rig.pieces.get(id)!.meshes[0]
+    rig.rebuild(before, { inspection: { frame: pair.before.frame, angle } })
+    const hits = surfaceDents(mesh(), state.dents)
+    const clean = mesh().geometry.attributes.position.array.slice()
+    expect(hits).toHaveLength(state.dents.length)
+    // Compare against independently subdivided original paint, including
+    // the new vertices between decals. Never trust a cached post-hit colour.
+    const expected = own(mesh().geometry.clone())
+    refineContacts(expected, hits, true)
+    const inspection = { frame: pair.after.frame, angle }
+    rig.rebuild(after, { inspection })
+    const g = mesh().geometry
+    const attrs = g.attributes
+    expect(mesh().material).toBe(mats.base)
+    for (const name of ['color', 'finish', 'uv']) {
+      const pristine = expected.attributes[name]
+      expect(attrs[name].count).toBe(pristine.count)
+      expect(attrs[name].array.every((v, i) => v === pristine.array[i])).toBe(true)
+    }
+    expect(attrs.position.count).toBeGreaterThan(clean.length / 3)
+    expect(attrs.position.count).toBeLessThan(clean.length / 3 + 7000)
+    expect(
+      Object.values(attrs).every((v) => v.count === attrs.position.count && v.array.every(Number.isFinite)),
+    ).toBe(true)
+    expect(g.index!.array.every((i) => i < attrs.position.count)).toBe(true)
+    const pos = new T.Vector3(),
+      rest = new T.Vector3()
+    let peak = 0,
+      outside = 0
+    for (let i = 0; i < attrs.position.count; i++) {
+      pos.fromBufferAttribute(attrs.position, i)
+      rest.fromArray(g.userData.pos, i * 3)
+      const d = pos.distanceTo(rest)
+      if (!d) continue
+      if (hits.every((h) => rest.distanceTo(new T.Vector3(...h.p)) > h.radius + 1e-6)) outside++
+      peak = Math.max(peak, d)
+    }
+    expect(outside).toBe(0)
+    const def = parts[after.parts[0].type]
+    const gain = inspectionGain(def.material)
+    expect(gain).toBeGreaterThanOrEqual(1.5)
+    expect(gain).toBeLessThanOrEqual(2)
+    expect(peak).toBeGreaterThan(minimum * gain * 0.9)
+    expect(peak).toBeLessThanOrEqual(Math.min(...def.size) * 0.36 * gain + 1e-6)
+    expect(Math.max(...state.dents.map((d) => d.depth))).toBeLessThanOrEqual(Math.min(...def.size) * 0.36)
+    const position = attrs.position as T.BufferAttribute
+    const version = position.version
+    rig.style(false)
+    rig.rebuild(after, { inspection })
+    expect(mesh().geometry).toBe(g)
+    expect(mesh().geometry.attributes.position).toBe(position)
+    expect(position.version).toBe(version)
+    rig.rebuild(before, { inspection: { frame: pair.before.frame, angle } })
+    expect(mesh().geometry.attributes.position.array).toEqual(clean)
+    expect(state).toEqual(saved)
+  })
+
+  it('keeps the outer sheet in focus when a proxy overlaps an internal layer', () => {
+    const g = own(new T.BufferGeometry())
+    g.setAttribute(
+      'position',
+      new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 0, 1, 0, -1, -1, 0.08, 1, -1, 0.08, 0, 1, 0.08], 3),
+    )
+    g.setIndex([0, 1, 2, 3, 4, 5])
+    const mesh = new T.Mesh(g, materials().base)
+    const hit = surfaceDents(mesh, [{ p: [0, 0, 0.01], n: [0, 0, -1], radius: 0.13, depth: 0.04 }])[0]
+    expect(hit.p[2]).toBeCloseTo(0.08)
+    expect(inspectionGain('rubber')).toBe(1)
+    expect(inspectionGain('carbon')).toBe(1)
+  })
+
+  it('retains real mount displacement, hides detached parts and invents no dents for numeric wear', () => {
+    const { after } = duel(9, 10, 1)
+    const mats = materials()
+    const rig = own(new Rig(after.model, mats, true))
+    const inspection = { frame: after.frame }
+    rig.rebuild(after.model, { inspection, hidden: after.hidden })
+    expect(after.hidden.length).toBeGreaterThan(0)
+    for (const id of after.hidden) expect(rig.pieces.get(id)!.root.visible).toBe(false)
+    const panel = rig.pieces.get('P13')!
+    const local = new T.Vector3(...after.readings.get('P13')!.state.p)
+      .sub(new T.Vector3(...after.frame.p))
+      .applyQuaternion(new T.Quaternion(...after.frame.q).invert())
+    expect(panel.root.position.distanceTo(local)).toBeLessThan(1e-6)
+    expect(local.distanceTo(new T.Vector3(...panel.data.p))).toBeGreaterThan(0.02)
+    const loose = damageView(after, after.hidden[0])
+    rig.rebuild(loose.model, { inspection, hidden: loose.hidden })
+    expect(rig.pieces.get(after.hidden[0])!.root.visible).toBe(true)
+    expect(rig.pieces.get(after.hidden[0])!.meshes[0].material).toBe(mats.base)
+    const pair = duel(1, 1, 0)
+    const id = 'P02'
+    expect(pair.after.readings.get(id)!.issue).toBe('link')
+    rig.rebuild(damageView(pair.before, id).model, { inspection: { frame: pair.before.frame } })
+    const original = rig.pieces.get(id)!.meshes[0].geometry
+    const xyz = original.attributes.position.array.slice()
+    rig.rebuild(damageView(pair.after, id).model, { inspection: { frame: pair.after.frame } })
+    const beam = rig.pieces.get(id)!.meshes[0]
+    expect(beam.material).toBe(mats.base)
+    expect(beam.geometry.attributes.position.array).toEqual(xyz)
+  })
 })

@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { MeshStandardMaterial } from 'three'
+import { captureInspection } from './inspectionCanvas'
+import { inspectionAngle, inspectionGain } from '../render/inspection'
 import { parts } from '../catalog'
 import { useGame, useText } from './Common'
-import { reading as pct, damagedLink, damageView, type DamagePair, type Diagnosis } from './damageData'
+import { reading as pct, damagedLink, damageView, type DamagePair } from './damageData'
 
 const colors = {
   shell: '#ffab30',
@@ -42,31 +43,14 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
     </button>
   )
   useLayoutEffect(() => {
-    const palette = new Map<Diagnosis, MeshStandardMaterial>()
+    const angle = inspectionAngle(spec)
+    let contact: ReturnType<typeof g.stage.inspectionPoint>
     const inspect = (key: Side, target?: HTMLCanvasElement | null) => {
       const view = pair[key]
       const { model, hidden } = damageView(view, id)
-      const diagnostics = new Map<string, MeshStandardMaterial>()
-      for (const p of model.parts) {
-        const issue = p.wear?.function === 0 ? 'failed' : view.readings.get(p.id)?.issue
-        if (!issue || hidden.includes(p.id)) continue
-        if (!palette.has(issue))
-          palette.set(
-            issue,
-            new MeshStandardMaterial({
-              vertexColors: true,
-              color: colors[issue],
-              emissive: colors[issue],
-              emissiveIntensity: issue === 'critical' || issue === 'failed' ? 0.19 : 0.12,
-              metalness: 0.42,
-              roughness: 0.58,
-            }),
-          )
-        diagnostics.set(p.id, palette.get(issue)!)
-      }
       g.stage.garage(model, {
         hidden,
-        diagnostics,
+        inspection: { frame: view.frame, angle },
         reset: !!target,
         centerX: target ? 0.5 : 0.68,
         catalog: true,
@@ -75,32 +59,14 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
       // Reuse Stage's real rig and lights. Copy each rendered view once, without
       // preserving WebGL buffers or introducing extra WebGL contexts.
       g.stage.draw(null, { quality: g.options.quality, paused: true })
-      const { width, height } = g.canvas
-      const crop = Math.min(width, Math.max(width * 0.51, height * 0.82))
-      const h = Math.min(height, Math.max(height * 0.72, crop * 0.72))
-      target.width = Math.min(1024, crop)
-      target.height = Math.round((target.width * h) / crop)
-      target
-        .getContext('2d')
-        ?.drawImage(
-          g.canvas,
-          (width - crop) / 2,
-          (height - h) / 2,
-          crop,
-          h,
-          0,
-          0,
-          target.width,
-          target.height,
-        )
+      if (key === 'before' && angle) contact = g.stage.inspectionPoint(angle.hit)
+      const mount = link && view.model.connections.find((l) => l.id === link.id)
+      captureInspection(g.stage, target, contact, mount)
     }
     if (mode === 'pair') {
       inspect('before', left.current)
       inspect('after', right.current)
     } else inspect(mode)
-    return () => {
-      for (const material of palette.values()) material.dispose()
-    }
   }, [g, pair, mode, id])
 
   return (
@@ -165,10 +131,10 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
                   <span>
                     {t('Функция', 'Function')}
                     <b>
-                      {state?.function === 0
-                        ? t('Отказ · 0%', 'Failed · 0%')
-                        : state?.detached
-                          ? t('Отключено', 'Offline')
+                      {state?.detached
+                        ? t('Отключено', 'Offline')
+                        : state?.function === 0
+                          ? t('Отказ · 0%', 'Failed · 0%')
                           : pct(state?.function)}
                     </b>
                   </span>
@@ -208,17 +174,22 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
         })}
       </div>
       <footer>
-        {mode === 'pair' ? (
-          <>
-            <small>{t('Цвет состояния', 'Condition tint')}</small>
-            {(['shell', 'critical', 'link', 'failed'] as const).map((k) => (
-              <span key={k} style={{ color: colors[k] }}>
-                {t(labels[k][0], labels[k][1])}
-              </span>
-            ))}
-          </>
+        {mode !== 'pair' &&
+          t('Потяните для поворота · колесо для масштаба', 'Drag to orbit · scroll to zoom')}
+        {spec?.wear?.dents.length ? (
+          <span>
+            {t('Усиление формы до', 'Visual gain up to')} ×{inspectionGain(parts[spec.type].material)}
+            {t(' · мм по записи', ' · recorded mm')}
+          </span>
+        ) : !spec ? (
+          <span>
+            {t(
+              'Рельеф усилен визуально · обломки показаны отдельно',
+              'Enhanced relief · debris shown separately',
+            )}
+          </span>
         ) : (
-          t('Потяните для поворота · колесо для масштаба', 'Drag to orbit · scroll to zoom')
+          <span>{t('Нет записанных вмятин', 'No dents recorded')}</span>
         )}
       </footer>
     </section>
