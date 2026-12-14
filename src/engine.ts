@@ -1,5 +1,12 @@
 import { analyzeStrike, type Analysis } from './ui/review'
-import { classifyImpact, EventWindow, consequence, type Notice } from './impactPresentation'
+import {
+  accentSeconds,
+  impactRate,
+  classifyImpact,
+  EventWindow,
+  consequence,
+  type Notice,
+} from './impactPresentation'
 import { Simulation } from './sim'
 import { Experiment } from './sim/challenges'
 import { Stage } from './render'
@@ -73,6 +80,7 @@ export class Game {
   ) {
     this.stage = new Stage(canvas)
     this.sound = new Soundtrack(options)
+    this.sound.muted = !!options.muted
     this.input = new Controller(canvas, options)
     this.input.onAction = this.act
     window.addEventListener('pointerdown', this.sound.unlock, true)
@@ -121,6 +129,7 @@ export class Game {
     this.onUpdate()
   }
   stop() {
+    this.stage.endDisplay()
     this.input.reset()
     this.input.enabled = false
     this.sim?.dispose()
@@ -240,7 +249,7 @@ export class Game {
         (e) => e.robot === this.player && (e.kind === 'detach' || classifyImpact(e).band === 'heavy'),
       )
     ) {
-      this.slow = 0.145
+      this.slow = accentSeconds
       this.slowUntil = frame.tick + 100
     }
     this.accept(frame)
@@ -309,8 +318,8 @@ export class Game {
           }
           alpha = Math.min(1, (now - this.lastSnapshot) / 50)
         } else if (!this.paused && !this.delay) {
-          this.lag += dt * (this.slow > 0 ? 0.4 : 1)
-          this.slow -= dt
+          this.lag += dt * impactRate(this.slow)
+          this.slow = Math.max(0, this.slow - dt)
           while (this.lag >= 1 / 60 && this.sim) {
             this.lag -= 1 / 60
             this.step()
@@ -357,7 +366,9 @@ export class Game {
             this.latestHit = e
         }
       }
-      if (this.mode !== 'off')
+      if (this.mode === 'off' && this.stage.showing && !document.hidden) {
+        this.stage.draw(null, { quality: this.options.quality })
+      } else if (this.mode !== 'off')
         this.stage.draw(
           this.network && rendered
             ? this.network.prediction.project(rendered, this.player, now - this.lastSnapshot)
@@ -372,6 +383,7 @@ export class Game {
               Math.abs(this.tick - this.highlight.event.tick) <= 42
                 ? (this.highlight.contact ?? this.highlight.event)
                 : undefined,
+            intro: this.mode === 'play' ? this.delay / (this.network ? 1.6 : 1.55) : 0,
             finish: this.mode === 'finish',
             quality: this.options.quality,
             shake: this.options.shake,
@@ -386,9 +398,11 @@ export class Game {
           },
         )
       this.sound.update(
-        scene && !this.paused && this.mode !== 'finish' ? rendered : null,
+        // The last physical step (or the last replay interval) can still carry an impact.
+        scene && ((!this.paused && this.mode !== 'finish') || this.events.length > 0) ? rendered : null,
         this.focus,
-        this.slow > 0 ? 0.4 : this.rate,
+        this.slow > 0 ? impactRate(this.slow) : this.rate,
+        this.stage.listenerAxes,
       )
       this.events = []
       if (scene && now - this.lastUpdate >= 80) {

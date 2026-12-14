@@ -1,0 +1,375 @@
+{
+  "parts": [
+    {
+      "name": "Ядро управления",
+      "calls": 30,
+      "triangles": 25976,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Бронированное ядро",
+      "calls": 30,
+      "triangles": 26456,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Лёгкий блок",
+      "calls": 30,
+      "triangles": 26780,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Стандартный блок",
+      "calls": 30,
+      "triangles": 27020,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Тяжёлый блок",
+      "calls": 30,
+      "triangles": 27020,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Поперечная балка",
+      "calls": 31,
+      "triangles": 30132,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Распорка",
+      "calls": 30,
+      "triangles": 24828,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Лёгкая панель",
+      "calls": 31,
+      "triangles": 31536,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Стандартная панель",
+      "calls": 31,
+      "triangles": 31488,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Тяжёлая броня",
+      "calls": 31,
+      "triangles": 31736,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Передний клин",
+      "calls": 31,
+      "triangles": 27060,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Боковой щит",
+      "calls": 31,
+      "triangles": 28104,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Верхний щит",
+      "calls": 31,
+      "triangles": 31076,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Амортизатор",
+      "calls": 31,
+      "triangles": 31068,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Малое колесо",
+      "calls": 30,
+      "triangles": 25636,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Колесо",
+      "calls": 30,
+      "triangles": 26404,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Цепкое колесо",
+      "calls": 30,
+      "triangles": 27172,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Тяжёлое колесо",
+      "calls": 25,
+      "triangles": 26376,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Омниколесо",
+      "calls": 30,
+      "triangles": 25828,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Лёгкая гусеница",
+      "calls": 25,
+      "triangles": 24104,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Тяжёлая гусеница",
+      "calls": 25,
+      "triangles": 24640,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Двигатель M-1",
+      "calls": 30,
+      "triangles": 23092,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Тяговый двигатель",
+      "calls": 30,
+      "triangles": 23476,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Скоростной двигатель",
+      "calls": 30,
+      "triangles": 23092,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Компактная батарея",
+      "calls": 30,
+      "triangles": 26472,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Силовая батарея",
+      "calls": 30,
+      "triangles": 26680,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Ёмкая батарея",
+      "calls": 30,
+      "triangles": 27096,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Горизонтальный ротор",
+      "calls": 25,
+      "triangles": 28312,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Вертикальный ротор",
+      "calls": 31,
+      "triangles": 26740,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Барабан",
+      "calls": 31,
+      "triangles": 28244,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Пила",
+      "calls": 30,
+      "triangles": 24132,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Молот",
+      "calls": 30,
+      "triangles": 22812,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Топор",
+      "calls": 30,
+      "triangles": 22812,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Флиппер",
+      "calls": 31,
+      "triangles": 28348,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Подъёмник",
+      "calls": 30,
+      "triangles": 24324,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Выдвижной таран",
+      "calls": 30,
+      "triangles": 22696,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Клещи",
+      "calls": 27,
+      "triangles": 24592,
+      "geometries": 23,
+      "textures": 8
+    },
+    {
+      "name": "Манипулятор",
+      "calls": 32,
+      "triangles": 24780,
+      "geometries": 23,
+      "textures": 8
+    },
+    {
+      "name": "Поворотная платформа",
+      "calls": 30,
+      "triangles": 22692,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Шарнир",
+      "calls": 29,
+      "triangles": 21956,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Линейный привод",
+      "calls": 29,
+      "triangles": 22120,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Подвеска",
+      "calls": 30,
+      "triangles": 24588,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Вертикальная тяга",
+      "calls": 30,
+      "triangles": 24260,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Векторная тяга",
+      "calls": 30,
+      "triangles": 24388,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Ускоритель",
+      "calls": 30,
+      "triangles": 24260,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Канальный вентилятор",
+      "calls": 30,
+      "triangles": 23780,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Гиростабилизатор",
+      "calls": 30,
+      "triangles": 22692,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Противовес",
+      "calls": 30,
+      "triangles": 25468,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Электромагнит",
+      "calls": 30,
+      "triangles": 23332,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "name": "Охлаждение",
+      "calls": 30,
+      "triangles": 25492,
+      "geometries": 22,
+      "textures": 8
+    }
+  ],
+  "tasks": [
+    "Разгоните RAMPART и BASTION по прямой. Стенд ограничит тягу до 240 Н.",
+    "Столкнитесь с манекеном. Нужен импульс удара от 80 Н·с и потеря скорости от 1 м/с.",
+    "Разгонитесь без удара с 3 до 7 м/с. Сравните энергию на двух отметках.",
+    "Сдвиньте верхний груз к оси или смените сборку. Пройдите трамплин и приземлитесь за Z = −4 м.",
+    "Приподнимите груз на 8 см с JACK и VAULT. Сравните два плеча при лимите 760 Н·м.",
+    "Поверните на месте. Сдвиньте оба груза с X = ±0,25 на ±0,5 м в гараже и повторите.",
+    "Пересеките лёд, остановитесь за Z = −6 м. Пробуксовка не должна длиться более 3 с.",
+    "Включите флиппер у манекена. Опрокиньте его на 80° за 90 кДж.",
+    "Держите ротор выше 180 об/мин 6 секунд подряд и проедьте 4 м. Оставайтесь ниже 70 °C.",
+    "Замените несбалансированную машину на KITE или исправьте тягу. Зависните на высоте 1–5 м на 2 с.",
+    "Пересеките Z = −5 м при ветре 16 м/с. Держитесь в полосе X = ±1,5 м.",
+    "Ударьте манекен с импульсом от 60 Н·с. Сохраните привод и два независимых пути к ядру от батареи.",
+    "Переключите гравитацию и доставьте груз за Z = −8 м в полосе X = ±6 м.",
+    "Сорвите верхнюю секцию с опоры до расхода 55 кДж.",
+    "Сблизьтесь до 3 м медленнее 1,65 м/с. Удерживайте вторую группу, буксируйте груз за Z = −8 м.",
+    "Запустите цепь из пяти падающих секций. Не заезжайте за вторую секцию.",
+    "Проедьте змейку за Z = −8 м. Не более 16 деталей, без полётных модулей и тяжёлой брони.",
+    "Изучите последний отрыв в повторе. Измените сборку и выдержите удар от 80 Н·с без потери деталей."
+  ],
+  "errors": []
+}

@@ -55,7 +55,7 @@ export class ProfileStore<T extends { revision: number }> {
         this.emit()
       }
       await this.refresh()
-      if (typeof BroadcastChannel !== 'undefined') {
+      if (this.db && typeof BroadcastChannel !== 'undefined') {
         this.channel = new BroadcastChannel('overload-workshop')
         this.channel.onmessage = () => {
           this.refresh().catch(() => {
@@ -85,7 +85,14 @@ export class ProfileStore<T extends { revision: number }> {
         const saved = this.restore(active.result)
         const restored = saved ?? this.restore(backup.result)
         if (restored && restored.revision >= this.current.revision) this.current = restored
-        if (!saved && active.result !== undefined) this.state = 'backup'
+        // Neither slot parsed. Keep both originals for recovery instead of
+        // overwriting them with the default career on the next purchase.
+        if (!restored && (active.result !== undefined || backup.result !== undefined)) {
+          this.db?.close()
+          this.db = undefined
+          this.state = 'volatile'
+        } else if (!saved && restored) this.state = 'backup'
+        else if (saved) this.state = 'ok'
         this.emit()
         resolve()
       }

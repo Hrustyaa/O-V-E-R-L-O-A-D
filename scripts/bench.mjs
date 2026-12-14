@@ -1,5 +1,7 @@
 import { chromium } from 'playwright'
-import { writeFile } from 'node:fs/promises'
+import { writeFile, mkdir } from 'node:fs/promises'
+const dir = process.env.OVERLOAD_SHOTS || '/tmp/overload-qa'
+await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-precise-memory-info'] })
 const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' })
 const errors = []
@@ -24,7 +26,7 @@ try {
     await p.keyboard.up('Space')
     if (i === 0) {
       await p.waitForTimeout(5250)
-      await p.screenshot({ path: '/tmp/overload-qa/benchmark.jpg' })
+      await p.screenshot({ path: dir + '/benchmark.jpg' })
     }
     const combat = await data()
     if (combat.mode !== 'finish') await p.keyboard.press('Escape')
@@ -37,7 +39,7 @@ try {
     await p.keyboard.press('Escape')
   }
   await writeFile(
-    'docs/performance.json',
+    process.env.OVERLOAD_SHOTS ? dir + '/performance.json' : 'docs/performance.json',
     JSON.stringify(
       { browser: browser.version(), width: 1920, height: 1080, quality: 'Medium', fixtures, errors },
       null,

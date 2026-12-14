@@ -148,6 +148,20 @@ function metalSurface(atlas: T.Texture, normal: T.Texture) {
   return m
 }
 
+// Distinct tint and opacity keep the power train readable through the shell.
+// Use lit surfaces for inner mechanisms so adjacent solids keep their facets.
+function scan(color: number, opacity: number) {
+  return new T.MeshLambertMaterial({
+    color,
+    emissive: color,
+    vertexColors: true,
+    emissiveIntensity: 0.29,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+  })
+}
+
 export class Materials {
   atlas = materialAtlas()
   normal = brushedNormal()
@@ -164,6 +178,12 @@ export class Materials {
     toneMapped: false,
   })
   xray = new T.MeshBasicMaterial({ color: 0x7dccff, transparent: true, opacity: 0.065, depthWrite: false })
+  xrayCore = scan(0x289cff, 0.72)
+  xrayCell = scan(0x35ff83, 0.67)
+  xrayDrive = scan(0xffb040, 0.32)
+  xrayTool = scan(0x78b3ec, 0.3)
+  xrayFault = scan(0xff592b, 0.39)
+  xraySelection = scan(0xffce43, 0.55)
   ghost = new T.MeshBasicMaterial({ color: 0x52f3d3, transparent: true, opacity: 0.52, depthWrite: false })
   error = new T.MeshBasicMaterial({ color: 0xff3b19, transparent: true, opacity: 0.64, depthWrite: false })
   shadow = paintTexture(128, 128, (c) => {

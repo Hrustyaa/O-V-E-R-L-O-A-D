@@ -21,7 +21,7 @@ export class Prediction {
     const drive = Array.from(this.pending.values()).at(-1)?.drive ?? 0
     const [x, y, z, w] = b.q
     const forward = [-2 * (x * z + w * y), 0, 2 * (x * x + y * y) - 1]
-    const bump = f.events.some((e) => e.robot === index && e.impulse > 50)
+    const bump = f.events.some((e) => e.robot === index && e.kind !== 'landing' && e.impulse > 50)
     const correction = b.v.map((v, i) => {
       const predicted = bump
         ? 0

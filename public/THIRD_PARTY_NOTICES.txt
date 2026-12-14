@@ -1,3 +1,45 @@
+OVERLOAD • MUSIC
+
+Moonlight by Bogart VGM — https://www.facebook.com/BogartVGM/ — CC BY 4.0.
+Moonlight — https://opengameart.org/content/synthwave-to-drive-at-oceanside
+OVERLOAD 32-bar loop from 20.8 s, 0.3 s crossfade, EQ, gain and MP3 re-encode.
+https://creativecommons.org/licenses/by/4.0/
+
+Hot Roadway by MintoDog — CC0 1.0.
+Hot Roadway — https://opengameart.org/content/hot-roadway
+OVERLOAD full 120 s loop, EQ, gain and MP3 conversion.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+STUNT RALLY • COLLISION SOUND EFFECTS
+Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.
+https://opengameart.org/content/stunt-rally-sounds
+OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.
+crush.wav, heavy1.wav, heavy2.wav, heavy3.wav, light1.wav, light2.wav, light3.wav, medium1.wav, medium2.wav, medium3.wav
+https://creativecommons.org/licenses/by-sa/3.0/
+Sources per sounds/crash/_crash.txt in stunt-rally-sounds.zip, grouped by the original game authors.
+Halleck — metal hits, thump, side impacts, metal crash and heavy roll cage hits:
+https://freesound.org/people/Halleck/sounds/121668/
+https://freesound.org/people/Halleck/sounds/121665/
+https://freesound.org/people/Halleck/sounds/121664/
+https://freesound.org/people/Halleck/sounds/121685/
+https://freesound.org/people/Halleck/sounds/121621/
+https://freesound.org/people/Halleck/sounds/121622/
+https://freesound.org/people/Halleck/sounds/121655/
+https://freesound.org/people/Halleck/sounds/121669/
+sagetyrtle — crash (CC0 in source credits) https://freesound.org/people/sagetyrtle/sounds/40158/
+
+SOUND EFFECTS • CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Metal Impact Sounds — Brian MacIntosh (BMacZero) — https://opengameart.org/content/metal-impact-sounds
+Mechanical Sounds — Brian MacIntosh (BMacZero) — https://opengameart.org/content/mechanical-sounds
+Impact Sounds — Kenney — https://kenney.nl/assets/impact-sounds
+(defect) motor loop — qubodup — https://opengameart.org/content/defect-motor-loop
+Generator (loop) — YCbCr — https://opengameart.org/content/generator-loop
+68 Workshop Sounds — bart — https://opengameart.org/content/68-workshop-sounds
+Steam release sounds — bart — https://opengameart.org/node/5243
+
+For individual source files and checksums see audio-manifest.json.
+
 @dimforge/rapier3d-compat 0.21.0 (Apache-2.0)
                                  Apache License
                            Version 2.0, January 2004

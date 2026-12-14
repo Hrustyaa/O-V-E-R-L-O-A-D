@@ -4,20 +4,21 @@ import { add, bound, clamp, dot, dt, F, inv, length, mul, rot, side, sub, unit, 
 import type { Robot, Component } from './assembly'
 import { Arena, FLOOR, groups } from './arena'
 import { motors, tracks, wheels, thrusters } from './shapes'
+import { drives } from './power'
 
 function axle(bot: Robot, drive: Component[], wheel: Component) {
   // Central motors split output between axles. Assign side-mounted motors to their own side.
   const x = wheel.local.x - bot.core.local.x,
     right = side(x)
   let force = 0,
+    connected = false,
     max = 0
   const onSide = drive.filter((n) => side(n.local.x - bot.core.local.x) === right)
   const vel = wheel.body.velocityAtPoint(wheel.pos)
   for (const motor of bot.nodes) {
-    if (!motor.live || !motors.has(motor.type)) continue
+    if (!drives(motor, wheel)) continue
     const dx = motor.local.x - bot.core.local.x
-    if (Math.abs(dx) > 0.01 && side(dx) !== right) continue
-    if ((motor.spec.group ?? 1) !== (wheel.spec.group ?? 1)) continue
+    connected ||= motor.efficiency > 0.05
     const count = Math.abs(dx) < 0.01 ? drive.length : onSide.length
     const speed = Math.abs(dot(vel, rot(wheel.orientation, F)))
     const requested = clamp(Math.abs(bot.input.drive) + Math.abs(bot.input.turn))
@@ -25,7 +26,7 @@ function axle(bot: Robot, drive: Component[], wheel: Component) {
     force += (out * motor.available) / Math.max(1, count)
     max = Math.max(motor.def.speed, max)
   }
-  return { force, max, right }
+  return { force, max, right, connected }
 }
 export function traction(bot: Robot, arena: Arena) {
   const b = bot.body,
@@ -41,7 +42,7 @@ export function traction(bot: Robot, arena: Arena) {
   const steering = bound(input.turn * (2.85 - clamp(length(b.linvel()) / 12)) + yawRate, 2.8)
   let available = false
   for (const wheel of drive) {
-    const { force, max, right } = axle(bot, drive, wheel)
+    const { force, max, right, connected } = axle(bot, drive, wheel)
     const s = wheel.state,
       track = tracks.has(wheel.type)
     clearMeasurements(s)
@@ -115,8 +116,7 @@ export function traction(bot: Robot, arena: Arena) {
       const slip =
         !input.brake && !locked && !coast && availableDrive > 0 ? (desired - speed) * (1 - factor) * 0.65 : 0
       rotation += locked ? 0 : (-(speed + slip) * flipped) / radius
-      available ||=
-        wheel.efficiency > 0.08 && bot.nodes.some((n) => n.live && motors.has(n.type) && n.efficiency > 0.05)
+      available ||= !locked && connected
     }
     if (!nHits) wheel.displacement = 0
     const target = nHits ? rotation / nHits : force ? -desired / radius : wheel.omega * 0.995

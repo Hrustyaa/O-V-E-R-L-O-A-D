@@ -1,5 +1,7 @@
 import { Strike } from './Strike'
-import { analyzeStrike, offerReview, percentage } from './review'
+import { DamageReview } from './DamageReview'
+import { compareDamage, damagedLink, reading } from './damageData'
+import { analyzeStrike, offerReview } from './review'
 import { useState, useMemo } from 'react'
 import { Wrench, RotateCcw, Clapperboard, Play, Activity, ChevronsRight } from 'lucide-react'
 import { timeline, type Recording } from '../replay'
@@ -39,30 +41,18 @@ export function Results({ record, reward, back, again, garage, watch, next, care
     f = frames.at(-1)!,
     me = f.robots[player],
     bp = c.robots[player]
-  const [selection, select] = useState<string>(),
-    [pristine, setPristine] = useState(false)
-  const part = me.parts.find((x) => x.id === selection)
+  const [selection, select] = useState<string>()
+  const pair = useMemo(() => compareDamage(record), [record])
   const own = useMemo(() => analyzeStrike(record, player), [record, player])
   const report = useMemo(
     () => (selection ? analyzeStrike(record, player, selection) : own),
     [record, player, selection, own],
   )
-  const sample = pristine ? report?.before : report?.after
-  function inspect(id?: string, clean = false) {
-    const piece = me.parts.find((x) => x.id === id)
-    if (piece) {
-      const analysis = analyzeStrike(record, player, piece.id)
-      const key = clean ? analysis?.before : analysis?.after
-      g.stage.inspect(bp, key?.state ?? piece, clean && !key, id !== selection)
-    } else if (selection) g.stage.match(c)
-    select(id)
-    setPristine(clean)
-  }
   const events = useMemo(
     () =>
       timeline(record)
         .flatMap((f) => f.events)
-        .filter((e) => e.robot === player),
+        .filter((e) => e.robot === player && e.kind !== 'landing'),
     [record, player],
   )
   const cost = repairCost(p, bp)
@@ -105,34 +95,47 @@ export function Results({ record, reward, back, again, garage, watch, next, care
         ) : !training && !task && f.tick >= c.duration * 60 && c.duration > 0 ? (
           <p>{t('Время вышло · по очкам', 'Time expired · on points')}</p>
         ) : null}
-        {report && <Strike info={report} advice={!damage} />}
-        {selection && !report && (
-          <p>{t('Есть итоговое состояние. Причина не записана.', 'Final state only. No recorded cause.')}</p>
+        {report && (!damage || selection) && (
+          <>
+            {damage && <small>{t('Ключевой эпизод · соседние кадры', 'Key event · adjacent keys')}</small>}
+            <Strike info={report} advice={!damage} />
+          </>
         )}
+        {selection && !report && <p>{t('Причина не записана.', 'No recorded cause.')}</p>}
         {damage ? (
           <>
             <DamageMap record={record} />
-            {me.parts.some((x) => x.detached || x.hp < 0.999 || x.function < 0.999) && (
-              <small>{t('Выберите деталь для осмотра', 'Select a part to inspect')}</small>
+            {pair.affected.length > 0 && (
+              <small>{t('Итог · выберите деталь', 'Final · select a part')}</small>
             )}
-            {me.parts
-              .filter((x) => x.detached || x.hp < 0.999 || x.function < 0.999)
-              .map((x) => {
-                const instance = bp.parts.find((k) => k.id === x.id)!
-                return (
-                  <button
-                    key={x.id}
-                    className={'row inspect ' + (selection === x.id ? 'chosen' : '')}
-                    onClick={() => inspect(selection === x.id ? undefined : x.id)}
-                  >
-                    {x.id} · {parts[instance.type][g.options.lang]}{' '}
-                    <b>
-                      {career && repairCost(p, bp, x.id) > 0 && repairCost(p, bp, x.id) + ' CR · '}
-                      {x.detached ? '×' : Math.round(100 * x.hp) + '%'}
-                    </b>
-                  </button>
-                )
-              })}
+            {pair.affected.map((instance) => {
+              const { state: x, issue } = pair.after.readings.get(instance.id)!
+              const link = issue === 'link' ? damagedLink(pair, x.id) : undefined
+              return (
+                <button
+                  key={x.id}
+                  className={'row inspect ' + (selection === x.id ? 'chosen' : '')}
+                  data-id={x.id}
+                  aria-pressed={selection === x.id}
+                  onClick={(e) => {
+                    if (selection !== x.id) e.currentTarget.parentElement?.scrollTo(0, 0)
+                    select(selection === x.id ? undefined : x.id)
+                  }}
+                >
+                  {x.id} · {parts[instance.type][g.options.lang]}{' '}
+                  <b>
+                    {career && repairCost(p, bp, x.id) > 0 && repairCost(p, bp, x.id) + ' CR · '}
+                    {x.detached
+                      ? t('Отрыв', 'Detached')
+                      : link
+                        ? t('Связь ', 'Link ') + reading(link.after)
+                        : issue === 'failed'
+                          ? t('Отказ', 'Failed')
+                          : reading(x.hp)}
+                  </b>
+                </button>
+              )
+            })}
             {events.length === 0 && <p>{t('Удары не зафиксированы', 'No impacts recorded')}</p>}
             {events
               .slice()
@@ -185,44 +188,8 @@ export function Results({ record, reward, back, again, garage, watch, next, care
           </button>
         )}
       </div>
-      {part && (
-        <div className="insight glass">
-          <b>
-            {part.id} · {parts[bp.parts.find((m) => m.id === part.id)!.type][g.options.lang]}
-          </b>
-          <span>
-            {sample
-              ? (sample.tick / 60).toFixed(2) + ' ' + t('с', 's')
-              : pristine
-                ? t('Чертёж', 'Blueprint')
-                : t('Итог', 'Final')}{' '}
-            · {t('Функция', 'Function')}{' '}
-            {pristine && !sample ? '—' : percentage((sample?.state ?? part).function)} ·{' '}
-            {t('Вмятина', 'Dent')}{' '}
-            {pristine && !sample
-              ? '—'
-              : Math.round(1000 * Math.max(0, ...(sample?.state ?? part).dents.map((d) => d.depth))) + ' mm'}
-          </span>
-          <div className="actions">
-            <button
-              className={'btn ' + (pristine ? 'hot' : '')}
-              aria-label={t('До удара', 'Original')}
-              onClick={() => inspect(part.id, true)}
-            >
-              {report?.before ? t('До удара', 'Before') : t('Чертёж', 'Blueprint')}
-            </button>
-            <button
-              className={'btn ' + (!pristine ? 'hot' : '')}
-              aria-label={t('После удара', 'Damaged')}
-              onClick={() => inspect(part.id)}
-            >
-              {report?.after ? t('После удара', 'After') : t('Итог', 'Final')}
-            </button>
-            <button className="btn" onClick={() => inspect()}>
-              {t('Вся машина', 'Full robot')}
-            </button>
-          </div>
-        </div>
+      {damage && (
+        <DamageReview pair={pair} id={selection} key={selection ?? ''} reset={() => select(undefined)} />
       )}
       <div className="resultBtns actions">
         <button className="btn" onClick={back}>
@@ -241,7 +208,8 @@ export function Results({ record, reward, back, again, garage, watch, next, care
           className="btn"
           aria-label={damage ? t('Итоги', 'Results') : t('Урон', 'Damage')}
           onClick={() => {
-            inspect()
+            if (damage) g.stage.match(c)
+            select(undefined)
             details(!damage)
           }}
         >

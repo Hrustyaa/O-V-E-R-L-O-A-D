@@ -372,7 +372,9 @@ export class Experiment {
     const cargo = get('cargo'),
       dummy = get('dummy'),
       base = this.baseline
-    const first = frame.events.filter((e) => e.robot === 0).reduce((m, e) => Math.max(m, e.impulse), 0)
+    const first = frame.events
+      .filter((e) => e.robot === 0 && e.kind !== 'landing')
+      .reduce((m, e) => Math.max(m, e.impulse), 0)
     this.distance += dt * speed
     this.impulse = Math.max(this.impulse, first)
     const record = (x: number, y: number) => {

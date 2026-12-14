@@ -63,6 +63,7 @@ function Flow() {
   const demo = p.demo
   function change(o: Options) {
     g.options = g.input.options = g.sound.options = o
+    g.sound.muted = !!o.muted
     document.documentElement.lang = o.lang
     try {
       localStorage.setItem('overload-1', JSON.stringify(o))
@@ -230,6 +231,7 @@ function Flow() {
           go={go}
           open={(tab) => shop(tab)}
           quick={() => begin('duel', { ...rules('duel'), opponent: p.matches === 0 ? 3 : -1 }, p.current)}
+          onMute={(muted) => change({ ...g.options, muted })}
           lang={() => change({ ...g.options, lang: g.options.lang === 'ru' ? 'en' : 'ru' })}
           last={!!last}
           replay={() => watch(last!, 'menu')}
@@ -325,10 +327,14 @@ function Flow() {
             if (screen === 'replay') {
               if (returnTo.current === 'result') {
                 g.paused = false
+                g.sound.session(null)
+                g.input.reset()
                 g.mode = 'finish'
                 g.input.enabled = false
                 g.vision = g.xray = false
                 g.frame = result!.frames.at(-1)!
+                g.tick = g.frame.tick
+                g.stage.resetImpacts()
                 g.prev = undefined
                 g.focus = g.player
                 g.camera = 'follow'

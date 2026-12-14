@@ -50,6 +50,7 @@ export function analyzeStrike(record: Recording, index?: number, id?: string) {
           e.robot === i &&
           e.tick === event.tick &&
           e.part === event.part &&
+          e.kind !== 'landing' &&
           e.kind !== 'detach' &&
           e.impulse === event.impulse,
       )

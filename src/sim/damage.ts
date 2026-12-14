@@ -3,8 +3,8 @@ import { type ImpactEvent } from '../shared'
 import { add, clamp, cross, dot, dt, inv, length, mul, rot, sub, tuple, unit, v, type V } from './math'
 import { Component, type Robot } from './assembly'
 import { startGrip } from './actuators'
-import { type Arena } from './arena'
-import { rotors } from './shapes'
+import { FLOOR, type Arena } from './arena'
+import { rotors, wheels } from './shapes'
 
 interface Kinematics {
   v: V
@@ -36,6 +36,7 @@ export class Damage {
   private byCollider = new Map<number, Component>()
   private prior = new Map<number, Kinematics>()
   private recent = new Map<string, number>()
+  private strikes = new Map<Component, { shell: number; mount: number }>()
   private fractures = new Set<Robot>()
   private bent = new Map<Component, V>()
   private tick = 0
@@ -56,6 +57,7 @@ export class Damage {
     this.tick = tick
     this.events = []
     this.contacts = 0
+    this.strikes.clear()
     this.prior.clear()
     this.arena.world.forEachRigidBody((b) => {
       if (b.isDynamic()) this.prior.set(b.handle, { v: b.linvel(), w: b.angvel(), centre: b.worldCom() })
@@ -86,32 +88,72 @@ export class Damage {
     fixture: string,
     fresh: boolean,
   ) {
-    if (!node.live || node.owner.out) return
+    if (!node.live || node.owner.out || !node.state.hp) return
     const mounted = other?.live
     const opponent = mounted && other.owner !== node.owner ? other.owner : undefined
     const tool = other?.type ?? fixture
-    const cutting = tool === 'saw' && Math.abs(other?.omega ?? 0) > 5
+    const rotating = rotors.has(tool) || tool === 'disc'
+    const shaft = rotating && other?.motion[0]
+    const angularSpeed =
+      !mounted && shaft
+        ? dot(
+            this.prior.get(shaft.body.handle)?.w ?? shaft.body.angvel(),
+            rot(shaft.body.rotation(), shaft.axis),
+          )
+        : (other?.omega ?? 0)
+    const cutting = tool === 'saw' && Math.abs(angularSpeed) > 5
     const thermal = tool === 'heat'
     const press = ['press', 'hammer', 'claw', 'arm', 'pusher'].includes(tool)
     const resting = fixture === 'floor' || fixture === 'ice' || fixture === 'grip'
     const force = impulse / dt
     const severity = Math.max(0, impulse - (resting ? 50 : 16))
-    const rotating = rotors.has(tool) || tool === 'disc'
     const hard = fresh && speed + (rotating ? shear * 0.42 : 0) > (resting ? 2.6 : 1.5) && severity > 0
     const crush = force > (press ? 400 : 4500) && !hard && !resting
     const wear = shear > 4 && force > 130 && (!resting || shear > 12)
     if (!hard && !crush && !wear && !thermal) return
+    const spin = rotating ? (other ? clamp(Math.abs(angularSpeed) / Math.max(1, other.def.speed)) : 1) : 0
     const coefficient = rotating
-      ? 1 + 0.72 * (other ? clamp(Math.abs(other.omega) / Math.max(1, other.def.speed * 0.75)) : 1)
+      ? 1 + 0.72 * clamp(spin / 0.75)
       : tool === 'axe' || tool === 'hammer'
         ? 1.27
         : tool === 'bumper'
           ? 0.61
           : 1
-    const impact = hard
-      ? localResponse(severity * 0.104 * Math.sqrt(Math.max(1, speed + (rotating ? shear * 0.7 : 0))), 60) *
+    let impact = 0,
+      mount = 0
+    if (hard) {
+      // Several surfaces can load the same part during one solver step. Apply
+      // the incremental response to the summed load, not one full peak per face.
+      const prior = this.strikes.get(node) ?? { shell: 0, mount: 0 }
+      // A broad drum distributes contact along its width. A thin edge can
+      // concentrate that load on one tyre even when both tools spin at speed.
+      const width = other && rotating ? (tool === 'horizontal' ? other.size.y : other.size.x) : 0.25
+      const cut =
+        wheels.has(node.type) && node.def.material === 'rubber'
+          ? clamp((spin - 0.5) / 0.3) * clamp((severity - 90) / 180) * Math.min(1, 0.25 / width)
+          : 0
+      const armor = node.def.cat === 'armor'
+      const structure = node.def.cat === 'frame' || node.def.cat === 'core'
+      const stress =
+        severity *
+        (armor ? 0.104 : structure ? 0.075 : 0.05 + 0.054 * cut) *
+        Math.sqrt(Math.max(1, speed + (rotating ? shear * 0.7 : 0)))
+      const shellLimit = armor ? 40 : structure ? 30 : 22 + cut * 43
+      impact =
+        (localResponse(prior.shell + stress, shellLimit) - localResponse(prior.shell, shellLimit)) *
         coefficient
-      : 0
+      mount = localResponse(prior.mount + severity, 220) - localResponse(prior.mount, 220)
+      if (resting || fixture === 'wall' || fixture === 'ceiling') {
+        // A glancing scrape on a smooth surface can report a very large CCD
+        // impulse. The normal component drives crushing, wear handles sliding.
+        const incidence = 0.4 + (0.6 * speed) / Math.max(0.01, Math.hypot(speed, shear))
+        mount *= incidence
+        impact *= incidence
+      }
+      prior.shell += stress
+      prior.mount += severity
+      this.strikes.set(node, prior)
+    }
     const abrasion = wear ? Math.min(55, shear * force * 0.0016) * (cutting ? 1.8 : 0.17) * dt : 0
     const pressure = crush ? Math.min(95, force * (press ? 0.023 : 0.0032)) * dt : 0
     const amount = (thermal ? 0.27 : impact + abrasion + pressure) * (node.type === 'bumper' ? 0.59 : 1)
@@ -144,11 +186,17 @@ export class Damage {
     if (!thermal) {
       const localHit = rot(inv(node.owner.body.rotation()), sub(p, node.owner.body.translation()))
       node.fatigue += loss * 0.17
+      // Parallel load paths share the shock. A single mount still receives
+      // the full local response, and becomes more vulnerable as it fatigues.
+      let paths = 0
+      for (const link of node.owner.links)
+        if (link.health && (link.a === node.id || link.b === node.id)) paths++
+      const support = Math.sqrt(Math.max(1, paths))
       for (const link of node.owner.links) {
         if (!link.health || (link.a !== node.id && link.b !== node.id)) continue
         const d = length(sub(v(...link.p), localHit))
         const load =
-          (hard ? localResponse(severity, 420) : 4 * pressure + abrasion) *
+          (hard ? (mount * (1.32 - 0.75 * link.health)) / support : 4 * pressure + abrasion) *
           (0.52 + 0.62 / (1 + 4 * d)) *
           (1 + node.fatigue)
         link.health = clamp(link.health - load / link.strength)
@@ -160,7 +208,21 @@ export class Damage {
   private pair({ a, b, impulse, n, p }: Contact) {
     const node = this.byCollider.get(a.handle),
       other = this.byCollider.get(b.handle)
-    if (!node?.live && !other?.live) return
+    if (!node?.live && !other?.live) {
+      // Debris keeps its original part ID. Only a real impact with a supporting
+      // surface can trigger a landing, never separation or resting contact.
+      const part = node ?? other
+      if (!part || impulse <= 1.5) return
+      const surface = node ? b : a
+      if (!((surface.collisionGroups() >>> 16) & FLOOR)) return
+      const key = 'floor/' + part.key
+      if (this.tick - (this.recent.get(key) ?? -99) <= 7) return
+      const rel = sub(velocity(a.parent()!, this.prior, p), velocity(b.parent()!, this.prior, p))
+      if (Math.abs(dot(rel, n)) <= 1) return
+      this.recent.set(key, this.tick)
+      this.record('landing', part, p, node ? mul(n, -1) : n, impulse, 0)
+      return
+    }
     const A = a.parent()!,
       B = b.parent()!
     if (node) startGrip(node, B, p)
@@ -175,7 +237,9 @@ export class Damage {
       y = other?.key ?? 'f' + b.handle
     const key = x < y ? x + '/' + y : y + '/' + x
     const fresh = this.tick - (this.recent.get(key) ?? -99) > 6
-    if (fresh && impulse > 16) this.recent.set(key, this.tick)
+    // Continuous pressure stays pressure. Only a renewed approach after
+    // unloading may deliver another impact to the same pair.
+    if (impulse > 16) this.recent.set(key, this.tick)
     const before = this.events.length
     if (node)
       this.hit(
@@ -265,6 +329,6 @@ export class Damage {
     this.fractures.clear()
     this.bent.clear()
     if (this.tick % 180 === 0)
-      for (const [key, tick] of this.recent) if (this.tick - tick > 6) this.recent.delete(key)
+      for (const [key, tick] of this.recent) if (this.tick - tick > 7) this.recent.delete(key)
   }
 }

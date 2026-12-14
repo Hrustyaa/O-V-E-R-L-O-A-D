@@ -260,9 +260,6 @@ em,
   background: linear-gradient(90deg, #213340cc, transparent);
   transform: translateX(6px);
 }
-.main-nav button:hover svg {
-  color: var(--accent);
-}
 .main-nav .main-action,
 .hot {
   background: linear-gradient(105deg, #ff5e10, #ed4607);
@@ -282,6 +279,12 @@ em,
   font-size: clamp(22px, min(2.3vw, 4.4vh), 54px);
   margin-bottom: 1.6vh;
   box-shadow: 0 0 34px #ff5b1633;
+  transition:
+    filter 0.18s ease,
+    transform 0.16s;
+}
+.main-nav .quick:hover {
+  filter: brightness(1.04);
 }
 .quick-text {
   white-space: nowrap;
@@ -299,18 +302,19 @@ em,
 }
 .btn.locked,
 .btn.locked:hover {
-  opacity: 0.5;
+  background-color: #0e1720ed;
+  color: #a6b4bc;
   cursor: not-allowed;
-  filter: grayscale(0.7);
+  gap: 0.75em;
 }
 .btn.locked .lock-note {
   margin-left: auto;
   padding-right: 0.6em;
   white-space: nowrap;
-  font: 500 0.56em var(--body);
+  font: 500 max(11px, 0.6em)/1.15 var(--body);
   text-transform: none;
   letter-spacing: 0.02em;
-  color: var(--muted);
+  color: #c5d5de;
 }
 p.lock-note {
   color: var(--cyan);
@@ -321,7 +325,6 @@ p.lock-note {
   margin-right: 0.86em;
   width: 0.85em;
 }
-.main-action:hover,
 .hot:hover {
   filter: brightness(1.15);
   color: white;
@@ -1194,4 +1197,75 @@ button.inspect.chosen {
 }
 .career-log .row .btn {
   font-size: 0.85em;
+}
+.menu.live {
+  background: transparent;
+}
+.live .hero {
+  animation: none;
+  background:
+    linear-gradient(90deg, #060b10fa 1%, #091019ee 20%, #09101893 34%, transparent 53%),
+    linear-gradient(0deg, #050a12ed, transparent 28%, transparent 82%, #09121b98);
+}
+.live .sparks {
+  pointer-events: none;
+}
+.live .sparks i {
+  bottom: 23%;
+  opacity: 0.62;
+  animation-duration: 5s;
+}
+.machine-sign {
+  position: absolute;
+  bottom: 12%;
+  right: var(--edge);
+  text-align: right;
+  border-right: 0.31em solid var(--accent);
+  padding-right: 1em;
+  text-shadow:
+    0 2px 8px #070d13,
+    0 1px 18px #070d13;
+  animation: appear 0.48s ease-out;
+}
+.machine-sign b {
+  display: block;
+  font: 700 clamp(24px, 2.5vw, 54px)/1.15 var(--display);
+  transform: skew(-9deg);
+  letter-spacing: 0.025em;
+  max-width: 45vw;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.machine-sign span {
+  display: block;
+  font: 500 clamp(12px, 0.92vw, 18px) var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  margin-top: 0.44em;
+}
+.main-nav button:not(:first-child):focus-visible svg,
+.main-nav button:not(:first-child):hover svg {
+  transform: translateX(0.13em);
+  color: var(--accent);
+}
+.main-nav button svg {
+  transition:
+    transform 0.18s ease,
+    color 0.16s;
+}
+.main-nav .quick:hover svg:last-child {
+  transform: translateX(0.17em);
+}
+.main-nav .quick:active {
+  transform: translateX(0.1em) scale(0.99);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu .sparks,
+  .menu .sparks i {
+    display: none;
+  }
+  .menu .hero {
+    animation: none;
+  }
 }

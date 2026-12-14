@@ -4,6 +4,13 @@ import { parts } from './catalog'
 // Rounded nearest-rank p50/p90 of per-tick contact peaks, in N·s. See docs/polish/A1.md.
 // Perceptual calibration only. Never imported into the simulation.
 export const impactThresholds = { medium: 55, heavy: 300 } as const
+// Local live presentation only. Fade out of a brief accent instead of
+// holding the camera and driveline at 40% speed for nine frames.
+export const accentSeconds = 0.13
+export function impactRate(remaining: number) {
+  const u = Math.min(1, Math.max(0, remaining / accentSeconds))
+  return 1 - 0.45 * u * u * (3 - 2 * u)
+}
 export type ImpactBand = 'light' | 'medium' | 'heavy'
 export function classifyImpact(e: ImpactEvent) {
   const hit = e.kind === 'impact' || e.kind === 'contact'
@@ -88,7 +95,7 @@ export function consequence(
     if (!spec || !state) continue
     const cat = parts[spec.type]?.cat
     const detached = event.kind === 'detach' && state.detached
-    const failed = event.damage > 0 && state.hp <= 0
+    const failed = event.damage > 0 && (state.hp <= 0 || state.function <= 0)
     let kind: Notice['kind']
     if (cat === 'core' && failed && robot.out === 'core') kind = 'core'
     else if (detached || failed) {
@@ -97,7 +104,7 @@ export function consequence(
       else kind = 'part'
     } else if (event.kind === 'heat') kind = 'heat'
     else continue
-    const priority = { core: 5, weapon: 4, drive: 3, part: 2, heat: 1 }[kind]
+    const priority = { core: 5, weapon: 4, drive: 3, part: 2, heat: 1 }[kind] + (detached ? 0.25 : 0)
     if (
       !best ||
       priority > best.priority ||

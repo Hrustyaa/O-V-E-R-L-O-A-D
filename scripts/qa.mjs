@@ -39,6 +39,7 @@ const shot = async (name) => {
       .map((n) => n.className),
   )
   console.log('captured', name, 'outside viewport', fit)
+  assert.deepEqual(fit, [], 'Outside viewport on ' + name)
   assert.equal(await one('vite-error-overlay').count(), 0)
 }
 const press = (key) => page.keyboard.press(key)
@@ -67,6 +68,7 @@ try {
   await shot('menu')
   await page.setViewportSize({ width: 1280, height: 720 })
   await shot('minimum')
+  assert.match(await one('.main-action small').innerText(), /Дуэль с ботом/)
   await click('Быстрый бой')
   await shot('count')
   await combat()

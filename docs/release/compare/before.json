@@ -1,0 +1,107 @@
+{
+  "samples": [
+    {
+      "name": "t72",
+      "mode": "play",
+      "tick": 72,
+      "detached": 0,
+      "dents": 1,
+      "impactTick": 71,
+      "impulse": 2412.397395833333,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t155",
+      "mode": "play",
+      "tick": 155,
+      "detached": 1,
+      "dents": 3,
+      "impactTick": 153,
+      "impulse": 23373.710416666665,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t300",
+      "mode": "play",
+      "tick": 300,
+      "detached": 2,
+      "dents": 6,
+      "impactTick": 251,
+      "impulse": 311.32451171875,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t595",
+      "mode": "play",
+      "tick": 595,
+      "detached": 3,
+      "dents": 6,
+      "impactTick": 514,
+      "impulse": 142.33584856987,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "t780",
+      "mode": "play",
+      "tick": 780,
+      "detached": 3,
+      "dents": 6,
+      "impactTick": 514,
+      "impulse": 142.33584856987,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "damage",
+      "mode": "play",
+      "tick": 810,
+      "detached": 3,
+      "dents": 6,
+      "impactTick": 514,
+      "impulse": 142.33584856987,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "result",
+      "mode": "finish",
+      "tick": 813,
+      "detached": 3,
+      "dents": 6,
+      "impactTick": 514,
+      "impulse": 142.33584856987,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    {
+      "name": "kill",
+      "mode": "replay",
+      "tick": 509.2484999999986,
+      "detached": 2,
+      "dents": 6,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    }
+  ],
+  "errors": []
+}

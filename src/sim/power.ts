@@ -1,6 +1,15 @@
 import type { Robot, Component } from './assembly'
 import { cells, cores, motors, rotors, thrusters, wheels } from './shapes'
-import { clamp, dt } from './math'
+import { clamp, dt, side } from './math'
+
+// A motor can still spin unloaded when all the wheels it serves have gone.
+// That is not a usable drivetrain, even if the other side still has wheels.
+export function drives(motor: Component, wheel: Component) {
+  if (!motor.live || !motors.has(motor.type) || motor.group !== wheel.group) return false
+  const centre = motor.owner.core.local.x
+  const dx = motor.local.x - centre
+  return Math.abs(dx) <= 0.01 || side(dx) === side(wheel.local.x - centre)
+}
 
 const selected = (bot: Robot, n: Component) =>
   n.group === 3 ? bot.input.third : n.group === 2 ? bot.input.secondary : bot.input.primary
@@ -58,6 +67,12 @@ export function supply(bot: Robot) {
       n.available = (load ? fraction : 0) * n.efficiency
       n.state.active = n.available > 0
       let factor = load
+      if (load && motors.has(n.type)) {
+        // Use last step's support as for thruster feedback below. Keep stall
+        // current when a loaded axle is blocked, reduce only free running.
+        const loaded = bot.nodes.some((w) => w.live && wheels.has(w.type) && w.state.load > 0 && drives(n, w))
+        if (!loaded) factor *= 0.23
+      }
       if (rotors.has(n.type) && load) {
         // Near free-running speed torque demand falls. Locked rotors still draw and heat.
         factor = 1 - 0.69 * clamp(Math.abs(n.omega) / Math.max(1, n.def.speed))

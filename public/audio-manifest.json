@@ -1,0 +1,513 @@
+{
+  "mix": "OVERLOAD / scripts/foley.mjs, scripts/score.mjs",
+  "sources": [
+    {
+      "work": "Moonlight",
+      "author": "Bogart VGM",
+      "url": "https://opengameart.org/content/synthwave-to-drive-at-oceanside",
+      "source": "https://opengameart.org/sites/default/files/moonlight_1.mp3",
+      "file": "moonlight_1.mp3",
+      "sha256": "cad74896405f6a6a8ed337f249bfdf5d82d3af40348d9098f0ac94730841cae3",
+      "uses": [
+        "ambient"
+      ],
+      "license": "CC-BY-4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Moonlight by Bogart VGM — https://www.facebook.com/BogartVGM/ — CC BY 4.0.",
+      "changes": "OVERLOAD 32-bar loop from 20.8 s, 0.3 s crossfade, EQ, gain and MP3 re-encode."
+    },
+    {
+      "work": "Hot Roadway",
+      "author": "MintoDog",
+      "url": "https://opengameart.org/content/hot-roadway",
+      "source": "https://opengameart.org/sites/default/files/hot_roadway_bpm160_0.ogg",
+      "file": "hot_roadway_bpm160_0.ogg",
+      "sha256": "66d065b2c48d41f7bf86635a81296b99e5963075dccf4906c83c573f53971a7c",
+      "uses": [
+        "combat"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Hot Roadway by MintoDog — CC0 1.0.",
+      "changes": "OVERLOAD full 120 s loop, EQ, gain and MP3 conversion."
+    },
+    {
+      "work": "Metal Impact Sounds",
+      "author": "Brian MacIntosh (BMacZero)",
+      "url": "https://opengameart.org/content/metal-impact-sounds",
+      "source": "https://opengameart.org/sites/default/files/thud2.wav",
+      "file": "thud2.wav",
+      "sha256": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af",
+      "uses": [
+        "start"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Mechanical Sounds",
+      "author": "Brian MacIntosh (BMacZero)",
+      "url": "https://opengameart.org/content/mechanical-sounds",
+      "source": "https://opengameart.org/sites/default/files/lightclunk1.wav",
+      "file": "lightclunk1.wav",
+      "sha256": "d5a2aa8764c02924f6ed6fbaad0c650ab2d57ec57a626cee9e6645f941dbc8fa",
+      "uses": [
+        "click",
+        "count",
+        "buy"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Mechanical Sounds",
+      "author": "Brian MacIntosh (BMacZero)",
+      "url": "https://opengameart.org/content/mechanical-sounds",
+      "source": "https://opengameart.org/sites/default/files/mechanical1.wav",
+      "file": "mechanical1.wav",
+      "sha256": "de520ad93fa9f4df357b31a8fdef7778d8df994574c861f9337d5241fee5db33",
+      "uses": [
+        "debris",
+        "open",
+        "buy",
+        "reward"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Mechanical Sounds",
+      "author": "Brian MacIntosh (BMacZero)",
+      "url": "https://opengameart.org/content/mechanical-sounds",
+      "source": "https://opengameart.org/sites/default/files/clank1.wav",
+      "file": "clank1.wav",
+      "sha256": "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f",
+      "uses": [
+        "landing",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Mechanical Sounds",
+      "author": "Brian MacIntosh (BMacZero)",
+      "url": "https://opengameart.org/content/mechanical-sounds",
+      "source": "https://opengameart.org/sites/default/files/rattle1.wav",
+      "file": "rattle1.wav",
+      "sha256": "65ae71cd800986e4e4c0c1a180221c0f240f6ffd9e306f8634c0335a5e3f039a",
+      "uses": [
+        "landing",
+        "reward",
+        "win"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Impact Sounds",
+      "author": "Kenney",
+      "url": "https://kenney.nl/assets/impact-sounds",
+      "source": "https://raw.githubusercontent.com/euuuuuuan/moonshard-warden-public/main/src/assets/kenney-impact/impactMetal_heavy_001.ogg",
+      "file": "impactMetal_heavy_001.ogg",
+      "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+      "uses": [
+        "start",
+        "win",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "(defect) motor loop",
+      "author": "qubodup",
+      "url": "https://opengameart.org/content/defect-motor-loop",
+      "source": "https://opengameart.org/sites/default/files/fan_interval.wav",
+      "file": "fan_interval.wav",
+      "sha256": "4c0287ffdad82a7001403c82ab77e2a04475fb30c9919938b311f644f429c531",
+      "uses": [
+        "motorLow",
+        "motorHigh",
+        "rotorLow"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "Generator (loop)",
+      "author": "YCbCr",
+      "url": "https://opengameart.org/content/generator-loop",
+      "source": "https://opengameart.org/sites/default/files/loop_generator_1.mp3",
+      "file": "loop_generator_1.mp3",
+      "sha256": "c5989e33550cefb84e7e224c531662d02530e0484caa814a7fa7e7bed39f2062",
+      "uses": [
+        "motorLow",
+        "motorHigh"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - dull hammering.wav",
+      "sha256": "07129074e9c9379abd4180c9828ecdbdd2a836b87b526e8656a0d3cbc71a7537",
+      "uses": [
+        "alarm",
+        "count",
+        "start",
+        "win",
+        "loss"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - metal clatter.wav",
+      "sha256": "f865e07fa7df79b1b1599a8d3de4122e035e7f1ca4bdb5b93815c42b656c523a",
+      "uses": [
+        "win",
+        "loss",
+        "open",
+        "reward"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - thuds.wav",
+      "sha256": "c1974e127edae7f234693161c0c952e0cc4be4f67ddc8e49113c8db7553bd1d3",
+      "uses": [
+        "buy"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - ratchet2.wav",
+      "sha256": "cebcdc610927bb14ab82fb3a5ac2eb5843071ae48fd67b291dc940f400f4f77b",
+      "uses": [
+        "open",
+        "buy",
+        "reward"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - drill long.wav",
+      "sha256": "47fb1c103f25d5e110aa1d73a02b83e2006ec9d5313e198952dc8b23025e0117",
+      "uses": [
+        "rotorLow",
+        "rotorHigh"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - machine.wav",
+      "sha256": "0c9bcb4ea4146c820eb7207707733d0a8b6c90231140169bafe38f6952c2da5d",
+      "uses": [
+        "rotorHigh",
+        "motorHigh"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - dragging metal.wav",
+      "sha256": "e29e47f649d959075653ec1f451174365b0ba0a88c4b7b58d08a480cf6b0feee",
+      "uses": [
+        "scrape"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "68 Workshop Sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/content/68-workshop-sounds",
+      "source": "https://opengameart.org/sites/default/files/workshop.7z",
+      "archiveSHA256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3",
+      "file": "workshop/workshop - quiet scrape.wav",
+      "sha256": "cd833575cb9b2ef371d672b46e26871e7e7999f00d0bd7cc8968a39cd18d8a54",
+      "uses": [
+        "scrape"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "Steam release sounds",
+      "author": "bart",
+      "url": "https://opengameart.org/node/5243",
+      "source": "https://opengameart.org/sites/default/files/steam_hisses.zip",
+      "archiveSHA256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f",
+      "file": "steam hisses - Marker #2.wav",
+      "sha256": "e0f94117729588440da6f56fec934fc637b299266556fd6a27df68a03277ef6a",
+      "uses": [
+        "steam"
+      ],
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/01.wav",
+      "sha256": "5af4b02582b6e45e4eddbc1df30aa80f23dcd9b3f002dde2c55abaa6c29781ba",
+      "uses": [
+        "light1"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/02.wav",
+      "sha256": "02a9ee84d115cf063a1a1ad7ccad4c263c45571dd22be7255574d776f97f9d95",
+      "uses": [
+        "light2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/03.wav",
+      "sha256": "8572fccd38a6e85d9496bea6b3801ffdc2dcd1200130510224ab3d7a6f920bb1",
+      "uses": [
+        "light3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/04.wav",
+      "sha256": "b402a2ec8754e0e4388b41266228c5fd4ca2547c00ec936d95528869c8b0bd3a",
+      "uses": [
+        "medium1",
+        "heavy1",
+        "heavy3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/05.wav",
+      "sha256": "45fff4b41dace9a8c98a9d8419aea51b825d12d5a2f523da289e446f61175bdf",
+      "uses": [
+        "medium2",
+        "medium3",
+        "heavy2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/06.wav",
+      "sha256": "0be37442c55f187cb225e3e16b618858ac4b0f33faba9ec7a6bf354c2252cc98",
+      "uses": [
+        "medium1",
+        "medium3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/07.wav",
+      "sha256": "b43c7e695eeb98b43645a118df692cb6b4bd4213e2deb84753e2da5604613d53",
+      "uses": [
+        "medium2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/08.wav",
+      "sha256": "4cf450d279460b640afe000248a9ffbc16e2e91edf3ebb9b89fb22d750fef409",
+      "uses": [
+        "heavy1"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/09.wav",
+      "sha256": "dfdef4a6bfbb9421ea94f9e598d934b60f5a41f1f902fa94a1c110143d1b9061",
+      "uses": [
+        "heavy2"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/11.wav",
+      "sha256": "744435fde1abd478f4c04e9b71f9ea85d4e09e7c9b0b413019aa623c263e155b",
+      "uses": [
+        "heavy3"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    },
+    {
+      "work": "Stunt Rally sounds",
+      "author": "Halleck, sagetyrtle",
+      "url": "https://opengameart.org/content/stunt-rally-sounds",
+      "source": "https://opengameart.org/sites/default/files/stunt-rally-sounds.zip",
+      "file": "sounds/crash/scrap.wav",
+      "sha256": "f3f370856b26faadc918f9ef0ef30604a8f7cf6ad898ccf1fe67cad413fcf767",
+      "uses": [
+        "crush"
+      ],
+      "license": "CC-BY-SA-3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "retrieved": "2026-12-14",
+      "credit": "Stunt Rally sounds — Halleck, sagetyrtle and the Stunt Rally contributors. Uploaded by Calinou.",
+      "changes": "OVERLOAD adaptations (cuts, speed, EQ, mixing, looping and 24 kHz mono conversion) are licensed under CC BY-SA 3.0.",
+      "archiveSHA256": "a4fa895a675007c198f938bde33d0fdd9111b9ed8e6e4c78e45dd8d15278e4a4"
+    }
+  ],
+  "crashCredits": [
+    "Sources per sounds/crash/_crash.txt in stunt-rally-sounds.zip, grouped by the original game authors.",
+    "Halleck — metal hits, thump, side impacts, metal crash and heavy roll cage hits:",
+    "https://freesound.org/people/Halleck/sounds/121668/",
+    "https://freesound.org/people/Halleck/sounds/121665/",
+    "https://freesound.org/people/Halleck/sounds/121664/",
+    "https://freesound.org/people/Halleck/sounds/121685/",
+    "https://freesound.org/people/Halleck/sounds/121621/",
+    "https://freesound.org/people/Halleck/sounds/121622/",
+    "https://freesound.org/people/Halleck/sounds/121655/",
+    "https://freesound.org/people/Halleck/sounds/121669/",
+    "sagetyrtle — crash (CC0 in source credits) https://freesound.org/people/sagetyrtle/sounds/40158/"
+  ]
+}

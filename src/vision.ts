@@ -133,7 +133,7 @@ export function latestContact(
   let found: ImpactEvent | undefined
   for (let i = l - 1; i >= 0 && frames[i].tick >= tick - holdTicks; i--) {
     for (const e of frames[i].events) {
-      if (e.robot !== robot || e.tick > tick || e.tick < tick - holdTicks) continue
+      if (e.kind === 'landing' || e.robot !== robot || e.tick > tick || e.tick < tick - holdTicks) continue
       if (part !== undefined ? e.part !== part : e.kind !== 'impact' && e.kind !== 'contact') continue
       if (!found || e.tick > found.tick || (e.tick === found.tick && e.impulse > found.impulse)) found = e
     }

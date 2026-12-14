@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { parts } from '../content'
+import { trackFrame } from './track'
 import type { PartInstance, V } from '../shared'
 import {
   Forge,
@@ -86,31 +87,10 @@ function wheel(f: Forge, id: string, [w, h]: V, coat: Finish) {
       b.cyl([0, 0.05, 0], r * 0.245, 0.045, alloy, zero, 10, 0.86)
       b.cyl([0, 0.078, 0], r * 0.146, 0.02, black, zero, 6)
       b.cyl([0, 0.09, 0], r * 0.09, 0.01, coat, zero, 6)
-      if (f.detail) b.box([r * 0.5, 0.033, 0], [r * 0.09, 0.013, r * 0.11], white)
+      // Keep one asymmetric witness mark on the hub at both LODs. Without
+      // it the evenly spaced tread can appear stationary or reverse at speed.
+      b.box([r * 0.5, 0.036, 0], [r * 0.123, 0.014, r * 0.111], white)
     })
-}
-
-function track(f: Forge, [w, h, d]: V, coat: Finish, id: string) {
-  const r = h * 0.47,
-    z = d * 0.5 - r,
-    n = Math.max(2, Math.round(d / 0.47))
-  f.plate(zero, [w * 0.82, h * 0.63, d * 0.84], black, 0.1)
-  for (let i = 0; i < n; i++) {
-    const t = z * ((i * 2) / (n - 1) - 1)
-    f.cyl([0, 0, t], r * 0.8, w * 0.89, rubber, across, 14)
-    f.cyl([0, 0, t], r * 0.62, w * 0.93, iron, across, 14)
-    f.cyl([0, 0, t], r * 0.4, w * 0.95, coat, across, 9)
-    f.cyl([0, 0, t], r * 0.23, w * 0.985, alloy, across, 6)
-  }
-  const tread = (g: Forge) => {
-    g.box([0, r - 0.02, 0], [w * 0.96, 0.063, 0.137], id === 'track' ? rubber : iron)
-    g.box([0, r + 0.012, 0], [w, 0.03, 0.039], steel)
-  }
-  for (const s of sides) {
-    for (let t = -z; t < z; t += 0.145) f.nest([0, 0, t], [s < 0 ? PI : 0, 0, 0], tread)
-    for (let j = 0; j < 7; j++) f.nest([0, 0, z * s], [(s * (j + 0.5) * PI) / 7, 0, 0], tread)
-    f.box([s * w * 0.48, r * 0.72, 0], [0.025, r * 0.21, d * 0.82], coat)
-  }
 }
 
 function rotor(f: Forge, id: string, [w, h, d]: V, coat: Finish) {
@@ -583,14 +563,13 @@ function shell(f: Forge, id: string, cat: string, [w, h, d]: V, coat: Finish, de
   }
 }
 
-export function machinePart(p: PartInstance, color: string, detail: boolean, jaw = 0) {
+export function paintFor(p: PartInstance, color: string): Finish {
+  return [p.color || color, p.finish === 'metal' ? 0.74 : 0.32, roughness[p.finish ?? ''] ?? 0.37]
+}
+export function machinePart(p: PartInstance, color: string, detail: boolean, jaw = 0, animated = false) {
   const { type: id } = p,
     { cat, size } = parts[id]
-  const paint: Finish = [
-    p.color || color,
-    p.finish === 'metal' ? 0.74 : 0.32,
-    roughness[p.finish ?? ''] ?? 0.37,
-  ]
+  const paint = paintFor(p, color)
   const f = new Forge(detail)
   switch (cat) {
     case 'armor':
@@ -601,7 +580,7 @@ export function machinePart(p: PartInstance, color: string, detail: boolean, jaw
       wheel(f, id, size, paint)
       break
     case 'track':
-      track(f, size, paint, id)
+      trackFrame(f, size, paint, id, animated)
       break
     case 'rotor':
       rotor(f, id, size, paint)
@@ -632,7 +611,7 @@ export function machinePart(p: PartInstance, color: string, detail: boolean, jaw
     if (cat === 'wheel' || cat === 'track')
       for (const s of sides)
         f.decal(
-          [w * 0.5 * s + (cat === 'wheel' ? 0.019 : 0.004) * s, 0, 0],
+          [w * 0.5 * s + (cat === 'wheel' ? 0.019 : 0.004) * s, cat === 'track' ? 0.215 : 0, 0],
           h * 0.165,
           h * 0.066,
           decalIndex[p.decal],

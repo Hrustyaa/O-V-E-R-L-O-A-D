@@ -1,0 +1,845 @@
+{
+  "browser": "158.0.8127.108",
+  "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "quality": 1,
+  "build": "http://127.0.0.1:4762/assets/index-C_ZreH1f.js",
+  "seed": 71443,
+  "errors": [],
+  "gameplay": {
+    "pacing": {
+      "fps": 60.002,
+      "frame": {
+        "n": 1608,
+        "mean": 16.666,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "low1": 59.524,
+      "over33_3": 0,
+      "over50": 0
+    },
+    "cpu": {
+      "n": 1611,
+      "mean": 2.22,
+      "median": 1.9,
+      "p95": 4.6,
+      "p99": 5.5,
+      "max": 31
+    },
+    "stage": {
+      "n": 1611,
+      "mean": 1.151,
+      "median": 1,
+      "p95": 2.4,
+      "p99": 3.1,
+      "max": 5.7
+    },
+    "sound": {
+      "n": 1611,
+      "mean": 0.037,
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.2,
+      "max": 2.7
+    },
+    "impactFrames": {
+      "cpu": {
+        "n": 71,
+        "mean": 2.932,
+        "median": 2.8,
+        "p95": 5.8,
+        "p99": 7.6,
+        "max": 7.6
+      },
+      "stage": {
+        "n": 71,
+        "mean": 1.476,
+        "median": 1.4,
+        "p95": 3.2,
+        "p99": 3.8,
+        "max": 3.8
+      },
+      "effects": {
+        "n": 71,
+        "mean": 0.02,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "eventWindow": {
+        "n": 71,
+        "mean": 0.008,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "compile": 0,
+      "buffers": 0
+    },
+    "first": {
+      "physicsMs": 30.3,
+      "contact": {
+        "tick": 71,
+        "cpu": 7.1,
+        "draw": 2.8,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "heavy": {
+        "tick": 71,
+        "cpu": 7.1,
+        "draw": 2.8,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "detach": {
+        "tick": 153,
+        "cpu": 2.4,
+        "draw": 1.4,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "vision": {
+        "tick": 37,
+        "cpu": 3.2,
+        "draw": 2.2,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "xray": {
+        "tick": 511,
+        "cpu": 6.6,
+        "draw": 5.7,
+        "nextRAF": 16.7,
+        "compile": 2,
+        "buffers": 7
+      }
+    },
+    "maxima": {
+      "calls": 171,
+      "particles": 153,
+      "geometries": 106,
+      "materials": 20,
+      "audioSources": 18,
+      "heapBytes": 95676663,
+      "programs": 18,
+      "debris": 9
+    },
+    "dualSpinningContacts": 2,
+    "multiDetach": 5,
+    "wearOrCrush": 3,
+    "slowFrames": 87,
+    "positiveHeapDeltasBytes": 780750506
+  },
+  "includingKill": {
+    "pacing": {
+      "fps": 60.002,
+      "frame": {
+        "n": 1767,
+        "mean": 16.666,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "low1": 59.524,
+      "over33_3": 0,
+      "over50": 0
+    },
+    "cpu": {
+      "n": 1771,
+      "mean": 2.054,
+      "median": 1.6,
+      "p95": 4.6,
+      "p99": 5.5,
+      "max": 31
+    },
+    "stage": {
+      "n": 1771,
+      "mean": 1.08,
+      "median": 0.8,
+      "p95": 2.4,
+      "p99": 3.1,
+      "max": 5.7
+    },
+    "sound": {
+      "n": 1771,
+      "mean": 0.034,
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.2,
+      "max": 2.7
+    },
+    "impactFrames": {
+      "cpu": {
+        "n": 76,
+        "mean": 2.786,
+        "median": 2.5,
+        "p95": 5.8,
+        "p99": 7.6,
+        "max": 7.6
+      },
+      "stage": {
+        "n": 76,
+        "mean": 1.413,
+        "median": 1.4,
+        "p95": 3.2,
+        "p99": 3.8,
+        "max": 3.8
+      },
+      "effects": {
+        "n": 76,
+        "mean": 0.02,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "eventWindow": {
+        "n": 76,
+        "mean": 0.009,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "compile": 0,
+      "buffers": 0
+    },
+    "first": {
+      "physicsMs": 30.3,
+      "contact": {
+        "tick": 71,
+        "cpu": 7.1,
+        "draw": 2.8,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "heavy": {
+        "tick": 71,
+        "cpu": 7.1,
+        "draw": 2.8,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "detach": {
+        "tick": 153,
+        "cpu": 2.4,
+        "draw": 1.4,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "vision": {
+        "tick": 37,
+        "cpu": 3.2,
+        "draw": 2.2,
+        "nextRAF": 16.7,
+        "compile": 0,
+        "buffers": 0
+      },
+      "xray": {
+        "tick": 511,
+        "cpu": 6.6,
+        "draw": 5.7,
+        "nextRAF": 16.7,
+        "compile": 2,
+        "buffers": 7
+      }
+    },
+    "maxima": {
+      "calls": 171,
+      "particles": 153,
+      "geometries": 106,
+      "materials": 20,
+      "audioSources": 18,
+      "heapBytes": 95676663,
+      "programs": 18,
+      "debris": 9
+    },
+    "dualSpinningContacts": 2,
+    "multiDetach": 6,
+    "wearOrCrush": 3,
+    "slowFrames": 87,
+    "positiveHeapDeltasBytes": 795373328
+  },
+  "groups": {
+    "duel": {
+      "pacing": {
+        "fps": 60.002,
+        "frame": {
+          "n": 349,
+          "mean": 16.666,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "low1": 59.524,
+        "over33_3": 0,
+        "over50": 0
+      },
+      "cpu": {
+        "n": 350,
+        "mean": 0.974,
+        "median": 0.8,
+        "p95": 1.4,
+        "p99": 2.4,
+        "max": 31
+      },
+      "stage": {
+        "n": 350,
+        "mean": 0.42,
+        "median": 0.4,
+        "p95": 0.7,
+        "p99": 1.1,
+        "max": 2.8
+      },
+      "sound": {
+        "n": 350,
+        "mean": 0.027,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 2.7
+      },
+      "impactFrames": {
+        "cpu": {
+          "n": 13,
+          "mean": 2.138,
+          "median": 1.5,
+          "p95": 7.1,
+          "p99": 7.1,
+          "max": 7.1
+        },
+        "stage": {
+          "n": 13,
+          "mean": 0.946,
+          "median": 0.7,
+          "p95": 2.8,
+          "p99": 2.8,
+          "max": 2.8
+        },
+        "effects": {
+          "n": 13,
+          "mean": 0.015,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "eventWindow": {
+          "n": 13,
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "compile": 0,
+        "buffers": 0
+      },
+      "first": {
+        "physicsMs": 30.3,
+        "contact": {
+          "tick": 71,
+          "cpu": 7.1,
+          "draw": 2.8,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "heavy": {
+          "tick": 71,
+          "cpu": 7.1,
+          "draw": 2.8,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "detach": {
+          "tick": 153,
+          "cpu": 2.4,
+          "draw": 1.4,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "vision": null,
+        "xray": null
+      },
+      "maxima": {
+        "calls": 96,
+        "particles": 97,
+        "geometries": 61,
+        "materials": 11,
+        "audioSources": 14,
+        "heapBytes": 62975905,
+        "programs": 16,
+        "debris": 3
+      },
+      "dualSpinningContacts": 0,
+      "multiDetach": 1,
+      "wearOrCrush": 1,
+      "slowFrames": 18,
+      "positiveHeapDeltasBytes": 128296248,
+      "gpu": {
+        "n": 110,
+        "mean": 5.138,
+        "p95": 7.478
+      },
+      "physics": {
+        "n": 340,
+        "mean": 0.499,
+        "p95": 0.7
+      },
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    "kill": {
+      "pacing": {
+        "fps": 60.002,
+        "frame": {
+          "n": 159,
+          "mean": 16.666,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "low1": 59.524,
+        "over33_3": 0,
+        "over50": 0
+      },
+      "cpu": {
+        "n": 160,
+        "mean": 0.381,
+        "median": 0.4,
+        "p95": 0.5,
+        "p99": 0.8,
+        "max": 1.2
+      },
+      "stage": {
+        "n": 160,
+        "mean": 0.358,
+        "median": 0.4,
+        "p95": 0.5,
+        "p99": 0.6,
+        "max": 1.1
+      },
+      "sound": {
+        "n": 160,
+        "mean": 0.011,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.2
+      },
+      "impactFrames": {
+        "cpu": {
+          "n": 5,
+          "mean": 0.7,
+          "median": 0.5,
+          "p95": 1.2,
+          "p99": 1.2,
+          "max": 1.2
+        },
+        "stage": {
+          "n": 5,
+          "mean": 0.52,
+          "median": 0.4,
+          "p95": 1.1,
+          "p99": 1.1,
+          "max": 1.1
+        },
+        "effects": {
+          "n": 5,
+          "mean": 0.02,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "eventWindow": {
+          "n": 5,
+          "mean": 0.02,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "compile": 0,
+        "buffers": 0
+      },
+      "first": {
+        "physicsMs": 0,
+        "contact": {
+          "tick": 251.249,
+          "cpu": 0.5,
+          "draw": 0.4,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "heavy": {
+          "tick": 251.249,
+          "cpu": 0.5,
+          "draw": 0.4,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "detach": {
+          "tick": 255,
+          "cpu": 0.8,
+          "draw": 0.5,
+          "nextRAF": 16.6,
+          "compile": 0,
+          "buffers": 0
+        },
+        "vision": null,
+        "xray": null
+      },
+      "maxima": {
+        "calls": 91,
+        "particles": 96,
+        "geometries": 59,
+        "materials": 14,
+        "audioSources": 10,
+        "heapBytes": 60356962,
+        "programs": 17,
+        "debris": 3
+      },
+      "dualSpinningContacts": 0,
+      "multiDetach": 1,
+      "wearOrCrush": 0,
+      "slowFrames": 0,
+      "positiveHeapDeltasBytes": 14622822,
+      "gpu": {
+        "n": 41,
+        "mean": 5.508,
+        "p95": 7.236
+      },
+      "physics": null,
+      "roster": [
+        "RIPTIDE 07",
+        "ROLLBACK"
+      ]
+    },
+    "ffa": {
+      "pacing": {
+        "fps": 60.002,
+        "frame": {
+          "n": 525,
+          "mean": 16.666,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "low1": 59.524,
+        "over33_3": 0,
+        "over50": 0
+      },
+      "cpu": {
+        "n": 526,
+        "mean": 1.989,
+        "median": 1.2,
+        "p95": 4.5,
+        "p99": 5.7,
+        "max": 6.7
+      },
+      "stage": {
+        "n": 526,
+        "mean": 0.974,
+        "median": 0.6,
+        "p95": 2.3,
+        "p99": 2.9,
+        "max": 3.5
+      },
+      "sound": {
+        "n": 526,
+        "mean": 0.033,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.2,
+        "max": 0.4
+      },
+      "impactFrames": {
+        "cpu": {
+          "n": 26,
+          "mean": 2.604,
+          "median": 2.1,
+          "p95": 5,
+          "p99": 5.8,
+          "max": 5.8
+        },
+        "stage": {
+          "n": 26,
+          "mean": 1.338,
+          "median": 1.1,
+          "p95": 3.2,
+          "p99": 3.5,
+          "max": 3.5
+        },
+        "effects": {
+          "n": 26,
+          "mean": 0.019,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "eventWindow": {
+          "n": 26,
+          "mean": 0.004,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "compile": 0,
+        "buffers": 0
+      },
+      "first": {
+        "physicsMs": 0.9,
+        "contact": {
+          "tick": 70,
+          "cpu": 1.5,
+          "draw": 0.7,
+          "nextRAF": 16.8,
+          "compile": 0,
+          "buffers": 0
+        },
+        "heavy": {
+          "tick": 70,
+          "cpu": 1.5,
+          "draw": 0.7,
+          "nextRAF": 16.8,
+          "compile": 0,
+          "buffers": 0
+        },
+        "detach": {
+          "tick": 130,
+          "cpu": 1.1,
+          "draw": 0.4,
+          "nextRAF": 16.6,
+          "compile": 0,
+          "buffers": 0
+        },
+        "vision": null,
+        "xray": null
+      },
+      "maxima": {
+        "calls": 167,
+        "particles": 143,
+        "geometries": 98,
+        "materials": 14,
+        "audioSources": 18,
+        "heapBytes": 78321062,
+        "programs": 17,
+        "debris": 8
+      },
+      "dualSpinningContacts": 1,
+      "multiDetach": 2,
+      "wearOrCrush": 1,
+      "slowFrames": 27,
+      "positiveHeapDeltasBytes": 274246341,
+      "gpu": {
+        "n": 154,
+        "mean": 5.838,
+        "p95": 9.14
+      },
+      "physics": {
+        "n": 510,
+        "mean": 0.936,
+        "p95": 2.2
+      },
+      "roster": [
+        "RIPTIDE 07",
+        "KOBALT",
+        "VULCAN",
+        "ROLLBACK"
+      ]
+    },
+    "vision": {
+      "pacing": {
+        "fps": 60.003,
+        "frame": {
+          "n": 734,
+          "mean": 16.666,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "low1": 59.524,
+        "over33_3": 0,
+        "over50": 0
+      },
+      "cpu": {
+        "n": 735,
+        "mean": 2.979,
+        "median": 3.1,
+        "p95": 4.8,
+        "p99": 5.5,
+        "max": 7.6
+      },
+      "stage": {
+        "n": 735,
+        "mean": 1.627,
+        "median": 1.6,
+        "p95": 2.6,
+        "p99": 3.3,
+        "max": 5.7
+      },
+      "sound": {
+        "n": 735,
+        "mean": 0.044,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.2,
+        "max": 0.4
+      },
+      "impactFrames": {
+        "cpu": {
+          "n": 32,
+          "mean": 3.522,
+          "median": 3.4,
+          "p95": 6,
+          "p99": 7.6,
+          "max": 7.6
+        },
+        "stage": {
+          "n": 32,
+          "mean": 1.803,
+          "median": 1.6,
+          "p95": 3.3,
+          "p99": 3.8,
+          "max": 3.8
+        },
+        "effects": {
+          "n": 32,
+          "mean": 0.022,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "eventWindow": {
+          "n": 32,
+          "mean": 0.016,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "compile": 0,
+        "buffers": 0
+      },
+      "first": {
+        "physicsMs": 1.2,
+        "contact": {
+          "tick": 70,
+          "cpu": 2.4,
+          "draw": 1.5,
+          "nextRAF": 16.6,
+          "compile": 0,
+          "buffers": 0
+        },
+        "heavy": {
+          "tick": 70,
+          "cpu": 2.4,
+          "draw": 1.5,
+          "nextRAF": 16.6,
+          "compile": 0,
+          "buffers": 0
+        },
+        "detach": {
+          "tick": 130,
+          "cpu": 3.4,
+          "draw": 1.7,
+          "nextRAF": 16.6,
+          "compile": 0,
+          "buffers": 0
+        },
+        "vision": {
+          "tick": 37,
+          "cpu": 3.2,
+          "draw": 2.2,
+          "nextRAF": 16.7,
+          "compile": 0,
+          "buffers": 0
+        },
+        "xray": {
+          "tick": 511,
+          "cpu": 6.6,
+          "draw": 5.7,
+          "nextRAF": 16.7,
+          "compile": 2,
+          "buffers": 7
+        }
+      },
+      "maxima": {
+        "calls": 171,
+        "particles": 153,
+        "geometries": 106,
+        "materials": 20,
+        "audioSources": 18,
+        "heapBytes": 95676663,
+        "programs": 18,
+        "debris": 9
+      },
+      "dualSpinningContacts": 1,
+      "multiDetach": 2,
+      "wearOrCrush": 1,
+      "slowFrames": 42,
+      "positiveHeapDeltasBytes": 378207917,
+      "gpu": {
+        "n": 180,
+        "mean": 6.292,
+        "p95": 10.081
+      },
+      "physics": {
+        "n": 710,
+        "mean": 1.247,
+        "p95": 2.4
+      },
+      "roster": [
+        "RIPTIDE 07",
+        "KOBALT",
+        "VULCAN",
+        "ROLLBACK"
+      ]
+    }
+  },
+  "tasks": {
+    "active": [],
+    "total": 5
+  },
+  "gc": {
+    "n": 38,
+    "mean": 1.456,
+    "median": 1.266,
+    "p95": 3.365,
+    "p99": 5.373,
+    "max": 5.373
+  },
+  "majorGC": 4
+}
