@@ -12,7 +12,7 @@ function condition(state: PartState, links: Connection[]): Diagnosis | undefined
 }
 
 // Rapier reports transforms in world space. Compare the assembly in its common
-// blueprint pose, transferring only measured wear. Detached pieces still set the
+// blueprint pose, retaining measured dents and fixed-mount offsets. Detached pieces set the
 // original bounding box and camera fit but are hidden on the assembled model.
 function inspection(bp: RobotBlueprint, bot: RobotRuntime, tick: number) {
   const states = new Map(bot.parts.map((s) => [s.id, s]))
@@ -33,7 +33,7 @@ function inspection(bp: RobotBlueprint, bot: RobotRuntime, tick: number) {
       return [state.id, { state, links, issue: condition(state, links) }]
     }),
   )
-  return { model, readings, tick, hidden, mass: bot.mass }
+  return { model, readings, tick, hidden, mass: bot.mass, frame: bot }
 }
 
 export function compareDamage(record: Recording) {

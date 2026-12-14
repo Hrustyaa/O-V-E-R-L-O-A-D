@@ -2,7 +2,7 @@ import { highlightPass } from './bloom'
 import { GpuTiming } from './timing'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import type { MatchConfig, ReplayFrame, RobotBlueprint, V } from '../shared'
+import type { Dent, MatchConfig, ReplayFrame, RobotBlueprint, V } from '../shared'
 import { analyze } from '../workshop/graph'
 import { staticBalance, type VisionMode } from '../vision'
 import type { ImpactEvent } from '../shared'
@@ -11,6 +11,7 @@ import { Effects } from './effects'
 import { Materials } from './materials'
 import { Foundry } from './foundry'
 import { Rig, Vision, type GarageOptions } from './rig'
+import { surfaceDents, type Inspection } from './inspection'
 import { H, PI } from './fabrication'
 export type { GarageOptions } from './rig'
 
@@ -38,11 +39,17 @@ const clamp = T.MathUtils.clamp
 const iso = PI * 0.833
 // Fit all eight projected corners at the initial oblique angle. Keep this distance
 // while the operator orbits, so a change of angle never cancels manual zoom.
-function catalogFit(size: T.Vector3, aspect: number, fov: number, width: number) {
-  const sx = Math.sin(iso),
-    cz = Math.cos(iso),
-    sp = Math.sin(0.31),
-    cp = Math.cos(0.31)
+function catalogFit(
+  size: T.Vector3,
+  aspect: number,
+  fov: number,
+  width: number,
+  angle?: Inspection['angle'],
+) {
+  const sx = Math.sin(angle?.yaw ?? iso),
+    cz = Math.cos(angle?.yaw ?? iso),
+    sp = Math.sin(angle?.pitch ?? 0.31),
+    cp = Math.cos(angle?.pitch ?? 0.31)
   const tan = Math.tan((fov * PI) / 360)
   const span = width <= 1050 ? 0.365 : 0.435
   let d = 0.22
@@ -291,7 +298,13 @@ export class Stage {
     }
     const rig = this.rigs[0]
     rig.rebuild(bp, options)
-    if (reset) this.view('iso')
+    if (reset) {
+      this.view('iso')
+      if (options.inspection?.angle) {
+        this.yaw = options.inspection.angle.yaw
+        this.pitch = options.inspection.angle.pitch
+      }
+    }
     // Reuse the garage's receiving turntable. Only scale its footprint in catalog
     // views. Leave the floor, lights, grid, collision sizes and model at world scale.
     const platform = this.place.terrain.children.find(
@@ -460,7 +473,8 @@ export class Stage {
     if (garage) {
       const fit = Math.max(0.44, rig.size.x, rig.size.z, rig.size.y * 1.25)
       distance = fit * Math.max(1.88, 3.04 / c.aspect) * this.zoom
-      if (rig.garage.catalog) distance = catalogFit(rig.size, c.aspect, c.fov, this.w) * this.zoom
+      if (rig.garage.catalog)
+        distance = catalogFit(rig.size, c.aspect, c.fov, this.w, rig.garage.inspection?.angle) * this.zoom
       else if (rig.bp.id === 'display' || rig.bp.id === 'box') distance *= 1.34
       if (rig.garage.autoRotate && !this.pointer && !options.paused) this.yaw += dt * 0.21
       target.copy(rig.center).add(this.pan)
@@ -666,6 +680,14 @@ export class Stage {
     this.cast(x, y)
     const p = this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -height), point)
     return p ? p.toArray() : null
+  }
+  inspectionPoint(hit: Dent) {
+    const rig = this.rigs[0]
+    const part = rig.pieces.get(rig.bp.parts[0].id)!
+    for (const mesh of part.meshes) {
+      const contact = surfaceDents(mesh, [hit])[0]
+      if (contact) return mesh.localToWorld(new T.Vector3(...contact.p)).toArray() as V
+    }
   }
   project(p: V) {
     point.fromArray(p).project(this.camera)
