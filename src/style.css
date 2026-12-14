@@ -260,9 +260,6 @@ em,
   background: linear-gradient(90deg, #213340cc, transparent);
   transform: translateX(6px);
 }
-.main-nav button:hover svg {
-  color: var(--accent);
-}
 .main-nav .main-action,
 .hot {
   background: linear-gradient(105deg, #ff5e10, #ed4607);
@@ -282,6 +279,12 @@ em,
   font-size: clamp(22px, min(2.3vw, 4.4vh), 54px);
   margin-bottom: 1.6vh;
   box-shadow: 0 0 34px #ff5b1633;
+  transition:
+    filter 0.18s ease,
+    transform 0.16s;
+}
+.main-nav .quick:hover {
+  filter: brightness(1.04);
 }
 .quick-text {
   white-space: nowrap;
@@ -322,7 +325,6 @@ p.lock-note {
   margin-right: 0.86em;
   width: 0.85em;
 }
-.main-action:hover,
 .hot:hover {
   filter: brightness(1.15);
   color: white;
