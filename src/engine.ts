@@ -1,12 +1,5 @@
 import { analyzeStrike, type Analysis } from './ui/review'
-import {
-  accentSeconds,
-  impactRate,
-  classifyImpact,
-  EventWindow,
-  consequence,
-  type Notice,
-} from './impactPresentation'
+import { accentSeconds, impactRate, classifyImpact, EventWindow } from './impactPresentation'
 import { Simulation } from './sim'
 import { Experiment } from './sim/challenges'
 import { Stage } from './render'
@@ -58,7 +51,6 @@ export class Game {
   physics: number[] = []
   diagnostics = false
   latestHit?: ImpactEvent
-  notice?: Notice
   private delivered = new EventWindow()
   private slowUntil = 0
   scrub(tick: number) {
@@ -66,7 +58,7 @@ export class Game {
     this.tick = Math.max(this.clip.frames[0].tick, Math.min(tick, this.clip.frames.at(-1)!.tick))
     this.frame = seek(this.clip, this.tick).frame
     this.prev = undefined
-    this.latestHit = this.notice = undefined
+    this.latestHit = undefined
     this.events = []
     this.delivered.reset()
     this.stage.resetImpacts()
@@ -146,7 +138,7 @@ export class Game {
     this.events = []
     this.snapshots = []
     this.prev = undefined
-    this.latestHit = this.notice = undefined
+    this.latestHit = undefined
     this.slow = this.slowUntil = 0
     this.delivered.reset()
   }
@@ -345,14 +337,6 @@ export class Game {
       }
       const scene = this.mode !== 'off' && this.mode !== 'garage'
       this.events = this.delivered.take(this.events, this.tick)
-      if (this.events.length && scene)
-        this.notice = consequence(
-          this.events,
-          this.frame,
-          this.config.robots[this.focus],
-          this.focus,
-          this.notice,
-        )
       const rendered = scene ? { ...(pose ?? this.frame), events: this.events } : null
       if (this.events.length) {
         for (const e of this.events) {

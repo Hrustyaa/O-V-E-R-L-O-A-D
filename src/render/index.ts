@@ -1,3 +1,4 @@
+import { parts } from '../catalog'
 import { highlightPass } from './bloom'
 import { GpuTiming } from './timing'
 import * as T from 'three'
@@ -11,7 +12,7 @@ import { Effects } from './effects'
 import { Materials } from './materials'
 import { Foundry } from './foundry'
 import { Rig, Vision, type GarageOptions } from './rig'
-import { surfaceDents, type Inspection } from './inspection'
+import { inspectionGain, surfaceDents, type Inspection } from './inspection'
 import { H, PI } from './fabrication'
 export type { GarageOptions } from './rig'
 
@@ -107,6 +108,7 @@ export class Stage {
   private screenRatio = 0
   private lost = false
   private disposed = false
+  private benchLight?: { position: T.Vector3; intensity: number }
   private shake = 0
   private recoil = new T.Vector3()
   private display?: { time: number; pointer: T.Vector2; filtered: T.Vector2; light?: T.PointLight }
@@ -263,6 +265,7 @@ export class Stage {
     this.gpu?.clear()
     this.fx.reset()
     this.fx.root.visible = false
+    this.benchLight = undefined
     this.place?.dispose()
     this.place = undefined
     for (const rig of this.rigs) rig.dispose()
@@ -297,6 +300,20 @@ export class Stage {
       this.scene.add(this.rigs[0].root)
     }
     const rig = this.rigs[0]
+    // Rake the existing white key across the workpiece. Both captures share
+    // the same light direction, regardless of which parts have broken away.
+    const angle = options.inspection?.angle
+    const key = this.place.key
+    if (angle) {
+      this.benchLight ??= { position: key.position.clone(), intensity: key.intensity }
+      const side = angle.yaw + 1.24
+      key.position.set(8 * Math.sin(side), angle.pitch < 0 ? -3 : 3, 8 * Math.cos(side))
+      key.intensity = 3.6
+    } else if (this.benchLight) {
+      key.position.copy(this.benchLight.position)
+      key.intensity = this.benchLight.intensity
+      this.benchLight = undefined
+    }
     rig.rebuild(bp, options)
     if (reset) {
       this.view('iso')
@@ -686,7 +703,13 @@ export class Stage {
     const part = rig.pieces.get(rig.bp.parts[0].id)!
     for (const mesh of part.meshes) {
       const contact = surfaceDents(mesh, [hit])[0]
-      if (contact) return mesh.localToWorld(new T.Vector3(...contact.p)).toArray() as V
+      if (contact) {
+        // Centre the shared strip halfway along the displayed indentation.
+        const centre = new T.Vector3(...contact.p)
+        const gain = inspectionGain(parts[part.data.type].material)
+        centre.addScaledVector(new T.Vector3(...hit.n).normalize(), hit.depth * gain * 0.5)
+        return mesh.localToWorld(centre).toArray() as V
+      }
     }
   }
   project(p: V) {

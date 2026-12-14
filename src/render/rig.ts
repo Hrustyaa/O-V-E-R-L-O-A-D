@@ -15,7 +15,13 @@ import { machinePart, sides, bearing, paintFor } from './machines'
 import { Materials } from './materials'
 import { interpolate } from './foundry'
 import { TrackMotion } from './track'
-import { inspectionProfile, refineContacts, surfaceDents, type Inspection } from './inspection'
+import {
+  inspectionGain,
+  inspectionProfile,
+  refineContacts,
+  surfaceDents,
+  type Inspection,
+} from './inspection'
 import { mobile, wheels } from '../sim/shapes'
 
 export interface GarageOptions {
@@ -59,71 +65,59 @@ const tmp = new T.Vector3(),
   direction = new T.Vector3(),
   offset = new T.Vector3()
 
-// The pristine positions and colours are retained so seeking a replay backward
-// rebuilds the exact geometry at that tick without accumulating rounding drift.
-export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number, review = false) {
-  const { position, color, normal } = geometry.attributes
+// Only deform positions and normals. UV, paint, finish and markings follow the
+// surface unchanged, including on free debris and when seeking a replay.
+export function indent(geometry: T.BufferGeometry, dents: Dent[], scale: number, gain?: number) {
+  const { position, normal } = geometry.attributes
   const orig = geometry.userData
-  const finish = review ? geometry.attributes.finish : undefined
-  if (finish) {
-    orig.finish ??= finish.array.slice()
-    finish.array.set(orig.finish)
-    finish.needsUpdate = true
-  }
   if (!orig.pos) {
     orig.pos = position.array.slice()
-    orig.col = color?.array.slice()
     orig.norm = normal?.array.slice()
   }
   position.array.set(orig.pos)
-  color?.array.set(orig.col)
   normal?.array.set(orig.norm)
+  const limit = scale * 0.36 * (gain ?? 1)
   for (const { p, n, depth, radius } of dents) {
     impact.fromArray(p)
     direction.fromArray(n).normalize()
     const r = Math.max(0.08, radius),
       r2 = r * r
     for (let i = 0; i < position.count; i++) {
-      if (review) tmp.fromArray(orig.pos, i * 3)
+      if (gain) tmp.fromArray(orig.pos, i * 3)
       else tmp.fromBufferAttribute(position, i)
       tmp.sub(impact)
       const d2 = tmp.lengthSq()
       if (d2 >= r2) continue
-      const x = Math.sqrt(d2 / r2),
-        w = 1 - x * x * (3 - 2 * x)
-      const wrinkle = Math.sin(tmp.x * 54 + tmp.z * 72 + tmp.y * 37) * Math.sin(x * Math.PI) * 0.084
-      // The inspection surface resolves the compressed edge around the hit.
-      // Keep the measured central depth and the same displacement bound.
-      const dent = review
-        ? depth * inspectionProfile(x, wrinkle)
-        : Math.min(depth, scale * 0.35) * (w + wrinkle)
-      tmp.fromBufferAttribute(position, i).addScaledVector(direction, dent)
+      const x = Math.sqrt(d2 / r2)
+      let dent: number
+      if (gain) {
+        // Leave clearance to the far side of the footprint along the actual
+        // incoming normal, especially at the bevels of thin stacked panels.
+        const along = tmp.dot(direction)
+        const clearance = Math.sqrt(r2 - d2 + along * along) - along
+        dent = Math.min(depth * gain * inspectionProfile(x), 0.8 * clearance)
+      } else {
+        const wrinkle = Math.sin(tmp.x * 54 + tmp.z * 72 + tmp.y * 37) * Math.sin(x * Math.PI) * 0.084
+        dent = Math.min(depth, scale * 0.35) * (1 - x * x * (3 - 2 * x) + wrinkle)
+      }
       offset.fromArray(orig.pos, i * 3)
-      tmp
-        .sub(offset)
-        .clampLength(0, scale * 0.36)
-        .add(offset)
+      tmp.fromBufferAttribute(position, i).sub(offset)
+      if (gain && dent > 0) {
+        // Combine overlapping creases without driving a thin skin through
+        // the layer below it. Orthogonal components remain independent.
+        const pressed = tmp.dot(direction)
+        if (pressed > 0) dent = Math.hypot(pressed, dent) - pressed
+      }
+      tmp.addScaledVector(direction, dent).clampLength(0, limit).add(offset)
       position.setXYZ(i, tmp.x, tmp.y, tmp.z)
-      if (review) {
-        if (finish) finish.setY(i, Math.min(1, finish.getY(i) + w * 0.14))
-        continue
-      }
-      if (!color) continue // X-Ray creases use the same displacement as their panel.
-      const grey = 0.032 + 0.28 * Math.abs(Math.sin(tmp.z * 147 + tmp.x * 71))
-      const intensity = Math.min(1, (depth / 0.09) * w * 1.65)
-      for (let ch = 0; ch < 3; ch++) {
-        const j = i * 3 + ch
-        color.array[j] = color.array[j] * (1 - intensity) + grey * intensity
-      }
     }
   }
   position.needsUpdate = true
-  if (color) color.needsUpdate = true
   if (normal) {
     if (dents.length) {
       geometry.computeVertexNormals()
       // Preserve authored smooth shading on undamaged fittings.
-      if (review)
+      if (gain)
         for (let i = 0; i < normal.count; i++) {
           const j = i * 3
           if (
@@ -217,7 +211,8 @@ class Piece {
       const hits = surfaceDents(mesh, wear.dents)
       if (!hits.length) continue
       refineContacts(g, hits, isolated)
-      indent(g, hits, Math.min(...parts[this.data.type].size), true)
+      const def = parts[this.data.type]
+      indent(g, hits, Math.min(...def.size), inspectionGain(def.material))
     }
   }
   // Keep manufactured seams stable through deformations and reverse replay.
@@ -248,19 +243,12 @@ class Piece {
     this.root.add(line)
     this.contour = line
   }
-  private surface(
-    wear: Wear | undefined,
-    xray: boolean,
-    selected: boolean,
-    hot: boolean,
-    ghost?: boolean,
-    garage = false,
-  ) {
+  private surface(wear: Wear | undefined, xray: boolean, selected: boolean, hot: boolean, ghost?: boolean) {
     const m = this.mats
     if (ghost !== undefined) return ghost ? m.error : m.ghost
-    if (garage && wear?.detached) return m.error
+    if (wear?.detached) return m.base
     const failed = wear && (wear.hp < 0.15 || wear.function <= 0)
-    if (xray && !wear?.detached) {
+    if (xray) {
       if (selected) return m.xraySelection
       if (failed) return m.xrayFault
       switch (parts[this.data.type].cat) {
@@ -281,8 +269,8 @@ class Piece {
           return m.xrayTool
       }
     }
-    if (selected && !wear?.detached) return m.selected
-    return failed ? m.worn : hot ? m.hot : m.base
+    if (selected) return m.selected
+    return hot ? m.hot : m.base
   }
   skin(
     wear: Wear | undefined,
@@ -290,14 +278,13 @@ class Piece {
     selected: boolean,
     hot = false,
     ghost?: boolean,
-    garage = false,
     angle = 0,
     diagnostic?: T.Material,
   ) {
     const { size } = parts[this.data.type]
     const m = this.mats
     this.detached = !!wear?.detached
-    const mat = diagnostic ?? this.surface(wear, xray, selected, hot, ghost, garage)
+    const mat = diagnostic ?? this.surface(wear, xray, selected, hot, ghost)
     const dents = wear?.dents ?? pristine
     const changed = !sameDents(this.dents, dents)
     for (const mesh of this.meshes) {
@@ -472,7 +459,6 @@ export class Rig {
         !!this.garage.selected?.includes(id),
         false,
         undefined,
-        true,
         0,
         this.garage.inspection ? this.mats.base : undefined,
       )
@@ -537,7 +523,7 @@ export class Rig {
           .rotateY(y * H)
           .rotateZ(z * H)
       }
-      piece.skin(p, xray, p.id === selected, p.temp > 88, undefined, false, p.angle)
+      piece.skin(p, xray, p.id === selected, p.temp > 88, undefined, p.angle)
       if (p.jaws) {
         // The visual pivots are local to a virtual base. Convert both independent
         // world-space joint poses, including free fragments, back to that frame.

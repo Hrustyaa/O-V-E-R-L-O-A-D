@@ -7,7 +7,7 @@ import { initPhysics, Simulation } from '../sim'
 import type { Materials } from './materials'
 import { Rig } from './rig'
 import { compareDamage, damageView } from '../ui/damageData'
-import { inspectionAngle, surfaceDents } from './inspection'
+import { inspectionAngle, inspectionGain, refineContacts, surfaceDents } from './inspection'
 
 beforeAll(initPhysics)
 const owned: { dispose(): void }[] = []
@@ -190,6 +190,8 @@ describe('animated machine rig', () => {
     const before = bot.frame()
     rig.update(before, undefined, 1, true)
     expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.xrayFault)
+    bot.map.get('P06')!.state.hp = 0.01
+    bot.map.get('P06')!.state.temp = 102
     for (const edge of bot.links) if (lost.includes(edge.a) || lost.includes(edge.b)) edge.health = 0
     bot.fracture()
     const after = bot.frame()
@@ -204,7 +206,7 @@ describe('animated machine rig', () => {
       expect(rig.pieces.get('P15')!.mount?.visible).toBe(false)
     }
     expect(rig.pieces.get('P04')!.meshes[0].material).toBe(mats.hot)
-    expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.worn)
+    expect(rig.pieces.get('P05')!.meshes[0].material).toBe(mats.base)
     rig.update(before, after, 0.5, true)
     expect(rig.pieces.get('P15')!.mount?.visible).toBe(true)
     expect(rig.pieces.get('P15')!.mount?.material).toBe(mats.xrayTool)
@@ -290,12 +292,20 @@ describe('damage inspection', () => {
     const hits = surfaceDents(mesh(), state.dents)
     const clean = mesh().geometry.attributes.position.array.slice()
     expect(hits).toHaveLength(state.dents.length)
+    // Compare against independently subdivided original paint, including
+    // the new vertices between decals. Never trust a cached post-hit colour.
+    const expected = own(mesh().geometry.clone())
+    refineContacts(expected, hits, true)
     const inspection = { frame: pair.after.frame, angle }
     rig.rebuild(after, { inspection })
     const g = mesh().geometry
     const attrs = g.attributes
     expect(mesh().material).toBe(mats.base)
-    expect(attrs.color.array.every((v, i) => v === g.userData.col[i])).toBe(true)
+    for (const name of ['color', 'finish', 'uv']) {
+      const pristine = expected.attributes[name]
+      expect(attrs[name].count).toBe(pristine.count)
+      expect(attrs[name].array.every((v, i) => v === pristine.array[i])).toBe(true)
+    }
     expect(attrs.position.count).toBeGreaterThan(clean.length / 3)
     expect(attrs.position.count).toBeLessThan(clean.length / 3 + 7000)
     expect(
@@ -315,8 +325,13 @@ describe('damage inspection', () => {
       peak = Math.max(peak, d)
     }
     expect(outside).toBe(0)
-    expect(peak).toBeGreaterThan(minimum * 0.9)
-    expect(peak).toBeLessThanOrEqual(Math.min(...parts[after.parts[0].type].size) * 0.36 + 1e-6)
+    const def = parts[after.parts[0].type]
+    const gain = inspectionGain(def.material)
+    expect(gain).toBeGreaterThanOrEqual(1.5)
+    expect(gain).toBeLessThanOrEqual(2)
+    expect(peak).toBeGreaterThan(minimum * gain * 0.9)
+    expect(peak).toBeLessThanOrEqual(Math.min(...def.size) * 0.36 * gain + 1e-6)
+    expect(Math.max(...state.dents.map((d) => d.depth))).toBeLessThanOrEqual(Math.min(...def.size) * 0.36)
     const position = attrs.position as T.BufferAttribute
     const version = position.version
     rig.style(false)
@@ -327,6 +342,20 @@ describe('damage inspection', () => {
     rig.rebuild(before, { inspection: { frame: pair.before.frame, angle } })
     expect(mesh().geometry.attributes.position.array).toEqual(clean)
     expect(state).toEqual(saved)
+  })
+
+  it('keeps the outer sheet in focus when a proxy overlaps an internal layer', () => {
+    const g = own(new T.BufferGeometry())
+    g.setAttribute(
+      'position',
+      new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 0, 1, 0, -1, -1, 0.08, 1, -1, 0.08, 0, 1, 0.08], 3),
+    )
+    g.setIndex([0, 1, 2, 3, 4, 5])
+    const mesh = new T.Mesh(g, materials().base)
+    const hit = surfaceDents(mesh, [{ p: [0, 0, 0.01], n: [0, 0, -1], radius: 0.13, depth: 0.04 }])[0]
+    expect(hit.p[2]).toBeCloseTo(0.08)
+    expect(inspectionGain('rubber')).toBe(1)
+    expect(inspectionGain('carbon')).toBe(1)
   })
 
   it('retains real mount displacement, hides detached parts and invents no dents for numeric wear', () => {

@@ -25,16 +25,21 @@ export function inspectionAngle(part?: PartInstance) {
   const front = z - nz * 0.35
   const azimuth = Math.abs(side) > Math.abs(front) * 1.6 ? 1.05 : 0.52
   const yaw = (side < 0 ? -1 : 1) * (front > 0 ? azimuth : Math.PI - azimuth)
-  const pitch = ny > 0.65 && y < 0 && Math.abs(z) < 0.2 ? -0.46 : ny < -0.55 ? 0.51 : 0.41
+  const pitch = ny > 0.65 && y < 0 && Math.abs(z) < 0.2 ? -0.46 : ny < -0.55 ? 0.46 : 0.56
   return { yaw, pitch, hit }
 }
 
-// A shallow roll at the perimeter, fading to zero at the contact radius.
-// Limit the high-frequency component to keep overlapping thin layers together.
-export function inspectionProfile(x: number, wrinkle: number) {
-  const hollow = 1 - T.MathUtils.smoothstep(x, 0.06, 0.94)
-  const lip = Math.sin(Math.PI * T.MathUtils.smoothstep(x, 0.52, 1)) * 0.085
-  return Math.min(1, hollow + wrinkle * 0.48 - lip)
+// Presentation gain only. The simulation's Dent, collider and reported mm stay unchanged.
+export function inspectionGain(material: string) {
+  return material === 'steel' ? 1.7 : material === 'alloy' ? 1.8 : 1
+}
+
+// A pressed centre, sloped shoulders and a narrow return at the edge of the fold.
+// The profile is evaluated in the original skin so overlapping hits cannot migrate.
+export function inspectionProfile(x: number) {
+  const crease = T.MathUtils.smoothstep(x, 0.14, 0.91)
+  const lip = Math.sin(Math.PI * T.MathUtils.smoothstep(x, 0.68, 1))
+  return 1 - 0.78 * crease - 0.22 * x - 0.095 * lip
 }
 
 // Convex collision proxies can be above a sloping panel or between bevels.
@@ -51,12 +56,26 @@ export function surfaceDents(mesh: T.Mesh, hits: Dent[]) {
   for (const hit of hits) {
     const p = new T.Vector3(...hit.p).sub(mesh.position)
     const n = new T.Vector3(...hit.n).normalize()
+    // A proxy can sit inside several layers. The first facing sheet on the
+    // incoming ray is the visible skin, even if a hidden plate is nearer.
+    const ray = new T.Ray(p.clone().addScaledVector(n, -hit.radius - 0.04), n)
+    let front = Infinity
     let best = Infinity
     const delta = new T.Vector3()
     const centre = new T.Vector3()
     for (let i = 0; i < index.count; i += 3) {
       tri.setFromAttributeAndIndices(positions, index.getX(i), index.getX(i + 1), index.getX(i + 2))
       if (tri.getNormal(normal).dot(n) > -0.15) continue
+      if (ray.intersectTriangle(tri.a, tri.b, tri.c, true, closest)) {
+        const along = delta.subVectors(closest, p).dot(n)
+        // Only prefer a ray hit outside the proxy. On glancing blows a
+        // deeper intersection can be a distant face of the same sheet.
+        if (along <= 0 && along < front) {
+          front = along
+          centre.copy(closest)
+        }
+      }
+      if (Number.isFinite(front)) continue
       tri.closestPointToPoint(p, closest)
       const dist = closest.distanceToSquared(p)
       if (dist >= best) continue
@@ -67,7 +86,7 @@ export function surfaceDents(mesh: T.Mesh, hits: Dent[]) {
       centre.copy(closest)
       best = dist
     }
-    if (Number.isFinite(best)) projected.push({ ...hit, p: centre.toArray() as V })
+    if (Number.isFinite(front) || Number.isFinite(best)) projected.push({ ...hit, p: centre.toArray() as V })
   }
   return projected
 }

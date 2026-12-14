@@ -1,6 +1,7 @@
 import { FocusStrike } from './Strike'
 import { PhysicsVision } from './PhysicsVision'
-import { classifyImpact } from '../impactPresentation'
+import { noticeText, mechanismStatus } from './damageNotices'
+import { classifyImpact, noticeAt } from '../impactPresentation'
 import './combat.css'
 import { Target } from './Target'
 import { useEffect, useState } from 'react'
@@ -26,43 +27,6 @@ import { useGame, useText, format, Go, Emblem } from './Common'
 import { speedOf, sample, exportData, type Recording } from '../replay'
 import { extent } from '../workshop/graph'
 
-function weaponInfo(bp: RobotBlueprint, robot: RobotRuntime) {
-  const i = bp.parts.findIndex((p) => ['weapon', 'rotor'].includes(parts[p.type].cat))
-  if (i < 0) return null
-  const part = robot.parts[i]
-  return {
-    type: bp.parts[i].type,
-    active: part.active,
-    off: part.detached || part.function < 0.05 || robot.energy <= 0,
-  }
-}
-function consequenceText(
-  bp: RobotBlueprint,
-  me: RobotRuntime,
-  part: RobotBlueprint['parts'][number],
-  kind: string,
-  t: ReturnType<typeof useText>,
-) {
-  const live = me.parts.find((x) => x.id === part.id)
-  if (kind === 'drive') {
-    const side = part.p[0] - (bp.parts.find((x) => parts[x.type].cat === 'core')?.p[0] ?? 0)
-    const cat = parts[part.type].cat
-    if (cat === 'wheel' || cat === 'track') {
-      if (!live?.detached) return t('Проверьте сцепление с ареной', 'Check traction')
-      const support =
-        side < 0 ? t('Слева', 'Left') : side > 0 ? t('Справа', 'Right') : t('По центру', 'Centre')
-      return support + t(' · опора потеряна, возможен увод', ' · support lost, may pull to one side')
-    }
-    return cat === 'thrust'
-      ? t('Меньше доступной тяги', 'Less thrust available')
-      : t('Мотор недоступен · проверьте тягу', 'Motor offline · check drive')
-  }
-  if (kind === 'weapon') return t('Механизм недоступен', 'Mechanism offline')
-  if (kind === 'core') return t('Управление отключено', 'Controls disabled')
-  if (kind === 'heat') return t('Снизьте нагрузку', 'Reduce load')
-  if (live?.detached) return t('Масса снижена · проверьте баланс', 'Mass reduced · check balance')
-  return t('Оболочка разрушена', 'Shell failed')
-}
 function Layout({ bp, bot }: { bp: RobotBlueprint; bot: RobotRuntime }) {
   const g = bp.parts
     .map((p, i) => ({ p, s: extent(p), r: bot.parts.find((x) => x.id === p.id)!, i }))
@@ -255,16 +219,21 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
   const flyer = bp.parts.some((p) => parts[p.type].cat === 'thrust' && p.type !== 'booster')
   if (g.photo && (!paused || replay)) return null
   const hit = g.latestHit
-  const notice = g.notice
-  const alert =
-    notice && notice.event.robot === focus && g.tick >= notice.event.tick && g.tick - notice.event.tick < 78
-      ? notice
-      : undefined
-  const lostPart = alert && bp.parts.find((p) => p.id === alert.event.part)
+  const reviewing = replay && g.highlight?.event.robot === focus
+  const notices =
+    g.vision || g.xray || reviewing
+      ? []
+      : noticeAt(replay ? g.clip!.frames : g.recording.recent, f, bp, focus, g.tick)
+  const alerts = notices.filter((n) => n.priority >= 2)
+  if (!alerts.length && notices.length) alerts.push(notices[0])
+  const lines = alerts.slice(0, 3).map((n) => noticeText(n, bp, me, g.options.lang))
   const rotor = bp.parts.find((p) => parts[p.type].cat === 'rotor')
   const shaft = rotor && me.parts.find((p) => p.id === rotor.id)
-  const affected = weaponInfo(bp, me)
   const weapon = bp.parts.find((x) => ['weapon', 'rotor'].includes(parts[x.type].cat))
+  const affected = weapon && me.parts.find((p) => p.id === weapon.id)
+  const toolAlert = alerts
+    .slice(0, 3)
+    .some((n) => n.event.part === weapon?.id && (n.reason === 'failed' || n.reason === 'detached'))
   const intro = g.delay > 0 && !lab && !replay && !g.xray && !g.vision
   const spectate = !replay && !!f.robots[player].out
   return (
@@ -351,6 +320,20 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
       )}
       {(g.vision || g.xray) && <PhysicsVision key={focus} />}
       <div className={'vitals glass ' + (replay ? 'raised' : '')}>
+        {lines.length > 0 && (
+          <div key={'damage-' + focus + '-' + alerts[0].event.id} className="lost combat-alert">
+            <b>
+              {bp.name} · #{focus + 1}
+              {alerts.length > lines.length && ' · +' + (alerts.length - lines.length)}
+            </b>
+            {lines.map((line, i) => (
+              <span key={alerts[i].kind + '-' + alerts[i].event.id}>
+                {line.title} · {line.part}
+              </span>
+            ))}
+            {lines.length === 1 && <small>{lines[0].detail}</small>}
+          </div>
+        )}
         <Layout bp={bp} bot={me} />
         <div>
           <b>{bp.name}</b> {loss > 0 && <span className="red">−{loss}</span>}
@@ -377,40 +360,16 @@ export function Match({ back, reset, garage, compare, wave, network }: Props) {
         <div>
           {shaft && !shaft.detached
             ? Math.round(Math.abs(shaft.rpm)) + ' RPM'
-            : shaft
-              ? t('РОТОР ОТДЕЛЁН', 'ROTOR LOST')
-              : flyer
-                ? 'ALT'
-                : t('ХОД', 'DRIVE')}{' '}
+            : flyer
+              ? 'ALT'
+              : t('ХОД', 'DRIVE')}{' '}
           {flyer && ' · ' + me.p[1].toFixed(1) + ' m'}
         </div>
       </div>
-      {alert && lostPart && !replay && !g.vision && !g.xray && (
-        <div key={alert.event.id} className="lost combat-alert">
-          <b>
-            {alert.kind === 'weapon'
-              ? t('Отказ оружия', 'Weapon failure')
-              : alert.kind === 'drive'
-                ? t('Привод повреждён', 'Drive damaged')
-                : alert.kind === 'heat'
-                  ? t('Перегрев', 'Overheating')
-                  : alert.kind === 'core'
-                    ? t('Нокаут', 'Knockout')
-                    : alert.event.kind === 'detach'
-                      ? t('Отрыв', 'Detached')
-                      : t('Отказ', 'Failure')}
-          </b>
-          <span>
-            {lostPart.id} · {parts[lostPart.type][g.options.lang]}{' '}
-            {alert.event.kind === 'detach' && t('· отрыв', '· detached')}
-          </span>
-          <small>{consequenceText(bp, me, lostPart, alert.kind, t)}</small>
-        </div>
-      )}
-      {g.tick > 55 && affected && (
+      {g.tick > 55 && weapon && affected && !toolAlert && (
         <div className="mechanism">
-          {parts[affected.type][g.options.lang]} ·{' '}
-          {affected.off ? t('ОТКАЗ', 'OFF') : affected.active ? t('АКТИВНО', 'ON') : keyName(keys.primary)}
+          {parts[weapon.type][g.options.lang]} ·{' '}
+          {mechanismStatus(affected, me.energy, g.options.lang) ?? keyName(keys.primary)}
         </div>
       )}
       {network && <div className="toast">{network}</div>}

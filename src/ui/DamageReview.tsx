@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { captureInspection } from './inspectionCanvas'
-import { inspectionAngle } from '../render/inspection'
+import { inspectionAngle, inspectionGain } from '../render/inspection'
 import { parts } from '../catalog'
 import { useGame, useText } from './Common'
 import { reading as pct, damagedLink, damageView, type DamagePair } from './damageData'
@@ -131,10 +131,10 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
                   <span>
                     {t('Функция', 'Function')}
                     <b>
-                      {state?.function === 0
-                        ? t('Отказ · 0%', 'Failed · 0%')
-                        : state?.detached
-                          ? t('Отключено', 'Offline')
+                      {state?.detached
+                        ? t('Отключено', 'Offline')
+                        : state?.function === 0
+                          ? t('Отказ · 0%', 'Failed · 0%')
                           : pct(state?.function)}
                     </b>
                   </span>
@@ -174,17 +174,22 @@ export function DamageReview({ pair, id, reset }: { pair: DamagePair; id?: strin
         })}
       </div>
       <footer>
-        {mode === 'pair' ? (
-          <>
-            <small>{t('Статус детали', 'Part status')}</small>
-            {(['shell', 'critical', 'link', 'failed'] as const).map((k) => (
-              <span key={k} style={{ color: colors[k] }}>
-                {t(labels[k][0], labels[k][1])}
-              </span>
-            ))}
-          </>
+        {mode !== 'pair' &&
+          t('Потяните для поворота · колесо для масштаба', 'Drag to orbit · scroll to zoom')}
+        {spec?.wear?.dents.length ? (
+          <span>
+            {t('Усиление формы до', 'Visual gain up to')} ×{inspectionGain(parts[spec.type].material)}
+            {t(' · мм по записи', ' · recorded mm')}
+          </span>
+        ) : !spec ? (
+          <span>
+            {t(
+              'Рельеф усилен визуально · обломки показаны отдельно',
+              'Enhanced relief · debris shown separately',
+            )}
+          </span>
         ) : (
-          t('Потяните для поворота · колесо для масштаба', 'Drag to orbit · scroll to zoom')
+          <span>{t('Нет записанных вмятин', 'No dents recorded')}</span>
         )}
       </footer>
     </section>
